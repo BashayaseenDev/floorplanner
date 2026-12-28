@@ -464,7 +464,8 @@ introBoot();
   try { saved = await dbGet('state', 'auto'); } catch (e) { dbOk = false; }
   if (!saved) { try { saved = JSON.parse(localStorage.getItem('fp_auto') || 'null'); } catch (e) { } }
   if (saved && saved.floors) { loadProject(saved); translateDefaultNames(); refresh(); }
-  else { P = newProject(); loadProject(P); templatesModal(); }
+  else { P = newProject(); loadProject(P); if (typeof showHomePage !== 'function') templatesModal(); }
+  if (typeof showHomePage === 'function') showHomePage(saved && saved.floors ? saved : null);
   try { restoreTabs(await dbGet('state', 'tabs')); } catch (e) { }
   syncBoot();              // pencereler arası kanal, Google Drive oturumu, #fp / #fpd paylaşım linki
   setTimeout(() => { fit(); introPlay(); }, 50); // giriş çizimi ilk render bittikten sonra başlar
