@@ -60,16 +60,16 @@ test('(1) PARTS-ENGINE matches mcp/server.js verbatim and includes mirror materi
 });
 
 test('(2) PB_MATS and FS_BLOCKS expose mirror finish and mirror building blocks', () => {
-  assert.deepStrictEqual(api.PB_MATS.mirror, ['Ayna', 'Mirror']);
+  assert.deepStrictEqual(api.PB_MATS.mirror.slice(0, 2), ['Ayna', 'Mirror']); assert.ok(api.PB_MATS.mirror[2], 'Arabic label');
   const D = { w: 80, d: 4, h: 120, color: '#8b6844' };
   for (const key of ['mirror', 'rmirror', 'amirror']) {
     const blk = api.fsBlock(key);
     assert.ok(blk, `FS_BLOCKS.${key} missing`);
-    const p = api.cleanPart(blk[4](D));
+    const p = api.cleanPart(blk[5](D));
     assert.strictEqual(p.mat, 'mirror', `${key} block should produce mat: mirror`);
     assert.ok(p.w > 0 && p.d > 0 && p.h > 0, `${key} sizes positive`);
   }
-  const arch = api.cleanPart(api.fsBlock('amirror')[4](D));
+  const arch = api.cleanPart(api.fsBlock('amirror')[5](D));
   assert.strictEqual(arch.type, 'extrude');
   assert.strictEqual(arch.rx, 270);
   assert.ok(Array.isArray(arch.pts) && arch.pts.length >= 16);

@@ -248,7 +248,7 @@ function build3D(keepCam = false) {
   let nObj = 0;
   P.floors.forEach(f => { if (!v3dShown(f)) return; nObj += f.walls.length * 5 + f.ops.length * 6 + f.furn.length * 8 + f.rooms.length; });
   const det = det3DFor(nObj);
-  if (!det && det3DMode() === 'auto' && !ui.det3dWarned) { ui.det3dWarned = true; toast(L('Büyük plan: 3B detayı hız için azaltıldı (☰ → 3B detay: Yüksek)', 'Large plan: 3D detail lowered for speed (☰ → 3D detail: High)')); }
+  if (!det && det3DMode() === 'auto' && !ui.det3dWarned) { ui.det3dWarned = true; toast(L('Büyük plan: 3B detayı hız için azaltıldı (☰ → 3B detay: Yüksek)', 'Large plan: 3D detail lowered for speed (☰ → 3D detail: High)', 'مخطط كبير: خُفّضت تفاصيل 3D للسرعة (☰ ← تفاصيل 3D: عالية)')); }
   T3.det = !!det; // lamba gölgeleri yalnızca detay açıkken (#128)
 
   // #106: malzemeler, dokular ve birim geometriler build'ler arasında korunur (tema / detay değişince yenilenir);
@@ -902,7 +902,7 @@ function showSizeTip(e, o, key) {
   let t = document.getElementById('sizeTip');
   if (!e) { if (t) t.style.display = 'none'; return; }
   if (!t) { t = document.createElement('div'); t.id = 'sizeTip'; t.className = 'sizetip'; document.body.appendChild(t); }
-  t.textContent = (key === '1' ? '◱ ' : key === 'c' ? '⊕ ' : key[0] === 'w' ? '↔ ' : '↕ ') + fmtLen(o.w) + ' × ' + fmtLen(o.d) + (key === '1' ? ` (${L('Tek taraflı', 'One-sided')})` : key === 'c' ? ` (${L('Merkezden', 'From centre')})` : '');
+  t.textContent = (key === '1' ? '◱ ' : key === 'c' ? '⊕ ' : key[0] === 'w' ? '↔ ' : '↕ ') + fmtLen(o.w) + ' × ' + fmtLen(o.d) + (key === '1' ? ` (${L('Tek taraflı', 'One-sided', 'من جهة واحدة')})` : key === 'c' ? ` (${L('Merkezden', 'From centre', 'من المركز')})` : '');
   t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; t.style.display = '';
 }
 // ok yerleri (plan): [{ key, x, y, ux, uy }] — kenarın ortasından biraz dışarıda, dışarı bakan
@@ -929,7 +929,7 @@ function showSlabTip(e, o) {
   let t = document.getElementById('sizeTip');
   if (!e) { if (t) t.style.display = 'none'; return; }
   if (!t) { t = document.createElement('div'); t.id = 'sizeTip'; t.className = 'sizetip'; document.body.appendChild(t); }
-  t.textContent = '↕ ' + L('Kot ', 'Level ') + fmtLen(+o.off || 0) + ' · ' + L('Kalınlık ', 'Thickness ') + fmtLen(+o.t || 20);
+  t.textContent = '↕ ' + L('Kot ', 'Level ', 'منسوب ') + fmtLen(+o.off || 0) + ' · ' + L('Kalınlık ', 'Thickness ', 'سماكة ') + fmtLen(+o.t || 20);
   t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; t.style.display = '';
 }
 // serbest döşeme okları (#235): üst yüz oku (üst yüzü çeker), alt yüz oku, ortada elmas = tüm döşemeyi yukarı / aşağı taşır.
@@ -1098,7 +1098,7 @@ function schedBuild3D(busy = false) {
   if (!T3 || !ui.view3d) return;
   clearTimeout(b3t); b3t = setTimeout(() => {
     if (!T3 || !ui.view3d) return;
-    if (busy) withBusy(L('3B model hazırlanıyor…', 'Preparing the 3D model…'), () => { if (T3 && ui.view3d) build3D(true); });
+    if (busy) withBusy(L('3B model hazırlanıyor…', 'Preparing the 3D model…', 'جارٍ تحضير نموذج 3D…'), () => { if (T3 && ui.view3d) build3D(true); });
     else build3D(true);
   }, 90);
 }

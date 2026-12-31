@@ -4,33 +4,33 @@
 function renderFloors() {
   // kot etiketi: bodrum kat varsa ya da bir kata elle kot girildiyse her sekmede (±0.00 / +3.00 / −3.00)
   const lv = P.floors.some(f => floorLvl(f) != null), lvTxt = i => (lv ? `<small class="flv">${fmtLevel(floorElev(i))}</small>` : '');
-  $('#floors').innerHTML = P.floors.map((f, i) => `<button class="ftab ${i === fi ? 'on' : ''}" data-fl="${i}" title="${esc(f.name)} · ${fmtLevel(floorElev(i))} → ${fmtLevel(floorElev(i) + floorH(f))} · ${L('Çift tıkla: yeniden adlandır', 'Double-click to rename')}">${esc(f.name)}${lvTxt(i)}</button>`).join('')
-    + `<button class="btn sm" data-fa="ren" title="${L('Katı yeniden adlandır', 'Rename floor')}">✎</button><button class="btn sm" data-fa="add" title="${L('Kat ekle', 'Add floor')}">${L('＋ Kat', '＋ Floor')}</button><button class="btn sm" data-fa="addb" title="${L('En alta, toprak altına bir bodrum kat ekler (zemin kat ±0.00’da kalır)', 'Adds a basement below the lowest floor, under the ground (the ground floor stays at ±0.00)')}">${L('＋ Bodrum', '＋ Basement')}</button><button class="btn sm" data-fa="dup" title="${L('Katı kopyala', 'Duplicate floor')}">⧉</button><button class="btn sm" data-fa="del" title="${L('Katı sil', 'Delete floor')}">🗑</button>`;
+  $('#floors').innerHTML = P.floors.map((f, i) => `<button class="ftab ${i === fi ? 'on' : ''}" data-fl="${i}" title="${esc(f.name)} · ${fmtLevel(floorElev(i))} → ${fmtLevel(floorElev(i) + floorH(f))} · ${L('Çift tıkla: yeniden adlandır', 'Double-click to rename', 'نقر مزدوج لإعادة التسمية')}">${esc(f.name)}${lvTxt(i)}</button>`).join('')
+    + `<button class="btn sm" data-fa="ren" title="${L('Katı yeniden adlandır', 'Rename floor', 'إعادة تسمية الطابق')}">✎</button><button class="btn sm" data-fa="add" title="${L('Kat ekle', 'Add floor', 'إضافة طابق')}">${L('＋ Kat', '＋ Floor', '＋ طابق')}</button><button class="btn sm" data-fa="addb" title="${L('En alta, toprak altına bir bodrum kat ekler (zemin kat ±0.00’da kalır)', 'Adds a basement below the lowest floor, under the ground (the ground floor stays at ±0.00)', 'يضيف قبوًا أسفل أدنى طابق، تحت الأرض (يبقى الطابق الأرضي عند ±0.00)')}">${L('＋ Bodrum', '＋ Basement', '＋ قبو')}</button><button class="btn sm" data-fa="dup" title="${L('Katı kopyala', 'Duplicate floor', 'تكرار الطابق')}">⧉</button><button class="btn sm" data-fa="del" title="${L('Katı sil', 'Delete floor', 'حذف طابق')}">🗑</button>`;
 }
 $('#floors').addEventListener('click', e => {
   const t = e.target.closest('[data-fl]'); if (t) { fi = +t.dataset.fl; sel = []; refresh(); return; }
   const a = e.target.closest('[data-fa]'); if (!a) return;
   if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return; }
   if (a.dataset.fa === 'ren') return renameFloor(fi); // dokunmatikte çift dokunma yerine
-  if (a.dataset.fa === 'add') { P.floors.push(newFloor(L('Kat ', 'Floor ') + P.floors.length)); P.floors[P.floors.length - 1].axes = (F().axes || []).map(x => ({ ...JSON.parse(JSON.stringify(x)), id: uid() })); // yeni kat aksları devralır const bi = P.floors.length - 2; for (const o of P.floors[bi].furn) if (o.k === 'stairs' && stairReachesUp(o, P.floors[bi])) linkStairVoid(o, bi); fi = P.floors.length - 1; // alttaki merdivenlerin boşluğu yeni katta açılır
+  if (a.dataset.fa === 'add') { P.floors.push(newFloor(L('Kat ', 'Floor ', 'طابق ') + P.floors.length)); P.floors[P.floors.length - 1].axes = (F().axes || []).map(x => ({ ...JSON.parse(JSON.stringify(x)), id: uid() })); // yeni kat aksları devralır const bi = P.floors.length - 2; for (const o of P.floors[bi].furn) if (o.k === 'stairs' && stairReachesUp(o, P.floors[bi])) linkStairVoid(o, bi); fi = P.floors.length - 1; // alttaki merdivenlerin boşluğu yeni katta açılır
   sel = []; commit(); fit(); refresh(); if (ui.view3d && T3) { sync3DFloors(); schedBuild3D(); } }
   if (a.dataset.fa === 'addb') addBasement();
-  if (a.dataset.fa === 'dup') { const c = JSON.parse(JSON.stringify(F())); const m = {}; const idm = o => { const n = uid(); m[o.id] = n; o.id = n; }; for (const k in KINDS) c[k].forEach(idm); c.ops.forEach(o => o.wall = m[o.wall]); c.id = uid(); const gm = {}; for (const k in KINDS) c[k].forEach(o => { if (o.grp) o.grp = gm[o.grp] || (gm[o.grp] = uid()); }); c.groups = Object.values(gm).map(id => ({ id, vars: [], idx: 0 })); c.rooms.forEach(r => { delete r.vars; delete r.vIdx; }); c.name = F().name + L(' (kopya)', ' (copy)'); P.floors.splice(fi + 1, 0, c); fi++; sel = []; commit(); refresh(); }
-  if (a.dataset.fa === 'del') { if (P.floors.length < 2) return toast(L('En az bir kat olmalı', 'At least one floor is required')); const fl = F(); askConfirm(L(`“${fl.name}” katı silinsin mi?`, `Delete floor “${fl.name}”?`), { ok: L('Katı sil', 'Delete floor'), danger: true }).then(ok => { const k = P.floors.indexOf(fl); if (ok === true && k >= 0 && P.floors.length > 1) { P.floors.splice(k, 1); fi = Math.max(0, Math.min(fi, k) - (k <= fi ? 1 : 0)); fi = clamp(fi, 0, P.floors.length - 1); sel = []; commit(); refresh(); } }); }
+  if (a.dataset.fa === 'dup') { const c = JSON.parse(JSON.stringify(F())); const m = {}; const idm = o => { const n = uid(); m[o.id] = n; o.id = n; }; for (const k in KINDS) c[k].forEach(idm); c.ops.forEach(o => o.wall = m[o.wall]); c.id = uid(); const gm = {}; for (const k in KINDS) c[k].forEach(o => { if (o.grp) o.grp = gm[o.grp] || (gm[o.grp] = uid()); }); c.groups = Object.values(gm).map(id => ({ id, vars: [], idx: 0 })); c.rooms.forEach(r => { delete r.vars; delete r.vIdx; }); c.name = F().name + L(' (kopya)', ' (copy)', ' (نسخة)'); P.floors.splice(fi + 1, 0, c); fi++; sel = []; commit(); refresh(); }
+  if (a.dataset.fa === 'del') { if (P.floors.length < 2) return toast(L('En az bir kat olmalı', 'At least one floor is required', 'يلزم وجود طابق واحد على الأقل')); const fl = F(); askConfirm(L(`“${fl.name}” katı silinsin mi?`, `Delete floor “${fl.name}”?`, `حذف الطابق «${fl.name}»؟`), { ok: L('Katı sil', 'Delete floor', 'حذف طابق'), danger: true }).then(ok => { const k = P.floors.indexOf(fl); if (ok === true && k >= 0 && P.floors.length > 1) { P.floors.splice(k, 1); fi = Math.max(0, Math.min(fi, k) - (k <= fi ? 1 : 0)); fi = clamp(fi, 0, P.floors.length - 1); sel = []; commit(); refresh(); } }); }
 });
 // bodrum kat: en alta eklenir; en alttaki katın kotu sabitlenir (zemin kat ±0.00'da kalır), bodrum onun bir kat altında başlar
 function addBasement(h = P.wallH) {
   const g = P.floors[0], e0 = floorElev(0), n = P.floors.filter((f, i) => floorElev(i) < 0).length;
-  const b = newFloor(n ? L(`${n + 1}. Bodrum Kat`, `Basement ${n + 1}`) : L('Bodrum Kat', 'Basement'));
+  const b = newFloor(n ? L(`${n + 1}. Bodrum Kat`, `Basement ${n + 1}`, `قبو ${n + 1}`) : L('Bodrum Kat', 'Basement', 'قبو'));
   if (floorLvl(g) == null) g.lvl = e0;
   if (h !== P.wallH) b.wallH = h;
   b.lvl = e0 - (h + 20);
   P.floors.unshift(b); fi = 0; sel = []; commit(); fit(); refresh();
   if (ui.view3d && T3) { sync3DFloors(); schedBuild3D(); }
-  toast(L(`⬇ ${b.name}: ${fmtLevel(b.lvl)} → ${fmtLevel(b.lvl + h)}`, `⬇ ${b.name}: ${fmtLevel(b.lvl)} → ${fmtLevel(b.lvl + h)}`));
+  toast(L(`⬇ ${b.name}: ${fmtLevel(b.lvl)} → ${fmtLevel(b.lvl + h)}`, `⬇ ${b.name}: ${fmtLevel(b.lvl)} → ${fmtLevel(b.lvl + h)}`, `⬇ ${b.name}: ${fmtLevel(b.lvl)} → ${fmtLevel(b.lvl + h)}`));
   return b;
 }
-function renameFloor(i) { if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return; } const f = P.floors[i]; if (!f) return; askText(L('Kat adı', 'Floor name'), f.name).then(n => { n = (n || '').trim(); if (n && n !== f.name) { f.name = n; commit(); refresh(); } }); }
+function renameFloor(i) { if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return; } const f = P.floors[i]; if (!f) return; askText(L('Kat adı', 'Floor name', 'اسم الطابق'), f.name).then(n => { n = (n || '').trim(); if (n && n !== f.name) { f.name = n; commit(); refresh(); } }); }
 $('#floors').addEventListener('dblclick', e => { const t = e.target.closest('[data-fl]'); if (t) renameFloor(+t.dataset.fl); });
 function refresh() { if (ui.lenTyped && !(sel.length === 1 && find(sel[0])?.kind === 'wall')) ui.lenTyped = ''; render(); renderProps(); renderFloors(); updateTools(); syncLayerUI(); if (typeof collabSendPresence === 'function') collabSendPresence(true); }
 
@@ -39,13 +39,13 @@ let pasteN = 0;
 const GROUPABLE = { wall: 1, room: 1, furn: 1, dim: 1, text: 1, slab: 1 }; // döşeme: balkon / teras grupla birlikte taşınır ve düzene girer
 function groupSel() {
   const gs = selObjs().filter(x => GROUPABLE[x.kind]);
-  if (gs.length < 2) { toast(L('Gruplamak için en az 2 nesne seçin', 'Select at least 2 objects to group')); return; }
+  if (gs.length < 2) { toast(L('Gruplamak için en az 2 nesne seçin', 'Select at least 2 objects to group', 'حدّد عنصرين على الأقل للتجميع')); return; }
   const m = groupObjs(gs); // #207: düzenli gruplar / odalar tek ayarlanabilir grupta birleşir, düzenler korunur; katlar arası da olur
   if (!m) return;
-  commit(L('Grupla', 'Group')); refresh();
+  commit(L('Grupla', 'Group', 'مجموعة')); refresh();
   if (ui.view3d && T3) schedBuild3D();
-  toast(m.floors > 1 ? L(`${m.floors} kat tek grupta – birlikte taşınır${m.n ? ', düzenleri birlikte değişir' : ''}`, `One group across ${m.floors} floors – moves together${m.n ? ', layouts switch together' : ''}`)
-    : m.n ? L(`Tek ayarlanabilir grup – ${m.n} düzen, tıklayınca hepsi birlikte değişir`, `One adjustable group – ${m.n} layouts, a click switches all members together`) : L('Seçili nesneler gruplandı – birlikte taşınırlar', 'Selected objects grouped – they move together'));
+  toast(m.floors > 1 ? L(`${m.floors} kat tek grupta – birlikte taşınır${m.n ? ', düzenleri birlikte değişir' : ''}`, `One group across ${m.floors} floors – moves together${m.n ? ', layouts switch together' : ''}`, `مجموعة واحدة عبر ${m.floors} طوابق – تتحرك معًا${m.n ? '، والتخطيطات تتبدّل معًا' : ''}`)
+    : m.n ? L(`Tek ayarlanabilir grup – ${m.n} düzen, tıklayınca hepsi birlikte değişir`, `One adjustable group – ${m.n} layouts, a click switches all members together`, `مجموعة واحدة قابلة للتبديل – ${m.n} تخطيطات، نقرة واحدة تبدّل كل العناصر معًا`) : L('Seçili nesneler gruplandı – birlikte taşınırlar', 'Selected objects grouped – they move together', 'تم تجميع العناصر المحدّدة – تتحرك معًا'));
 }
 /* Gruplama / birleştirme girişi: tek katta mergeAdjustable (#207). Seçim birden çok kata yayılıyorsa ya da birleşen bir grup başka
    katlara bağlıysa (#86) her kat kendi kaydında birleşir ve kayıtlar aynı kimliği alır (bağlı): birlikte taşınır, düzenler birlikte değişir.
@@ -81,9 +81,9 @@ function groupObjs(objs) {
 // Grupla düğmesi: seçimde 2+ ayrı grup varsa "Grupları birleştir", birden çok kat varsa "Katlar arası grupla" der
 function groupBtnHtml(gs) {
   const ng = new Set(gs.map(x => x.o.grp).filter(Boolean)).size, nf = new Set(gs.map(x => x.floorIdx ?? fi)).size;
-  const lbl = ng >= 2 ? L('Grupları birleştir', 'Merge groups') : nf > 1 ? L('Katlar arası grupla', 'Group across floors') : L('Grupla', 'Group');
-  const tip = nf > 1 ? L('Farklı katlardaki nesneler tek grup olur: birlikte taşınır, düzenleri birlikte değişir', 'Objects on different floors become one group: they move together and their layouts switch together')
-    : ng >= 2 ? L('Seçili gruplar tek grupta birleşir', 'The selected groups become one group') : '';
+  const lbl = ng >= 2 ? L('Grupları birleştir', 'Merge groups', 'دمج المجموعات') : nf > 1 ? L('Katlar arası grupla', 'Group across floors', 'تجميع عبر الطوابق') : L('Grupla', 'Group', 'مجموعة');
+  const tip = nf > 1 ? L('Farklı katlardaki nesneler tek grup olur: birlikte taşınır, düzenleri birlikte değişir', 'Objects on different floors become one group: they move together and their layouts switch together', 'تصبح العناصر في طوابق مختلفة مجموعة واحدة: تتحرك معًا وتتبدّل تخطيطاتها معًا')
+    : ng >= 2 ? L('Seçili gruplar tek grupta birleşir', 'The selected groups become one group', 'تصبح المجموعات المحدّدة مجموعة واحدة') : '';
   return `<div class="row"><button class="btn sm primary" data-act="group" title="${tip} (Ctrl+G)">📦 ${lbl}</button></div>`;
 }
 // Grup dikey kotu (#265): duvar, mobilya/kolon/kiriş/çatı ve döşemeler arası yükseklik farkı korunarak topluca kaydırılır
@@ -193,7 +193,7 @@ function grpEditing(o) {
 function floorIds() { const f = F(), s = new Set(); for (const arr in KINDS) for (const o of f[arr] || []) s.add(o.id); return s; }
 function startGrpEdit(rec) {
   ui.grpEdit = { id: rec.id, fl: F().id, known: floorIds() };
-  toast(L('Grup düzenleme: üyeye tıklayıp tek başına taşıyın; çizdiğiniz yeni duvar/nesneler bu gruba katılır. Bitirmek için ✓ veya Esc.', 'Editing group: click a member to move it on its own; new walls/objects you draw join this group. Press ✓ Done or Esc to finish.'));
+  toast(L('Grup düzenleme: üyeye tıklayıp tek başına taşıyın; çizdiğiniz yeni duvar/nesneler bu gruba katılır. Bitirmek için ✓ veya Esc.', 'Editing group: click a member to move it on its own; new walls/objects you draw join this group. Press ✓ Done or Esc to finish.', 'تعديل المجموعة: انقر على عنصر لتحريكه وحده؛ الجدران/العناصر الجديدة التي ترسمها تنضم لهذه المجموعة. اضغط ✓ تم أو Esc للإنهاء.'));
 }
 function stopGrpEdit() {
   const g = ui.grpEdit; if (!g) return;
@@ -219,8 +219,8 @@ function grpEditAbsorb() {
     const all = groupMemberIds(g.id).map(id => find(id)).filter(Boolean).concat(fresh);
     const m = mergeAdjustable(all, f, g.id); // düzenlenen grubun kimliği kalır: katlar arası bağı kopmaz
     if (m) grpAlignVars(g.id);
-    if (m) toast(L(`${fresh.length} yeni nesne gruba eklendi`, `${fresh.length} new object(s) added to the group`));
-  } else if (joinGroup(rec, fresh)) toast(L(`${fresh.length} yeni nesne gruba eklendi`, `${fresh.length} new object(s) added to the group`));
+    if (m) toast(L(`${fresh.length} yeni nesne gruba eklendi`, `${fresh.length} new object(s) added to the group`, `تمت إضافة ${fresh.length} عنصر جديد إلى المجموعة`));
+  } else if (joinGroup(rec, fresh)) toast(L(`${fresh.length} yeni nesne gruba eklendi`, `${fresh.length} new object(s) added to the group`, `تمت إضافة ${fresh.length} عنصر جديد إلى المجموعة`));
 }
 function ungroupSel() {
   const gs = selObjs().filter(x => GROUPABLE[x.kind] && x.o.grp);
@@ -240,7 +240,7 @@ function ungroupSel() {
   }
   commit(); refresh();
   if (ui.view3d && T3) schedBuild3D();
-  toast(L('Grup çözüldü', 'Group dissolved'));
+  toast(L('Grup çözüldü', 'Group dissolved', 'تم فك المجموعة'));
 }
 function dropPoseOrphans(ids, alsoRooms = false, f = F()) {
   // grup çözme / yeniden gruplama / silme sonrası: kayıtlarda üyesi olmayan poz kalmasın
@@ -320,7 +320,7 @@ function linkGroupTo(gid) {
   _switchingVar = true;
   try { grpAlignVars(gid); commit(); } finally { _switchingVar = false; }
   sel = groupMemberIds(gid); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L('Katlar bağlandı – düzenler birlikte değişir', 'Floors linked – layouts now switch together'));
+  toast(L('Katlar bağlandı – düzenler birlikte değişir', 'Floors linked – layouts now switch together', 'تم ربط الطوابق – تتبدّل التخطيطات معًا الآن'));
   return true;
 }
 // bu kattaki grubu diğer katlardan ayır (grup ve düzenleri bu katta kalır)
@@ -330,7 +330,7 @@ function unlinkGroup(rec) {
   for (const id of groupMemberIds(rec.id)) find(id).o.grp = nid;
   rec.id = nid;
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L('Kat bağlantısı koparıldı', 'Floors unlinked'));
+  toast(L('Kat bağlantısı koparıldı', 'Floors unlinked', 'تم فك ربط الطوابق'));
   return true;
 }
 function grpLinkHtml() {
@@ -339,7 +339,7 @@ function grpLinkHtml() {
   const here = c.type === 'group' ? c.rec.id : null, local = new Set((F().groups || []).map(g => g.id)), seen = new Set();
   let h = '';
   const others = here ? grpLinked(here).filter(l => l.i !== fi) : [];
-  if (others.length) h += `<p class="muted" style="margin:6px 0 4px">🔗 ${L('Bağlı katlar', 'Linked floors')}: <b>${others.map(l => esc(P.floors[l.i].name)).join(', ')}</b> — ${L('düzenler birlikte değişir', 'layouts switch together')}</p><div class="row"><button class="btn sm" data-act="grpUnlink">🔗✕ ${L('Kat bağlantısını kopar', 'Unlink floors')}</button></div>`;
+  if (others.length) h += `<p class="muted" style="margin:6px 0 4px">🔗 ${L('Bağlı katlar', 'Linked floors', 'طوابق مرتبطة')}: <b>${others.map(l => esc(P.floors[l.i].name)).join(', ')}</b> — ${L('düzenler birlikte değişir', 'layouts switch together', 'التخطيطات تتبدّل معًا')}</p><div class="row"><button class="btn sm" data-act="grpUnlink">🔗✕ ${L('Kat bağlantısını kopar', 'Unlink floors', 'فك ربط الطوابق')}</button></div>`;
   let opts = '';
   P.floors.forEach((fl, i) => {
     if (i === fi) return;
@@ -347,11 +347,11 @@ function grpLinkHtml() {
       if (local.has(g.id) || seen.has(g.id)) continue;
       const n = grpCount(fl, g.id); if (!n) continue;
       seen.add(g.id);
-      const lbl = g.vars && g.vars.length ? L('Düzen ', 'Layout ') + g.vars[clamp(g.idx ?? 0, 0, g.vars.length - 1)].label + ' · ' : '';
+      const lbl = g.vars && g.vars.length ? L('Düzen ', 'Layout ', 'تخطيط ') + g.vars[clamp(g.idx ?? 0, 0, g.vars.length - 1)].label + ' · ' : '';
       opts += `<option value="${esc(g.id)}">${esc(fl.name)} · ${esc(lbl)}${n} ${L('nesne', n === 1 ? 'object' : 'objects')}</option>`;
     }
   });
-  if (opts && !others.length) h += `<label class="f" title="${L('Seçili nesneler başka kattaki grupla birlikte ayarlanabilir olur: bir düzen değişince iki kat da değişir', 'The selection becomes adjustable together with a group on another floor: switching a layout changes both floors')}"><span>🔗 ${L('Başka kattaki gruba bağla', 'Link to a group on another floor')}</span><select data-k="grplink" data-p="gid"><option value="">${L('Grup seç…', 'Choose a group…')}</option>${opts}</select></label>`;
+  if (opts && !others.length) h += `<label class="f" title="${L('Seçili nesneler başka kattaki grupla birlikte ayarlanabilir olur: bir düzen değişince iki kat da değişir', 'The selection becomes adjustable together with a group on another floor: switching a layout changes both floors', 'يصبح التحديد قابلًا للتبديل مع مجموعة في طابق آخر: تبديل التخطيط يغيّر الطابقين')}"><span>🔗 ${L('Başka kattaki gruba bağla', 'Link to a group on another floor', 'ربط بمجموعة في طابق آخر')}</span><select data-k="grplink" data-p="gid"><option value="">${L('Grup seç…', 'Choose a group…', 'اختر مجموعة…')}</option>${opts}</select></label>`;
   return h;
 }
 
@@ -512,7 +512,7 @@ function switchGroupVarTo(rec, nextIdx) {
   _switchingVar = true;
   try { for (const l of links) withFloor(l.i, () => applyVarPoses(l.rec.vars[l.rec.idx].poses)); commit(); } finally { _switchingVar = false; }
   refresh(); if (ui.view3d && T3) build3D(true);
-  toast(L(`Düzen ${v.label} (${rec.idx + 1}/${rec.vars.length})`, `Layout ${v.label} (${rec.idx + 1}/${rec.vars.length})`));
+  toast(L(`Düzen ${v.label} (${rec.idx + 1}/${rec.vars.length})`, `Layout ${v.label} (${rec.idx + 1}/${rec.vars.length})`, `تخطيط ${v.label} (${rec.idx + 1}/${rec.vars.length})`));
   return true;
 }
 function switchRoomVarTo(r, nextIdx) {
@@ -530,7 +530,7 @@ function switchRoomVarTo(r, nextIdx) {
   try { applyVarPoses(v.poses); commit(); } finally { _switchingVar = false; }
   refresh();
   if (ui.view3d && T3) build3D(true);
-  toast(L(`Düzen ${v.label} (${r.vIdx + 1}/${r.vars.length})`, `Layout ${v.label} (${r.vIdx + 1}/${r.vars.length})`));
+  toast(L(`Düzen ${v.label} (${r.vIdx + 1}/${r.vars.length})`, `Layout ${v.label} (${r.vIdx + 1}/${r.vars.length})`, `تخطيط ${v.label} (${r.vIdx + 1}/${r.vars.length})`));
   return true;
 }
 function cycleGroupVars(grp) {
@@ -587,12 +587,12 @@ function varAction(a, targetIdx) {
     if (vars.length) return;
     const s0 = snap();
     vars.push({ label: varLabel(0, pfx), poses: clonePoses(s0), base: clonePoses(s0) }); setIdx(0);
-    toast(L(`Düzen ${vars[0].label} kaydedildi – yeniden düzenleyip ➕ Yeni ile ikinci düzeni ekleyin`, `Layout ${vars[0].label} saved – rearrange and press ➕ New to add another`));
+    toast(L(`Düzen ${vars[0].label} kaydedildi – yeniden düzenleyip ➕ Yeni ile ikinci düzeni ekleyin`, `Layout ${vars[0].label} saved – rearrange and press ➕ New to add another`, `تم حفظ التخطيط ${vars[0].label} – أعد الترتيب واضغط ➕ جديد لإضافة آخر`));
   } else if (a === 'varSave') {
     if (!vars.length) return;
     const i = clamp(idx(), 0, vars.length - 1), s = snap();
     vars[i] = { label: vars[i].label, poses: clonePoses(s), base: clonePoses(s) };
-    toast(L(`Düzen ${vars[i].label} güncellendi`, `Layout ${vars[i].label} updated`));
+    toast(L(`Düzen ${vars[i].label} güncellendi`, `Layout ${vars[i].label} updated`, `تم تحديث التخطيط ${vars[i].label}`));
   } else if (a === 'varNew') {
     const curSnap = snap();
     if (vars.length) {
@@ -603,18 +603,18 @@ function varAction(a, targetIdx) {
         const lbl = varLabel(vars.length, pfx);
         vars.push({ label: lbl, poses: clonePoses(curSnap), base: clonePoses(curSnap), draft: true });
         setIdx(vars.length - 1);
-        toast(L(`Düzen ${lbl} eklendi – yeni konum/boyutu ayarlayın (otomatik kaydedilir)`, `Layout ${lbl} added – adjust position/size (auto-saved)`));
+        toast(L(`Düzen ${lbl} eklendi – yeni konum/boyutu ayarlayın (otomatik kaydedilir)`, `Layout ${lbl} added – adjust position/size (auto-saved)`, `تمت إضافة التخطيط ${lbl} – عدّل الموضع/الحجم (حفظ تلقائي)`));
       } else if (!posesEqual(curSnap, base)) {
         curV.poses = clonePoses(base); curV.base = clonePoses(base);
         const lbl = varLabel(vars.length, pfx);
         vars.push({ label: lbl, poses: clonePoses(curSnap), base: clonePoses(curSnap) });
         setIdx(vars.length - 1);
-        toast(L(`Düzen ${lbl} eklendi`, `Layout ${lbl} added`));
+        toast(L(`Düzen ${lbl} eklendi`, `Layout ${lbl} added`, `تمت إضافة التخطيط ${lbl}`));
       } else {
         const lbl = varLabel(vars.length, pfx);
         vars.push({ label: lbl, poses: clonePoses(curSnap), base: clonePoses(curSnap), draft: true });
         setIdx(vars.length - 1);
-        toast(L(`Düzen ${lbl} eklendi – yeni konum/boyutu ayarlayın (otomatik kaydedilir)`, `Layout ${lbl} added – adjust position/size (auto-saved)`));
+        toast(L(`Düzen ${lbl} eklendi – yeni konum/boyutu ayarlayın (otomatik kaydedilir)`, `Layout ${lbl} added – adjust position/size (auto-saved)`, `تمت إضافة التخطيط ${lbl} – عدّل الموضع/الحجم (حفظ تلقائي)`));
       }
     } else {
       const lbl = varLabel(0, pfx);
@@ -648,24 +648,24 @@ function grpEditHtml(c) {
   if (!c || c.type !== 'group') return '';
   const on = ui.grpEdit && ui.grpEdit.id === c.rec.id && ui.grpEdit.fl === F().id;
   return on
-    ? `<div class="row"><button class="btn sm primary" data-act="grpEdit">✓ ${L('Düzenlemeyi bitir', 'Done editing')}</button></div><p class="muted" style="margin:0 0 6px">✏️ ${L('Üyeye tıklayın: tek başına seçilir, taşınır, boyutlanır (aktif düzene kaydedilir). Yeni çizdiğiniz duvar ve nesneler bu gruba katılır. Düzen değiştirmek için aşağıdaki düğmeleri kullanın.', 'Click a member to select, move or resize it on its own (saved to the active layout). New walls and objects you draw join this group. Switch layouts with the buttons below.')}</p>`
-    : `<div class="row"><button class="btn sm" data-act="grpEdit" title="${L('Gruba duvar/nesne ekleyin veya üyeleri düzen başına tek tek konumlayın', 'Add walls/objects to the group, or place members one by one per layout')}">✏️ ${L('Üyeleri düzenle', 'Edit members')}</button></div>`;
+    ? `<div class="row"><button class="btn sm primary" data-act="grpEdit">✓ ${L('Düzenlemeyi bitir', 'Done editing', 'إنهاء التعديل')}</button></div><p class="muted" style="margin:0 0 6px">✏️ ${L('Üyeye tıklayın: tek başına seçilir, taşınır, boyutlanır (aktif düzene kaydedilir). Yeni çizdiğiniz duvar ve nesneler bu gruba katılır. Düzen değiştirmek için aşağıdaki düğmeleri kullanın.', 'Click a member to select, move or resize it on its own (saved to the active layout). New walls and objects you draw join this group. Switch layouts with the buttons below.', 'انقر على عنصر لتحديده أو تحريكه أو تغيير حجمه وحده (يُحفظ في التخطيط النشط). الجدران والعناصر الجديدة التي ترسمها تنضم لهذه المجموعة. بدّل التخطيطات بالأزرار أدناه.')}</p>`
+    : `<div class="row"><button class="btn sm" data-act="grpEdit" title="${L('Gruba duvar/nesne ekleyin veya üyeleri düzen başına tek tek konumlayın', 'Add walls/objects to the group, or place members one by one per layout', 'أضف جدرانًا/عناصر للمجموعة، أو ضع العناصر واحدًا تلو الآخر لكل تخطيط')}">✏️ ${L('Üyeleri düzenle', 'Edit members', 'تعديل العناصر')}</button></div>`;
 }
 function variantUIHtml() { return variantBodyHtml() + grpLinkHtml(); } // + başka kattaki gruba bağlama (#86)
 function variantBodyHtml() {
   const c = varContainer(); if (!c) return '';
-  if (c.type === 'merge') return `<div class="row"><button class="btn sm primary" data-act="grpJoin">🔗 ${L('Tek ayarlanabilir grupta birleştir', 'Merge into one adjustable group')}</button></div><p class="muted" style="margin:0 0 6px">${L('Seçili gruplar ve düzenli odalar tek grup olur; kayıtlı düzenler korunur ve bir tıklama hepsini birlikte değiştirir.', 'The selected groups and rooms with layouts become one group; saved layouts are kept and one click switches them all together.')}</p>`;
-  if (c.type === 'join') return `<div class="row"><button class="btn sm primary" data-act="grpJoin">➕ ${L('Gruba ekle', 'Add to group')} (${c.os.length})</button></div><p class="muted" style="margin:0 0 6px">${L('Seçili nesneler mevcut gruba katılır; kayıtlı düzenler korunur.', 'The selected objects join the existing group; saved layouts are kept.')}</p>`;
-  if (c.type === 'group' && !(c.rec.vars || []).length) return grpEditHtml(c) + `<div class="row"><button class="btn sm primary" data-act="varInit">🔄 ${L('Ayarlanabilir Yap', 'Make Adjustable')}</button></div><p class="muted" style="margin:0 0 6px">${L('Mevcut düzeni 1a olarak kaydeder; sonraki düzenleri ➕ ile ekleyin, kanvasta tıklayarak geçin.', 'Saves the current layout as 1a; add more with ➕, cycle by clicking on canvas.')}</p>`;
+  if (c.type === 'merge') return `<div class="row"><button class="btn sm primary" data-act="grpJoin">🔗 ${L('Tek ayarlanabilir grupta birleştir', 'Merge into one adjustable group', 'دمج في مجموعة قابلة للتبديل')}</button></div><p class="muted" style="margin:0 0 6px">${L('Seçili gruplar ve düzenli odalar tek grup olur; kayıtlı düzenler korunur ve bir tıklama hepsini birlikte değiştirir.', 'The selected groups and rooms with layouts become one group; saved layouts are kept and one click switches them all together.', 'تصبح المجموعات والغرف المحدّدة ذات التخطيطات مجموعة واحدة؛ تُحفظ التخطيطات ونقرة واحدة تبدّلها معًا.')}</p>`;
+  if (c.type === 'join') return `<div class="row"><button class="btn sm primary" data-act="grpJoin">➕ ${L('Gruba ekle', 'Add to group', 'إضافة إلى المجموعة')} (${c.os.length})</button></div><p class="muted" style="margin:0 0 6px">${L('Seçili nesneler mevcut gruba katılır; kayıtlı düzenler korunur.', 'The selected objects join the existing group; saved layouts are kept.', 'تنضم العناصر المحدّدة للمجموعة الحالية؛ وتبقى التخطيطات المحفوظة.')}</p>`;
+  if (c.type === 'group' && !(c.rec.vars || []).length) return grpEditHtml(c) + `<div class="row"><button class="btn sm primary" data-act="varInit">🔄 ${L('Ayarlanabilir Yap', 'Make Adjustable', 'جعله قابلًا للتبديل')}</button></div><p class="muted" style="margin:0 0 6px">${L('Mevcut düzeni 1a olarak kaydeder; sonraki düzenleri ➕ ile ekleyin, kanvasta tıklayarak geçin.', 'Saves the current layout as 1a; add more with ➕, cycle by clicking on canvas.', 'يحفظ التخطيط الحالي كـ 1a؛ أضف المزيد بزر ➕، وبدّل بالنقر على اللوحة.')}</p>`;
   const vars = c.type === 'room' ? (c.o.vars || []) : c.type === 'group' ? (c.rec.vars || []) : [];
-  if (!vars.length) return `<div class="row"><button class="btn sm primary" data-act="varInit">🔄 ${L('Ayarlanabilir Yap', 'Make Adjustable')}</button></div><p class="muted" style="margin:0 0 6px">${L('Mevcut düzeni 1a olarak kaydeder; sonraki düzenleri ➕ ile ekleyin, kanvasta tıklayarak geçin.', 'Saves the current layout as 1a; add more with ➕, cycle by clicking on canvas.')}</p>`;
+  if (!vars.length) return `<div class="row"><button class="btn sm primary" data-act="varInit">🔄 ${L('Ayarlanabilir Yap', 'Make Adjustable', 'جعله قابلًا للتبديل')}</button></div><p class="muted" style="margin:0 0 6px">${L('Mevcut düzeni 1a olarak kaydeder; sonraki düzenleri ➕ ile ekleyin, kanvasta tıklayarak geçin.', 'Saves the current layout as 1a; add more with ➕, cycle by clicking on canvas.', 'يحفظ التخطيط الحالي كـ 1a؛ أضف المزيد بزر ➕، وبدّل بالنقر على اللوحة.')}</p>`;
   const idx = clamp(c.type === 'room' ? (c.o.vIdx ?? 0) : (c.rec.idx ?? 0), 0, vars.length - 1);
   const cur = vars[idx];
-  const chips = vars.map((v, i) => `<button class="btn sm ${i === idx ? 'primary' : ''}" data-act="varGo" data-idx="${i}" title="${L('Bu düzene geç', 'Switch to this layout')}">${i === idx ? '● ' : '○ '}${esc(v.label)}</button>`).join('');
-  return grpEditHtml(c) + `<p style="margin:8px 0 4px"><b>🔄 ${L('Düzenler', 'Layouts')}</b> <span class="muted">— ${esc(cur.label)} (${idx + 1}/${vars.length})</span></p>
+  const chips = vars.map((v, i) => `<button class="btn sm ${i === idx ? 'primary' : ''}" data-act="varGo" data-idx="${i}" title="${L('Bu düzene geç', 'Switch to this layout', 'التبديل لهذا التخطيط')}">${i === idx ? '● ' : '○ '}${esc(v.label)}</button>`).join('');
+  return grpEditHtml(c) + `<p style="margin:8px 0 4px"><b>🔄 ${L('Düzenler', 'Layouts', 'التخطيطات')}</b> <span class="muted">— ${esc(cur.label)} (${idx + 1}/${vars.length})</span></p>
   <div class="row" style="flex-wrap:wrap;gap:4px;margin-bottom:6px">${chips}</div>
-  <div class="row"><button class="btn sm" data-act="varSave" title="${L('Mevcut konumu/boyutu bu düzene kaydet', 'Save current position/size to this layout')}">💾 ${L('Kaydet', 'Save')}</button><button class="btn sm primary" data-act="varNew">➕ ${L('Yeni', 'New')}</button>${vars.length >= 2 ? `<button class="btn sm" data-act="varNext" title="${L('Sıradaki düzene geç', 'Cycle to next layout')}">↻</button>` : ''}<button class="btn sm" data-act="varDel" style="color:var(--danger)" title="${L('Bu düzeni sil', 'Delete this layout')}">🗑</button></div>
-  <p class="muted" style="margin:4px 0 6px">${L('Aktif düzendeki konum ve boyut değişiklikleri otomatik kaydedilir. Tuvalde "👆 Tıkla" göstergesine tıklayarak düzenler arasında geçin.', 'Position & size changes in the active layout are auto-saved. Click the "👆 Click me" badge on canvas to cycle layouts.')}</p>`;
+  <div class="row"><button class="btn sm" data-act="varSave" title="${L('Mevcut konumu/boyutu bu düzene kaydet', 'Save current position/size to this layout', 'حفظ الموضع/الحجم الحالي لهذا التخطيط')}">💾 ${L('Kaydet', 'Save', 'حفظ')}</button><button class="btn sm primary" data-act="varNew">➕ ${L('Yeni', 'New', 'جديد')}</button>${vars.length >= 2 ? `<button class="btn sm" data-act="varNext" title="${L('Sıradaki düzene geç', 'Cycle to next layout', 'الانتقال للتخطيط التالي')}">↻</button>` : ''}<button class="btn sm" data-act="varDel" style="color:var(--danger)" title="${L('Bu düzeni sil', 'Delete this layout', 'حذف هذا التخطيط')}">🗑</button></div>
+  <p class="muted" style="margin:4px 0 6px">${L('Aktif düzendeki konum ve boyut değişiklikleri otomatik kaydedilir. Tuvalde "👆 Tıkla" göstergesine tıklayarak düzenler arasında geçin.', 'Position & size changes in the active layout are auto-saved. Click the "👆 Click me" badge on canvas to cycle layouts.', 'تُحفظ تغييرات الموضع والحجم في التخطيط النشط تلقائيًا. انقر شارة "👆 Click me" على اللوحة للتبديل بين التخطيطات.')}</p>`;
 }
 function copySel() {
   const f = F(), seen = new Set(), clip = [];
@@ -684,7 +684,7 @@ function copySel() {
   ui.clipFloor = f ? f.id : null;
   ui.clipPasted = {};
   pasteN = 0;
-  if (ui.clip.length) toast(ui.clip.length + L(' nesne kopyalandı · başka bir sekmede de yapıştırılabilir', ' object(s) copied · can be pasted in another tab too'));
+  if (ui.clip.length) toast(ui.clip.length + L(' nesne kopyalandı · başka bir sekmede de yapıştırılabilir', ' object(s) copied · can be pasted in another tab too', ' عنصر تم نسخه · يمكن لصقه في تبويب آخر أيضًا'));
   syncTouchBar();
 }
 function clipCenter(items) {
@@ -747,7 +747,7 @@ function touchAct(a) {
   if (a === 'redo') return redo();
   if (runObjAction(a === 'all' ? 'selall' : a)) return;
   if (a === 'none') { sel = []; refresh(); if (ui.view3d && T3) refreshSel3D(); return; }
-  if (a === 'multi') { ui.multiSel = !ui.multiSel; toast(ui.multiSel ? L('Çoklu seçim açık: dokunduğun her nesne eklenir / çıkarılır', 'Multi-select on: each tap adds or removes an object') : L('Çoklu seçim kapalı', 'Multi-select off')); return syncTouchBar(); }
+  if (a === 'multi') { ui.multiSel = !ui.multiSel; toast(ui.multiSel ? L('Çoklu seçim açık: dokunduğun her nesne eklenir / çıkarılır', 'Multi-select on: each tap adds or removes an object', 'التحديد المتعدد مفعّل: كل نقرة تضيف أو تزيل عنصرًا') : L('Çoklu seçim kapalı', 'Multi-select off', 'التحديد المتعدد متوقف')); return syncTouchBar(); }
   if (a === 'len') return openLenBox();
   if (a === 'prot') return placeRotate();
   if (a === 'pside') return placeSide();
@@ -775,9 +775,9 @@ function closeLenBox() { const b = document.getElementById('lenBox'); if (b) b.r
 function openLenBox() {
   closeLenBox();
   const cw = chainWall(), w = cw || oneWall();
-  if (!w) { toast(L('Önce bir duvar çiz ya da seç', 'Draw or select a wall first')); return; }
+  if (!w) { toast(L('Önce bir duvar çiz ya da seç', 'Draw or select a wall first', 'ارسم أو حدّد جدارًا أولًا')); return; }
   const box = document.createElement('div'); box.id = 'lenBox';
-  box.innerHTML = `<span>${L('Uzunluk', 'Length')}</span><input type="number" inputmode="decimal" min="1" step="1" value="${Math.round(wLen(w) * 10) / 10}"><span class="muted">cm</span><button class="btn primary" type="button" data-lb="ok">✓</button><button class="btn" type="button" data-lb="x">✕</button>`;
+  box.innerHTML = `<span>${L('Uzunluk', 'Length', 'الطول')}</span><input type="number" inputmode="decimal" min="1" step="1" value="${Math.round(wLen(w) * 10) / 10}"><span class="muted">cm</span><button class="btn primary" type="button" data-lb="ok">✓</button><button class="btn" type="button" data-lb="x">✕</button>`;
   document.body.appendChild(box);
   const inp = box.querySelector('input');
   const apply = () => {
@@ -825,12 +825,12 @@ function syncTouchBar() {
     fb.onclick = () => { document.body.classList.toggle('foot-open'); fb.classList.toggle('on', document.body.classList.contains('foot-open')); };
     fc.parentNode.insertBefore(fb, fc);
   }
-  const fo = document.getElementById('bFootOpts'); if (fo) fo.title = L('Izgara, yakalama ve görünüm ayarları', 'Grid, snap and view settings');
+  const fo = document.getElementById('bFootOpts'); if (fo) fo.title = L('Izgara, yakalama ve görünüm ayarları', 'Grid, snap and view settings', 'إعدادات الشبكة والالتقاط والعرض');
   if (!document.getElementById('bLib')) { // kütüphane gizliyken (dar ekran / dokunmatik tablet) çekmeceyi açan düğme
     const lb = document.createElement('button'); lb.id = 'bLib'; lb.className = 'btn'; lb.type = 'button'; lb.textContent = '📚';
     lb.onclick = () => toggleDrawer('lib'); st.appendChild(lb);
   }
-  document.getElementById('bLib').title = L('Kütüphane: kapı, pencere, mobilya', 'Library: doors, windows, furniture');
+  document.getElementById('bLib').title = L('Kütüphane: kapı, pencere, mobilya', 'Library: doors, windows, furniture', 'المكتبة: أبواب، شبابيك، أثاث');
   let b = document.getElementById('touchBar');
   if (!b) {
     b = document.createElement('div'); b.id = 'touchBar';
@@ -839,29 +839,29 @@ function syncTouchBar() {
     st.appendChild(b);
   }
   const has = sel.length > 0, clip = !!(ui.clip && ui.clip.length);
-  const bt0 = (a, icon, tr, en, on = true) => `<button class="btn" type="button" data-tb="${a}" title="${L(tr, en)}" ${on ? '' : 'disabled'}><span>${icon}</span><small>${L(tr, en)}</small></button>`;
-  const undoBtns = bt0('undo', '↶', 'Geri al', 'Undo', hi > 0) + bt0('redo', '↷', 'Yinele', 'Redo', hi < hist.length - 1);
+  const bt0 = (a, icon, tr, en, on = true, ar) => `<button class="btn" type="button" data-tb="${a}" title="${L(tr, en, ar)}" ${on ? '' : 'disabled'}><span>${icon}</span><small>${L(tr, en, ar)}</small></button>`;
+  const undoBtns = bt0('undo', '↶', 'Geri al', 'Undo', hi > 0, 'تراجع') + bt0('redo', '↷', 'Yinele', 'Redo', hi < hist.length - 1, 'إعادة');
   if (tool === 'place' && placing) { // yerleştirirken: R / S / Esc yerine
     const op = placing.type === 'op';
-    b.innerHTML = undoBtns + bt0('prot', op ? '⇋' : '⟳', op ? 'Menteşe' : 'Döndür', op ? 'Hinge' : 'Rotate') + (op ? bt0('pside', '⇅', 'Açılış', 'Swing') : '') + bt0('esc', '✓', 'Bitti', 'Done');
+    b.innerHTML = undoBtns + bt0('prot', op ? '⇋' : '⟳', op ? 'Menteşe' : 'Döndür', op ? 'Hinge' : 'Rotate', true, op ? 'مفصلة' : 'تدوير') + (op ? bt0('pside', '⇅', 'Açılış', 'Swing', true, 'فتح') : '') + bt0('esc', '✓', 'Bitti', 'Done', true, 'تم');
     return;
   }
   if (tool !== 'select' && tool !== 'pan') { // çizim araçları: Enter / Esc yerine
-    b.innerHTML = undoBtns + (tool === 'wall' ? bt0('len', '📏', 'Uzunluk', 'Length', !!chainWall()) : '') + (POLY_TOOLS.has(tool) ? bt0('finish', '⏎', 'Kapat', 'Finish') : '') + bt0('esc', '✓', 'Bitti', 'Done');
+    b.innerHTML = undoBtns + (tool === 'wall' ? bt0('len', '📏', 'Uzunluk', 'Length', !!chainWall(), 'طول') : '') + (POLY_TOOLS.has(tool) ? bt0('finish', '⏎', 'Kapat', 'Finish', true, 'إنهاء') : '') + bt0('esc', '✓', 'Bitti', 'Done', true, 'تم');
     return;
   }
-  const bt = (a, icon, tr, en, on = true) => `<button class="btn" type="button" data-tb="${a}" title="${L(tr, en)}" ${on ? '' : 'disabled'}><span>${icon}</span><small>${L(tr, en)}</small></button>`;
+  const bt = (a, icon, tr, en, on = true, ar) => `<button class="btn" type="button" data-tb="${a}" title="${L(tr, en, ar)}" ${on ? '' : 'disabled'}><span>${icon}</span><small>${L(tr, en, ar)}</small></button>`;
   const btAct = (id, on = true, trOv, enOv) => {
     const a = OBJ_ACTION_MAP[id], lbl = a && Array.isArray(a.label) ? a.label : [trOv || id, enOv || id];
-    return bt(a && a.touchId ? a.touchId : (a && a.act) || id, (a && typeof a.icon === 'string' && a.icon) || '', trOv || lbl[0], enOv || lbl[1], on);
+    return bt(a && a.touchId ? a.touchId : (a && a.act) || id, (a && typeof a.icon === 'string' && a.icon) || '', trOv || lbl[0], enOv || lbl[1], on, lbl[2]);
   };
-  b.innerHTML = bt('undo', '↶', 'Geri al', 'Undo', hi > 0) + bt('redo', '↷', 'Yinele', 'Redo', hi < hist.length - 1)
+  b.innerHTML = bt('undo', '↶', 'Geri al', 'Undo', hi > 0, 'تراجع') + bt('redo', '↷', 'Yinele', 'Redo', hi < hist.length - 1, 'إعادة')
     + (has ? btAct('copy') : btAct('selall', true, 'Tümü', 'Select all'))
     + btAct('paste', clip)
-    + (oneWall() ? bt('len', '📏', 'Uzunluk', 'Length') : '')
+    + (oneWall() ? bt('len', '📏', 'Uzunluk', 'Length', true, 'طول') : '')
     + (has ? btAct('dup') + btAct('del') : '')
-    + bt('multi', ui.multiSel ? '☑' : '☐', 'Çoklu', 'Multi').replace('class="btn"', ui.multiSel ? 'class="btn on"' : 'class="btn"')
-    + (has ? bt('none', '✕', 'Bırak', 'Deselect') : '');
+    + bt('multi', ui.multiSel ? '☑' : '☐', 'Çoklu', 'Multi', true, 'متعدد').replace('class="btn"', ui.multiSel ? 'class="btn on"' : 'class="btn"')
+    + (has ? bt('none', '✕', 'Bırak', 'Deselect', true, 'إلغاء التحديد') : '');
 }
 
 /* Esc (2B) ve yerleştirirken R / S: klavye ve dokunmatik eylem çubuğu aynı yolu kullanır */
@@ -876,7 +876,7 @@ function placeRotate() { if (!placing) return; if (placing.type === 'furn') plac
 const placingStair = () => !!(placing && placing.type === 'furn' && placing.def.k === 'stairs');
 // S: kapıda açılma yönü; merdivende hizalanınca genişlik (boşluğa eşit / serbest)
 function placeSide() {
-  if (placingStair()) { setStairWidthMode(stairWidthMode() === 'fit' ? 'free' : 'fit'); toast(stairWidthMode() === 'fit' ? L('↔ Merdiven genişliği: boşluğa / kapıya eşit', '↔ Stair width: fit to the space / door') : L('↔ Merdiven genişliği: serbest', '↔ Stair width: free')); updateGhost(); drawPreview(); place3DSync(); return; }
+  if (placingStair()) { setStairWidthMode(stairWidthMode() === 'fit' ? 'free' : 'fit'); toast(stairWidthMode() === 'fit' ? L('↔ Merdiven genişliği: boşluğa / kapıya eşit', '↔ Stair width: fit to the space / door', '↔ عرض الدرج: ملاءمة للمساحة / الباب') : L('↔ Merdiven genişliği: serbest', '↔ Stair width: free', '↔ عرض الدرج: حر')); updateGhost(); drawPreview(); place3DSync(); return; }
   if (!placing || placing.type !== 'op') return; placing.side = -(placing.side || 1); updateGhost(); drawPreview(); place3DSync(); }
 
 /* ---------- Klavye ---------- */
@@ -890,11 +890,11 @@ window.addEventListener('blur', () => keys3D.clear());
    uzunluğu ve tek tuş kısayolları hiç etkilenmez. */
 const foldText = s => String(s || '').replace(/[İIı]/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function cmdList() {
-  const act = (id, icon, tr, en, key, run, in3d = false, alias = '') => ({ id, icon, tr, en, key, run, in3d, alias });
-  const tools = TOOLS.filter(Boolean).map(([id, icon, tr, key, en]) => act('tool:' + id, icon, tr, en, key, () => setTool(id), !FP3D_2D_ONLY.has(id), (HINTS_EN[id] || '').split(':')[0]));
+  const act = (id, icon, tr, en, key, run, in3d = false, alias = '', ar = '') => ({ id, icon, tr, en, ar, key, run, in3d, alias });
+  const tools = TOOLS.filter(Boolean).map(([id, icon, tr, key, en, ar]) => act('tool:' + id, icon, tr, en, key, () => setTool(id), !FP3D_2D_ONLY.has(id), (HINTS_EN[id] || '').split(':')[0], ar || ''));
   const shared = OBJ_ACTIONS.filter(a => a.cmd).map(a => {
     const lbl = Array.isArray(a.label) ? a.label : [a.cmd.tr, a.cmd.en];
-    return act(a.cmd.id || a.id, a.cmd.icon || (typeof a.icon === 'string' ? a.icon : ''), a.cmd.tr || lbl[0], a.cmd.en || lbl[1], a.cmd.key != null ? a.cmd.key : (a.key || ''), () => runObjAction(a.id), !!a.cmd.in3d, a.cmd.alias || '');
+    return act(a.cmd.id || a.id, a.cmd.icon || (typeof a.icon === 'string' ? a.icon : ''), a.cmd.tr || lbl[0], a.cmd.en || lbl[1], a.cmd.key != null ? a.cmd.key : (a.key || ''), () => runObjAction(a.id), !!a.cmd.in3d, a.cmd.alias || '', a.cmd.ar || lbl[2] || '');
   });
   return tools.concat(shared, [
     act('undo', '↶', 'Geri al', 'Undo', 'Ctrl+Z', undo, true),
@@ -907,7 +907,7 @@ function cmdList() {
     act('light', '💡', 'Tavan lambası ekle', 'Add a ceiling light', '', () => startPlace('furn', BYID.lampCeil), true, 'light lamp lighting ışık lamba aydınlatma armatür avize spot'),
     act('night', '🌙', 'Gece / gündüz (3B)', 'Night / day (3D)', '', () => with3D(() => { setNight3D(!isNight3D()); }), true, 'night day gece gündüz ay moon dark karanlık'),
     act('daylights', '💡', 'Gündüz ışıkları aç / kapat (3B)', 'Daytime lights on / off (3D)', '', () => with3D(() => { setDayLights(!ui.dayLights); }), true, 'day lights daytime gunduz isik lamba'),
-    act('autoroom', '💡', 'Gece otomatik oda ışıkları aç / kapat', 'Automatic room lights at night on / off', '', () => { ui.autoRoomLight = ui.autoRoomLight === false; try { localStorage.setItem('fp_autoroom', ui.autoRoomLight ? '1' : '0'); } catch (_) { } assignFixLights && T3 && T3.fix && assignFixLights(); req3D(); toast(ui.autoRoomLight ? L('Otomatik oda ışıkları açık', 'Automatic room lights on') : L('Otomatik oda ışıkları kapalı', 'Automatic room lights off')); }, true, 'auto room light night otomatik oda ışık gece'),
+    act('autoroom', '💡', 'Gece otomatik oda ışıkları aç / kapat', 'Automatic room lights at night on / off', '', () => { ui.autoRoomLight = ui.autoRoomLight === false; try { localStorage.setItem('fp_autoroom', ui.autoRoomLight ? '1' : '0'); } catch (_) { } assignFixLights && T3 && T3.fix && assignFixLights(); req3D(); toast(ui.autoRoomLight ? L('Otomatik oda ışıkları açık', 'Automatic room lights on', 'إضاءة الغرف التلقائية مفعّلة') : L('Otomatik oda ışıkları kapalı', 'Automatic room lights off', 'إضاءة الغرف التلقائية متوقفة')); }, true, 'auto room light night otomatik oda ışık gece'),
     act('lightsall', '💡', 'Bu kattaki ışıkları aç / kapat', 'Turn the lights on this floor on / off', '', () => toggleFloorLights(), true, 'lights on off ışıklar aç kapat'),
     act('iso', '◇', 'İzometrik görünüş (3B)', 'Isometric view (3D)', '', () => with3D(() => { set3DCam('iso'); }), true, 'axonometric aksonometrik isometric parallel paralel'),
     act('proj', '▱', 'Perspektif / paralel izdüşüm (3B)', 'Perspective / parallel projection (3D)', '', () => with3D(() => { if (T3) setProjection(!(T3.ortho || T3.orthoAfterWalk)); }), true, 'orthographic ortografik perspective camera kamera'),
@@ -951,7 +951,7 @@ function cmdList() {
     act('cutaway', '✂️', 'Duvar kesiti (3B yörünge görünümü)', 'Cutaway walls (3D orbit view)', '', () => with3D(() => { setCut3D(!ui.cut3d); }), true, 'cutaway kesit gizle hide front wall duvar'),
     act('snap', '🧲', 'Yakalama aç/kapa', 'Toggle snap', 'G', () => $('#cSnap').click(), true, 'osnap'),
     act('theme', '🌓', 'Tema değiştir', 'Toggle theme', '', () => $('#bTheme').click(), true, 'dark light koyu açık'),
-    act('lang', '🌐', 'Dil değiştir', 'Switch language', '', () => $('#bLang').click(), true, 'turkish english türkçe ingilizce'),
+    act('lang', '🌐', 'Dil değiştir', 'Switch language', '', () => $('#bLang').click(), true, 'turkish english türkçe ingilizce arabic عربي لغة', 'تبديل اللغة'),
     act('help', '❓', 'Yardım', 'Help', '', helpModal, true, 'shortcuts kısayollar'),
   ]);
 }
@@ -961,7 +961,7 @@ function cmdFilter(cmds, q) {
   if (!qs.length) return cmds.slice();
   const out = [];
   cmds.forEach((c, i) => {
-    const names = [foldText(c.en), foldText(c.tr)], hay = names.join(' ') + ' ' + foldText(c.alias) + ' ' + foldText(c.key);
+    const names = [foldText(c.en), foldText(c.tr), foldText(c.ar)], hay = names.join(' ') + ' ' + foldText(c.alias) + ' ' + foldText(c.key);
     if (!qs.every(t => hay.includes(t))) return;
     const q0 = qs.join(' ');
     const sc = names.some(n => n.startsWith(q0)) ? 0 : names.some(n => (' ' + n).includes(' ' + qs[0])) ? 1 : foldText(c.key) === q0 ? 1 : 2;
@@ -980,13 +980,13 @@ function openCmdPalette() {
   closeCmdPalette();
   const cmds = cmdList(), box = document.createElement('div');
   box.id = 'cmdPal'; box.className = 'cmdpal';
-  box.innerHTML = `<input id="cmdIn" type="text" autocomplete="off" spellcheck="false" placeholder="${L('Komut ara… (ör. duvar, aynala, yazdır)', 'Type a command… (e.g. wall, mirror, print)')}"><div class="cmdlist" role="listbox"></div><div class="cmdfoot">${L('↑↓ / Tab: seç • Enter: çalıştır • Esc: kapat', '↑↓ / Tab: move • Enter: run • Esc: close')}</div>`;
+  box.innerHTML = `<input id="cmdIn" type="text" autocomplete="off" spellcheck="false" placeholder="${L('Komut ara… (ör. duvar, aynala, yazdır)', 'Type a command… (e.g. wall, mirror, print)', 'اكتب أمرًا… (مثل: جدار، عكس، طباعة)')}"><div class="cmdlist" role="listbox"></div><div class="cmdfoot">${L('↑↓ / Tab: seç • Enter: çalıştır • Esc: kapat', '↑↓ / Tab: move • Enter: run • Esc: close', '↑↓ / Tab: تنقّل • Enter: تنفيذ • Esc: إغلاق')}</div>`;
   document.body.appendChild(box);
   const inp = box.querySelector('input'), list = box.querySelector('.cmdlist');
   let hits = cmds, cur = 0;
   const paint = () => {
-    list.innerHTML = hits.length ? hits.map((c, i) => `<div class="cmditem${i === cur ? ' on' : ''}" data-ci="${i}" role="option"><span class="ci">${c.icon}</span><span class="cn">${esc(L(c.tr, c.en))}<small>${esc(L(c.en, c.tr))}</small></span>${c.key ? `<kbd>${esc(c.key)}</kbd>` : ''}</div>`).join('')
-      : `<div class="cmdnone">${L('Eşleşen komut yok', 'No matching command')}</div>`;
+    list.innerHTML = hits.length ? hits.map((c, i) => `<div class="cmditem${i === cur ? ' on' : ''}" data-ci="${i}" role="option"><span class="ci">${c.icon}</span><span class="cn">${esc(L(c.tr, c.en, c.ar || c.en))}<small>${esc(isAR() ? c.en : L(c.en, c.tr))}</small></span>${c.key ? `<kbd>${esc(c.key)}</kbd>` : ''}</div>`).join('')
+      : `<div class="cmdnone">${L('Eşleşen komut yok', 'No matching command', 'لا يوجد أمر مطابق')}</div>`;
     const on = list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   };
   inp.addEventListener('input', () => { hits = cmdFilter(cmds, inp.value); cur = 0; paint(); });

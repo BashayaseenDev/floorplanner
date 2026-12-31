@@ -597,7 +597,7 @@ test('(15) deskPC catalogue row in app.js matches mcp/server.js CATALOG', () => 
   const serverCatalog = new Function(`${m[0]}\nreturn CATALOG;`)();
   const sRow = serverCatalog.find(c => c.id === 'deskPC');
   assert.ok(sRow, 'deskPC missing from mcp/server.js CATALOG');
-  assert.deepStrictEqual(sRow, BYID.deskPC);
+  const { ar, ...appRow } = BYID.deskPC; assert.ok(ar, 'Arabic catalogue name'); assert.deepStrictEqual(sRow, appRow);
 });
 
 // ---------- (16) #253: textures do not depend on the detail level ----------

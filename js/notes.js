@@ -21,10 +21,10 @@ const noteShort = (s, n = 26) => { s = String(s || '').replace(/\s+/g, ' ').trim
 function noteAgo(at, now = Date.now()) {
   if (!(at > 0)) return '';
   const m = Math.max(0, Math.round((now - at) / 6e4));
-  if (m < 1) return L('şimdi', 'now');
-  if (m < 60) return L(`${m} dk önce`, `${m} min ago`);
-  if (m < 1440) return L(`${Math.floor(m / 60)} sa önce`, `${Math.floor(m / 60)} h ago`);
-  return new Date(at).toLocaleDateString(isEN() ? 'en-US' : 'tr-TR');
+  if (m < 1) return L('şimdi', 'now', 'الآن');
+  if (m < 60) return L(`${m} dk önce`, `${m} min ago`, `منذ ${m} د`);
+  if (m < 1440) return L(`${Math.floor(m / 60)} sa önce`, `${Math.floor(m / 60)} h ago`, `منذ ${Math.floor(m / 60)} س`);
+  return new Date(at).toLocaleDateString(locTag());
 }
 function noteSvg(t) {
   if (!layersVis.notes) return '';
@@ -36,7 +36,7 @@ function noteSvg(t) {
 }
 function noteAdd(p, f = F()) {
   if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return Promise.resolve(null); }
-  return askText(L('Yorum', 'Comment'), '', { ok: L('Ekle', 'Add'), msg: L('Bu noktaya bir not bırakın. Canlı odadaki herkes görür; çıktılara girmez.', 'Leave a note at this spot. Everyone in a live room sees it; it is never printed.') }).then(v => {
+  return askText(L('Yorum', 'Comment', 'تعليق'), '', { ok: L('Ekle', 'Add', 'إضافة'), msg: L('Bu noktaya bir not bırakın. Canlı odadaki herkes görür; çıktılara girmez.', 'Leave a note at this spot. Everyone in a live room sees it; it is never printed.', 'اترك ملاحظة في هذا الموضع. يراها الجميع في الغرفة المباشرة؛ ولا تُطبع أبدًا.') }).then(v => {
     v = (v || '').trim(); if (!v || !P.floors.includes(f)) return null;
     const t = { id: uid(), x: Math.round(p.x), y: Math.round(p.y), text: v, size: 24, color: '#1e293b', rot: 0, note: { by: noteBy(), at: Date.now() } };
     cleanNote(t); layersVis.notes = true; f.texts.push(t); commit(); setTool('select'); if (F() === f) sel = [t.id]; refresh(); return t;
@@ -45,17 +45,17 @@ function noteAdd(p, f = F()) {
 const notesAll = proj => (proj.floors || []).flatMap((f, i) => (f.texts || []).filter(t => t.note && !t.hidden).map(t => ({ t, f, i })));
 // seçili yorumun paneli: yazı, kim / ne zaman, yanıtlar
 function notePanelHtml(o) {
-  const n = o.note, line = r => `<div class="note-re"><b style="color:${noteCol(r.by)}">${esc(r.by || L('Siz', 'You'))}</b> <span class="muted">${esc(noteAgo(r.at))}</span><div>${esc(r.text)}</div></div>`;
-  return `<div class="muted pbasic" style="margin:0 0 6px">${n.by ? esc(n.by) + ' · ' : ''}${esc(noteAgo(n.at))}${n.done ? ' · ✓ ' + L('çözüldü', 'resolved') : ''}</div>`
-    + fld(L('Yorum', 'Comment'), 'text', 'text', o.text, { type: 'text' }) + `<div class="pbasic">` + (n.re || []).map(line).join('')
-    + `<div class="row"><button class="btn sm primary" data-act="noterep">↩ ${L('Yanıtla', 'Reply')}</button><button class="btn sm" data-act="notedone">${n.done ? '↺ ' + L('Yeniden aç', 'Reopen') : '✓ ' + L('Çözüldü', 'Resolve')}</button></div>`
-    + `<p class="muted" style="margin:0 0 6px">${L('Yorumlar yalnızca bu planda görünür; PNG, PDF, DXF ve IFC çıktılarına girmez.', 'Comments show on this plan only; they are left out of PNG, PDF, DXF and IFC files.')}</p></div>`;
+  const n = o.note, line = r => `<div class="note-re"><b style="color:${noteCol(r.by)}">${esc(r.by || L('Siz', 'You', 'أنت'))}</b> <span class="muted">${esc(noteAgo(r.at))}</span><div>${esc(r.text)}</div></div>`;
+  return `<div class="muted pbasic" style="margin:0 0 6px">${n.by ? esc(n.by) + ' · ' : ''}${esc(noteAgo(n.at))}${n.done ? ' · ✓ ' + L('çözüldü', 'resolved', 'محلول') : ''}</div>`
+    + fld(L('Yorum', 'Comment', 'تعليق'), 'text', 'text', o.text, { type: 'text' }) + `<div class="pbasic">` + (n.re || []).map(line).join('')
+    + `<div class="row"><button class="btn sm primary" data-act="noterep">↩ ${L('Yanıtla', 'Reply', 'رد')}</button><button class="btn sm" data-act="notedone">${n.done ? '↺ ' + L('Yeniden aç', 'Reopen', 'إعادة فتح') : '✓ ' + L('Çözüldü', 'Resolve', 'تم الحل')}</button></div>`
+    + `<p class="muted" style="margin:0 0 6px">${L('Yorumlar yalnızca bu planda görünür; PNG, PDF, DXF ve IFC çıktılarına girmez.', 'Comments show on this plan only; they are left out of PNG, PDF, DXF and IFC files.', 'تظهر التعليقات على هذا المخطط فقط؛ ولا تُضمّن في ملفات PNG وPDF وDXF وIFC.')}</p></div>`;
 }
 // proje panelindeki liste (hiç yorum yoksa boş): açık olanlar önce
 function notesPanelHtml() {
   const all = notesAll(P); if (!all.length) return '';
   const open = all.filter(x => !x.t.note.done), rows = open.concat(all.filter(x => x.t.note.done));
-  return `<h4 data-sk="notes" id="notesH">💬 ${L('Yorumlar', 'Comments')} (${open.length}${open.length < all.length ? ' / ' + all.length : ''})</h4>` + rows.slice(0, 40).map(({ t, f }) =>
+  return `<h4 data-sk="notes" id="notesH">💬 ${L('Yorumlar', 'Comments', 'التعليقات')} (${open.length}${open.length < all.length ? ' / ' + all.length : ''})</h4>` + rows.slice(0, 40).map(({ t, f }) =>
     `<button type="button" class="chk-row" data-act="notego" data-id="${esc(t.id)}">${t.note.done ? '✓' : '💬'} <span>${esc(noteShort(t.text, 60))}<small>${esc([t.note.by, P.floors.length > 1 ? f.name : '', noteAgo(t.note.at)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
 }
 // planı bir noktaya getir (gerekirse kat değiştirir, 3B'den çıkar); ids = seçilecek nesneler
@@ -73,7 +73,7 @@ function noteAct(a, id) {
   const q = selObjs(), o = q.length === 1 && q[0].o; if (!o || !o.note) return;
   if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return; }
   if (a === 'notedone') { if (o.note.done) delete o.note.done; else o.note.done = true; commit(); refresh(); return; }
-  if (a === 'noterep') askText(L('Yanıt', 'Reply'), '', { ok: L('Gönder', 'Send'), msg: noteShort(o.text, 120) }).then(v => {
+  if (a === 'noterep') askText(L('Yanıt', 'Reply', 'رد'), '', { ok: L('Gönder', 'Send', 'إرسال'), msg: noteShort(o.text, 120) }).then(v => {
     v = (v || '').trim(); const fd = find(o.id); if (!v || !fd || !fd.o.note) return; // beklerken silinmiş olabilir
     (fd.o.note.re = fd.o.note.re || []).push({ by: noteBy(), at: Date.now(), text: v }); cleanNote(fd.o); commit(); refresh();
   });
@@ -91,4 +91,4 @@ function noteNews(proj, patch) {
   }
   return hit;
 }
-function noteNewsToast(h) { if (h) toast(`💬 ${h.by || L('Misafir', 'Guest')}: ${noteShort(h.text, 60)}`, { label: L('Göster', 'Show'), fn: () => noteGo(h.id) }); }
+function noteNewsToast(h) { if (h) toast(`💬 ${h.by || L('Misafir', 'Guest', 'ضيف')}: ${noteShort(h.text, 60)}`, { label: L('Göster', 'Show', 'إظهار'), fn: () => noteGo(h.id) }); }

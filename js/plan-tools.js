@@ -216,9 +216,9 @@ function arrowSvg(o, live) {
    Yalnızca 2B: 3B'de duvar, döşeme ya da mobilya üretmez. Hepsi pts ile saklanır; taşıma, döndürme,
    aynalama ve ölçekleme PTS_KINDS yolundan hazır gelir:
    pline → köşeler (closed: kapalı) · circle → [merkez, çember üstünde nokta] · arc → [başlangıç, yay üstünde nokta, bitiş] */
-const DRAFT_DASH = { solid: ['Düz', 'Solid'], dashed: ['Kesikli', 'Dashed'], dotted: ['Noktalı', 'Dotted'], center: ['Eksen (çizgi-nokta)', 'Centre (dash-dot)'] };
-const DRAFT_FILL = { none: ['Yok', 'None'], solid: ['Dolu', 'Solid'], hatch: ['Tarama', 'Hatch'] };
-const DRAFT_MODES = [['line', '╱', 'Çizgi', 'Line'], ['pline', '⌇', 'Çoklu çizgi', 'Polyline'], ['rect', '▭', 'Dikdörtgen', 'Rectangle'], ['circle', '◯', 'Daire', 'Circle'], ['arc', '◠', 'Yay', 'Arc']];
+const DRAFT_DASH = { solid: ['Düz', 'Solid', 'مصمت'], dashed: ['Kesikli', 'Dashed'], dotted: ['Noktalı', 'Dotted', 'منقّط'], center: ['Eksen (çizgi-nokta)', 'Centre (dash-dot)', 'محور (شرطة-نقطة)'] };
+const DRAFT_FILL = { none: ['Yok', 'None', 'بدون'], solid: ['Dolu', 'Solid', 'مصمت'], hatch: ['Tarama', 'Hatch'] };
+const DRAFT_MODES = [['line', '╱', 'Çizgi', 'Line', 'خط'], ['pline', '⌇', 'Çoklu çizgi', 'Polyline', 'خط متعدد'], ['rect', '▭', 'Dikdörtgen', 'Rectangle', 'مستطيل'], ['circle', '◯', 'Daire', 'Circle', 'دائرة'], ['arc', '◠', 'Yay', 'Arc', 'قوس']];
 const draftUi = () => ui.draft || (ui.draft = { mode: 'line', w: 2, dash: 'solid', color: null });
 // üç noktadan geçen yay: merkez, yarıçap, SVG bayrakları (sweep 1 = ekranda saat yönü) ve açısı; doğrusal noktalar → null
 function draftArc(o) {
@@ -319,8 +319,8 @@ function draftClick(p) {
 const DRAFT_WEIGHTS = [0.5, 1, 2, 4, 8]; // çizim aracı çubuğundaki hazır kalınlıklar (cm)
 function buildDraftBar() {
   const u = draftUi();
-  $('#shapeBar').innerHTML = DRAFT_MODES.map(([k, ic, tr, en]) => `<button class="sbtn ${u.mode === k ? 'on' : ''}" data-dm="${k}" title="${L(tr, en)}"><span>${ic}</span><small>${L(tr, en)}</small></button>`).join('')
-    + DRAFT_WEIGHTS.map(w => `<button class="sbtn ${(+u.w || 2) === w ? 'on' : ''}" data-dw="${w}" title="${L(`Çizgi kalınlığı ${w} cm (seçili çizgilere de uygulanır)`, `Line weight ${w} cm (also applied to the selected lines)`)}"><span><svg width="26" height="14" viewBox="0 0 26 14"><line x1="2" y1="7" x2="24" y2="7" stroke="currentColor" stroke-width="${Math.min(10, 0.6 + w * 1.1)}" stroke-linecap="round"/></svg></span><small>${w} cm</small></button>`).join('');
+  $('#shapeBar').innerHTML = DRAFT_MODES.map(([k, ic, tr, en, ar]) => `<button class="sbtn ${u.mode === k ? 'on' : ''}" data-dm="${k}" title="${L(tr, en, ar)}"><span>${ic}</span><small>${L(tr, en, ar)}</small></button>`).join('')
+    + DRAFT_WEIGHTS.map(w => `<button class="sbtn ${(+u.w || 2) === w ? 'on' : ''}" data-dw="${w}" title="${L(`Çizgi kalınlığı ${w} cm (seçili çizgilere de uygulanır)`, `Line weight ${w} cm (also applied to the selected lines)`, `سماكة الخط ${w} سم (طُبّقت على الخطوط المحدّدة أيضًا)`)}"><span><svg width="26" height="14" viewBox="0 0 26 14"><line x1="2" y1="7" x2="24" y2="7" stroke="currentColor" stroke-width="${Math.min(10, 0.6 + w * 1.1)}" stroke-linecap="round"/></svg></span><small>${w} cm</small></button>`).join('');
 }
 function sketchSvg(sk, live) {
   const C = pal(); if (!sk.pts || sk.pts.length < 2) return '';
@@ -370,9 +370,9 @@ function groupVarsSvg(f, live) {
     const pad = 6 / view.z;
     s += `<rect x="${bb.x0 - pad}" y="${bb.y0 - pad}" width="${bb.x1 - bb.x0 + pad * 2}" height="${bb.y1 - bb.y0 + pad * 2}" rx="${4 / view.z}" fill="none" stroke="${C.accent}" stroke-opacity="0.45" stroke-width="${1.4 / view.z}" stroke-dasharray="${5 / view.z} ${4 / view.z}" pointer-events="none"/>`;
     const bfs = clamp(11.5 / view.z, 9, 20);
-    const btxt = ui.grpEdit && ui.grpEdit.id === rec.id ? `✏️ ${cur.label} (${curIdx + 1}/${rec.vars.length}) • ${L('Düzenleniyor', 'Editing')}`
+    const btxt = ui.grpEdit && ui.grpEdit.id === rec.id ? `✏️ ${cur.label} (${curIdx + 1}/${rec.vars.length}) • ${L('Düzenleniyor', 'Editing', 'جارٍ التعديل')}`
       : rec.vars.length >= 2
-      ? `👆 ${cur.label} (${curIdx + 1}/${rec.vars.length}) • ${L('Tıkla', 'Click me')}`
+      ? `👆 ${cur.label} (${curIdx + 1}/${rec.vars.length}) • ${L('Tıkla', 'Click me', 'انقر هنا')}`
       : `🔄 ${cur.label} (1/1)`;
     const bbw = Math.max(btxt.length * bfs * 0.56 + bfs * 1.1, bfs * 4.5), bbh = bfs * 1.65;
     const cx = (bb.x0 + bb.x1) / 2, cy = bb.y0 - bbh * 0.65 - pad;
@@ -388,7 +388,7 @@ function groupVarsSvg(f, live) {
    wall: CAD (çizgisel) görünümdeki duvar kenar çizgisi (wallHollowSvg); op / furn / room / anno: o katmanın bütün çizgi kalınlıkları
    lwScale ile tek geçişte çarpılır (kapı-pencere, mobilya, oda-döşeme-boşluk kenarları, ölçü + kesit). Yazı haleleri (paint-order)
    ve görünmez tıklama alanları (transparent) dokunulmaz. 2B ve CAD görünümünde, PNG / SVG / PDF çıktısında aynı. */
-const LW_CATS = [['wall', 'Duvarlar (CAD görünümü)', 'Walls (CAD view)'], ['op', 'Kapı & pencere', 'Doors & windows'], ['furn', 'Mobilya', 'Furniture'], ['room', 'Oda, döşeme, boşluk kenarı', 'Room, slab & void edges'], ['anno', 'Ölçü, kesit & aks çizgileri', 'Dimension, section & axis lines']];
+const LW_CATS = [['wall', 'Duvarlar (CAD görünümü)', 'Walls (CAD view)', 'جدران (عرض CAD)'], ['op', 'Kapı & pencere', 'Doors & windows', 'الأبواب والشبابيك'], ['furn', 'Mobilya', 'Furniture', 'أثاث'], ['room', 'Oda, döşeme, boşluk kenarı', 'Room, slab & void edges', 'حواف الغرف والبلاطات والفراغات'], ['anno', 'Ölçü, kesit & aks çizgileri', 'Dimension, section & axis lines', 'خطوط الأبعاد والمقاطع والمحاور']];
 const LW_STEPS = [0.5, 0.75, 1, 1.5, 2, 3];
 const lwK = cat => { const v = P && P.lw && +P.lw[cat]; return LW_STEPS.includes(v) ? v : 1; };
 function lwScale(str, k) {
@@ -441,21 +441,21 @@ function cadInk(str, role, base) {
   });
 }
 // 🌍 3B çevre zemini (#147): yüzey türü, ton, doku ölçeği
-const GROUND_NAMES = { auto: ['Otomatik (tema; gerçekçide çim)', 'Automatic (theme; grass when realistic)'], grass: ['Çim', 'Grass'], soil: ['Toprak', 'Soil / earth'], sand: ['Kum', 'Sand'], gravel: ['Çakıl', 'Gravel'],
-  asphalt: ['Asfalt', 'Asphalt'], concrete: ['Beton', 'Concrete'], stone: ['Taş döşeme', 'Stone paving'], snow: ['Kar', 'Snow'], water: ['Su', 'Water'], studio: ['Nötr (stüdyo)', 'Neutral (studio)'], none: ['Gizli (zemin yok)', 'Hidden (no ground)'] };
+const GROUND_NAMES = { auto: ['Otomatik (tema; gerçekçide çim)', 'Automatic (theme; grass when realistic)', 'تلقائي (السمة؛ عشب عند الواقعية)'], grass: ['Çim', 'Grass', 'عشب'], soil: ['Toprak', 'Soil / earth'], sand: ['Kum', 'Sand'], gravel: ['Çakıl', 'Gravel', 'حصى'],
+  asphalt: ['Asfalt', 'Asphalt', 'أسفلت'], concrete: ['Beton', 'Concrete', 'خرسانة'], stone: ['Taş döşeme', 'Stone paving', 'رصف حجري'], snow: ['Kar', 'Snow'], water: ['Su', 'Water', 'ماء'], studio: ['Nötr (stüdyo)', 'Neutral (studio)', 'محايد (استوديو)'], none: ['Gizli (zemin yok)', 'Hidden (no ground)', 'مخفي (بلا أرض)'] };
 // ⛰ arazi (#149): proje panelindeki özet + düzenleme aracının paneli
-const TERRAIN_PRESETS = { flat: ['Düz', 'Flat'], slope: ['Hafif eğim', 'Gentle slope'], hill: ['Yamaç', 'Hillside'] };
-function terrainSummary() { const tp = groundP(P).tp; if (!tp.length) return L('Düz arazi (nokta yok)', 'Flat terrain (no points)'); const zs = tp.map(q => q.z); return L(`${tp.length} kot noktası, ${fmtLevel(Math.min(...zs))} … ${fmtLevel(Math.max(...zs))}`, `${tp.length} height points, ${fmtLevel(Math.min(...zs))} … ${fmtLevel(Math.max(...zs))}`); }
+const TERRAIN_PRESETS = { flat: ['Düz', 'Flat', 'مسطح'], slope: ['Hafif eğim', 'Gentle slope', 'ميل خفيف'], hill: ['Yamaç', 'Hillside', 'سفح تل'] };
+function terrainSummary() { const tp = groundP(P).tp; if (!tp.length) return L('Düz arazi (nokta yok)', 'Flat terrain (no points)', 'تضاريس مستوية (بلا نقاط)'); const zs = tp.map(q => q.z); return L(`${tp.length} kot noktası, ${fmtLevel(Math.min(...zs))} … ${fmtLevel(Math.max(...zs))}`, `${tp.length} height points, ${fmtLevel(Math.min(...zs))} … ${fmtLevel(Math.max(...zs))}`, `${tp.length} نقطة ارتفاع، ${fmtLevel(Math.min(...zs))} … ${fmtLevel(Math.max(...zs))}`); }
 function terrainPanelHtml() {
   const g = groundP(P);
-  let h = `<h3>⛰ ${L('Arazi', 'Terrain')}</h3><p class="muted" style="margin:0 0 6px">${esc(L(HINTS.terrain, HINTS_EN.terrain))}</p>`;
-  h += `<div class="row">${Object.entries(TERRAIN_PRESETS).map(([k, n]) => `<button class="btn sm" data-act="terrainpre" data-v="${k}">${L(...n)}</button>`).join('')}<button class="btn sm" data-act="terrainpad" title="${L('Yapı izinin 1,5 m çevresine doğal toprak kotunda noktalar koyar', 'Puts points at the natural ground level 1.5 m around the building footprint')}">🏠 ${L('Yapı tabanını düzle', 'Level the building pad')}</button></div>`;
-  h += fld(L('Eş yükselti aralığı', 'Contour interval'), 'ground', 'ci', String(g.ci), { sel: Object.fromEntries(GROUND_CI.map(c => [String(c), fmtLen ? fmtLen(c) : c + ' cm'])) });
-  h += `<label class="f"><span>${L('Dış mekân eşyası araziye otursun', 'Outdoor items stand on the terrain')}</span><input type="checkbox" data-k="ground" data-p="snap" ${g.snap ? 'checked' : ''}></label>`;
-  h += `<h4>${L('Kot noktaları', 'Height points')} (${g.tp.length}/${GROUND_TP_MAX})</h4>`;
-  if (!g.tp.length) h += `<p class="muted" style="margin:0 0 6px">${L('Planda boş bir yere tıkla: nokta eklenir. Kotlar ±0.00’a göre cm; nokta yoksa arazi düzdür.', 'Click an empty spot on the plan to add a point. Heights are cm relative to ±0.00; with no points the terrain is flat.')}</p>`;
-  g.tp.forEach((q, i) => { h += `<div class="row${ui.tpSel === i ? ' on' : ''}" style="align-items:center;gap:6px"><span class="muted" style="min-width:2.2em">#${i + 1}</span><input type="number" step="1" data-k="tp" data-p="z" data-i="${i}" value="${q.z}" style="width:6.5em" title="${L('Kot (cm, ±0.00’a göre)', 'Height (cm, relative to ±0.00)')}"><span class="muted">cm</span><button class="btn sm" data-act="tpdel" data-i="${i}" title="${L('Sil', 'Delete')}">🗑</button></div>`; });
-  h += `<div class="row"><button class="btn sm primary" data-act="terraindone">✓ ${L('Bitti', 'Done')}</button></div>`;
+  let h = `<h3>⛰ ${L('Arazi', 'Terrain', 'التضاريس')}</h3><p class="muted" style="margin:0 0 6px">${esc(L(HINTS.terrain, HINTS_EN.terrain, HINTS_AR.terrain))}</p>`;
+  h += `<div class="row">${Object.entries(TERRAIN_PRESETS).map(([k, n]) => `<button class="btn sm" data-act="terrainpre" data-v="${k}">${L(...n)}</button>`).join('')}<button class="btn sm" data-act="terrainpad" title="${L('Yapı izinin 1,5 m çevresine doğal toprak kotunda noktalar koyar', 'Puts points at the natural ground level 1.5 m around the building footprint', 'يضع نقاطًا على مستوى الأرض الطبيعية بمسافة 1.5 m حول مسقط المبنى')}">🏠 ${L('Yapı tabanını düzle', 'Level the building pad', 'تسوية قاعدة المبنى')}</button></div>`;
+  h += fld(L('Eş yükselti aralığı', 'Contour interval', 'فاصل الكنتور'), 'ground', 'ci', String(g.ci), { sel: Object.fromEntries(GROUND_CI.map(c => [String(c), fmtLen ? fmtLen(c) : c + ' cm'])) });
+  h += `<label class="f"><span>${L('Dış mekân eşyası araziye otursun', 'Outdoor items stand on the terrain', 'العناصر الخارجية تستقر على التضاريس')}</span><input type="checkbox" data-k="ground" data-p="snap" ${g.snap ? 'checked' : ''}></label>`;
+  h += `<h4>${L('Kot noktaları', 'Height points', 'نقاط الارتفاع')} (${g.tp.length}/${GROUND_TP_MAX})</h4>`;
+  if (!g.tp.length) h += `<p class="muted" style="margin:0 0 6px">${L('Planda boş bir yere tıkla: nokta eklenir. Kotlar ±0.00’a göre cm; nokta yoksa arazi düzdür.', 'Click an empty spot on the plan to add a point. Heights are cm relative to ±0.00; with no points the terrain is flat.', 'انقر على مكان فارغ في المخطط لإضافة نقطة. الارتفاعات بالسم نسبةً إلى ±0.00؛ وبلا نقاط تكون التضاريس مستوية.')}</p>`;
+  g.tp.forEach((q, i) => { h += `<div class="row${ui.tpSel === i ? ' on' : ''}" style="align-items:center;gap:6px"><span class="muted" style="min-width:2.2em">#${i + 1}</span><input type="number" step="1" data-k="tp" data-p="z" data-i="${i}" value="${q.z}" style="width:6.5em" title="${L('Kot (cm, ±0.00’a göre)', 'Height (cm, relative to ±0.00)', 'الارتفاع (سم، نسبةً إلى ±0.00)')}"><span class="muted">cm</span><button class="btn sm" data-act="tpdel" data-i="${i}" title="${L('Sil', 'Delete', 'حذف')}">🗑</button></div>`; });
+  h += `<div class="row"><button class="btn sm primary" data-act="terraindone">✓ ${L('Bitti', 'Done', 'تم')}</button></div>`;
   return h;
 }
 function terrainDelPoint(i) { const tp = groundP(P).tp; if (!tp[i]) return; tp.splice(i, 1); P.ground = Object.assign({}, P.ground, { tp }); cleanGround(P); ui.tpSel = null; commit(); refresh(); if (ui.view3d && T3) schedBuild3D(); }
@@ -474,7 +474,7 @@ function terrainPreset(k) {
 function terrainPad() {
   const gi = groundFloorIdx(), f = P.floors[gi]; if (!f) return;
   const pl = groundP(P).plinth, tp = groundP(P).tp, polys = slabPolys(visFloor(f));
-  if (!polys.length) { toast(L('Zemin katta yapı izi yok', 'The ground floor has no footprint')); return; }
+  if (!polys.length) { toast(L('Zemin katta yapı izi yok', 'The ground floor has no footprint', 'الطابق الأرضي ليس له مسقط')); return; }
   for (const pts of polys) {
     const c = polyCentroid(pts);
     for (const p of pts) { const dx = p.x - c.x, dy = p.y - c.y, l = Math.hypot(dx, dy) || 1, q = { x: Math.round(p.x + dx / l * 150), y: Math.round(p.y + dy / l * 150), z: -pl }; if (tp.length < GROUND_TP_MAX && !tp.some(t => Math.hypot(t.x - q.x, t.y - q.y) < 30)) tp.push(q); }
@@ -484,25 +484,25 @@ function terrainPad() {
 function groundPanelHtml() {
   const g = groundP(P), sel = Object.fromEntries(GROUND_KINDS.map(k => [k, L(...GROUND_NAMES[k])]));
   for (const t of P.textures || []) sel['tex:' + t.id] = '🖼 ' + t.name;
-  let h = `<h4 data-g="mat">🌍 ${L('3B zemin (çevre)', '3D ground (surroundings)')}</h4>` + fld(L('Yüzey', 'Surface'), 'ground', 'kind', g.kind, { sel });
+  let h = `<h4 data-g="mat">🌍 ${L('3B zemin (çevre)', '3D ground (surroundings)', 'أرضية 3D (المحيط)')}</h4>` + fld(L('Yüzey', 'Surface', 'السطح'), 'ground', 'kind', g.kind, { sel });
   if (g.kind !== 'auto' && g.kind !== 'none') {
     const def = g.kind.startsWith('tex:') ? '#ffffff' : GROUND_COL[g.kind], tile = g.kind.startsWith('tex:') ? (texMeta(g.kind.slice(4)) || {}).w || 100 : GROUND_TILE[g.kind];
-    h += fld(L('Ton rengi', 'Tint colour'), 'ground', 'color', g.color || def, { type: 'color' })
-      + fld(L('Doku ölçeği (cm)', 'Texture scale (cm)'), 'ground', 'scale', g.scale || tile, { min: GROUND_SCALE_MIN, max: GROUND_SCALE_MAX });
-    if (g.color || g.scale) h += `<div class="row"><button class="btn sm" data-act="groundreset">${L('↺ Varsayılan ton / ölçek', '↺ Default tint / scale')}</button></div>`;
+    h += fld(L('Ton rengi', 'Tint colour', 'لون الصبغة'), 'ground', 'color', g.color || def, { type: 'color' })
+      + fld(L('Doku ölçeği (cm)', 'Texture scale (cm)', 'مقياس الخامة (سم)'), 'ground', 'scale', g.scale || tile, { min: GROUND_SCALE_MIN, max: GROUND_SCALE_MAX });
+    if (g.color || g.scale) h += `<div class="row"><button class="btn sm" data-act="groundreset">${L('↺ Varsayılan ton / ölçek', '↺ Default tint / scale', '↺ الصبغة / المقياس الافتراضي')}</button></div>`;
   }
-  h += fld(L('Subasman: toprak ±0.00’ın altında (cm)', 'Plinth: ground below ±0.00 (cm)'), 'ground', 'plinth', g.plinth, { min: 0, max: GROUND_PLINTH_MAX });
-  h += `<label class="f" title="${L('Arsa sınırı çizildiyse zemin yalnızca onun içinde kalır; arsa yoksa etkisi yok', 'Needs a site parcel: the ground then stops at its boundary; no effect without a parcel')}"><span>${L('Zemini arsa sınırıyla sınırla', 'Limit the ground to the site parcel')}</span><input type="checkbox" data-k="ground" data-p="clip" ${g.clip ? 'checked' : ''}></label>`;
-  h += `<div class="row" style="align-items:center"><span class="muted">⛰ ${terrainSummary()}</span><button class="btn sm" data-act="terrainedit">✏ ${L('Araziyi düzenle', 'Edit terrain')}</button></div>`;
-  h += `<p class="muted" style="margin:0 0 6px">${L('Binanın çevresindeki 3B zemin: CAD görünümü, canlı gerçekçi görünüm (gündüz / akşam / gece) ve render stüdyosu bu yüzeyi kullanır; uzak kenar ufukta sise karışır.', 'The 3D ground around the building: the CAD view, the live realistic view (day / evening / night) and the render studio use this surface; its far edge fades into the horizon.')}</p>`;
+  h += fld(L('Subasman: toprak ±0.00’ın altında (cm)', 'Plinth: ground below ±0.00 (cm)', 'القاعدة: الأرض أسفل ±0.00 (سم)'), 'ground', 'plinth', g.plinth, { min: 0, max: GROUND_PLINTH_MAX });
+  h += `<label class="f" title="${L('Arsa sınırı çizildiyse zemin yalnızca onun içinde kalır; arsa yoksa etkisi yok', 'Needs a site parcel: the ground then stops at its boundary; no effect without a parcel', 'تحتاج قطعة أرض: تتوقف الأرض حينها عند حدودها؛ لا تأثير بدون قطعة أرض')}"><span>${L('Zemini arsa sınırıyla sınırla', 'Limit the ground to the site parcel', 'حصر الأرض ضمن قطعة الأرض')}</span><input type="checkbox" data-k="ground" data-p="clip" ${g.clip ? 'checked' : ''}></label>`;
+  h += `<div class="row" style="align-items:center"><span class="muted">⛰ ${terrainSummary()}</span><button class="btn sm" data-act="terrainedit">✏ ${L('Araziyi düzenle', 'Edit terrain', 'تعديل التضاريس')}</button></div>`;
+  h += `<p class="muted" style="margin:0 0 6px">${L('Binanın çevresindeki 3B zemin: CAD görünümü, canlı gerçekçi görünüm (gündüz / akşam / gece) ve render stüdyosu bu yüzeyi kullanır; uzak kenar ufukta sise karışır.', 'The 3D ground around the building: the CAD view, the live realistic view (day / evening / night) and the render studio use this surface; its far edge fades into the horizon.', 'أرضية 3D حول المبنى: يستخدمها عرض CAD والعرض الواقعي المباشر (نهار / مساء / ليل) واستوديو الرندر؛ وتتلاشى حافتها البعيدة في الأفق.')}</p>`;
   return h;
 }
 function lwPanelHtml() {
-  const lbl = { 0.5: L('Çok ince', 'Very thin'), 0.75: L('İnce', 'Thin'), 1: L('Normal', 'Normal'), 1.5: L('Kalın', 'Thick'), 2: L('Çok kalın', 'Very thick'), 3: L('En kalın', 'Heaviest') };
+  const lbl = { 0.5: L('Çok ince', 'Very thin', 'رفيع جدًا'), 0.75: L('İnce', 'Thin', 'رفيع'), 1: L('Normal', 'Normal', 'عادي'), 1.5: L('Kalın', 'Thick', 'سميك'), 2: L('Çok kalın', 'Very thick', 'سميك جدًا'), 3: L('En kalın', 'Heaviest', 'الأسمك') };
   const sel = Object.fromEntries(LW_STEPS.map(v => [String(v), `${lbl[v]} ×${v}`]));
-  let h = `<h4 data-g="disp">✒ ${L('Çizgi kalınlıkları', 'Line weights')}</h4>`;
-  for (const [c, tr, en] of LW_CATS) h += fld(L(tr, en), 'lw', c, String(lwK(c)), { sel });
-  h += `<p class="muted" style="margin:0 0 6px">${L('Plan, CAD görünümü ve çıktılar (PNG / SVG / PDF) bu kalınlıkları kullanır. 2B çizim çizgilerinin kalınlığı çizim aracı çubuğundan ya da çizginin panelinden seçilir.', 'The plan, the CAD view and the exports (PNG / SVG / PDF) use these weights. 2D drafting lines take their own weight from the drafting toolbar or the line’s panel.')}</p>`;
+  let h = `<h4 data-g="disp">✒ ${L('Çizgi kalınlıkları', 'Line weights', 'سماكات الخطوط')}</h4>`;
+  for (const [c, tr, en, ar] of LW_CATS) h += fld(L(tr, en, ar), 'lw', c, String(lwK(c)), { sel });
+  h += `<p class="muted" style="margin:0 0 6px">${L('Plan, CAD görünümü ve çıktılar (PNG / SVG / PDF) bu kalınlıkları kullanır. 2B çizim çizgilerinin kalınlığı çizim aracı çubuğundan ya da çizginin panelinden seçilir.', 'The plan, the CAD view and the exports (PNG / SVG / PDF) use these weights. 2D drafting lines take their own weight from the drafting toolbar or the line’s panel.', 'يستخدم المخطط وعرض CAD والتصديرات (PNG / SVG / PDF) هذه السماكات. وتأخذ خطوط رسم 2D سماكتها من شريط الرسم أو لوحة الخط.')}</p>`;
   return h;
 }
 // arazi (#149): eş yükselti eğrileri (ince ara / kalın ana, her 5 aralıkta bir) + kot noktaları; düzenleme aracında nokta tutamaçları
@@ -554,12 +554,12 @@ function zoneSvg(o, live, ctx) {
         let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
         out += `<text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2}" transform="rotate(${ang.toFixed(1)} ${(a.x + b.x) / 2} ${(a.y + b.y) / 2})" dy="${-6 / z}" text-anchor="middle" font-size="${11 / z}" fill="${C.text}" stroke="${C.halo}" stroke-width="${3 / z}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${fmtLen(L)}</text>`;
       }
-      out += `<text x="${c.x}" y="${c.y}" text-anchor="middle" font-size="${fsz}" font-weight="600" fill="${C.sub}" stroke="${C.halo}" stroke-width="${fsz * 0.16}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${esc(o.name || L('Arsa', 'Parcel'))} · ${fmtArea(area)}</text>`;
+      out += `<text x="${c.x}" y="${c.y}" text-anchor="middle" font-size="${fsz}" font-weight="600" fill="${C.sub}" stroke="${C.halo}" stroke-width="${fsz * 0.16}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${esc(o.name || L('Arsa', 'Parcel', 'قطعة أرض'))} · ${fmtArea(area)}</text>`;
     }
     return out + '</g>';
   }
   if (o.zt === 'cut') { // kazı (#243): çapraz taramalı kesikli çizgili alan + ad ve derinlik
-    const hid = 'zcut' + o.id, lab = `${esc(o.name || L('Kazı', 'Excavation'))} −${fmtLen(zoneCutDep(o))}`;
+    const hid = 'zcut' + o.id, lab = `${esc(o.name || L('Kazı', 'Excavation', 'حفرية'))} −${fmtLen(zoneCutDep(o))}`;
     return `<g${op}><defs><pattern id="${hid}" width="${14 / z}" height="${14 / z}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${14 / z}" stroke="${C.sub}" stroke-width="${1 / z}"/></pattern></defs><polygon points="${pts}" fill="${C.outline ? 'transparent' : `url(#${hid})`}" ${hit}/>`
       + `<polygon points="${pts}" fill="none" stroke="${C.sub}" stroke-width="${1.6 / z}" stroke-dasharray="${10 / z} ${5 / z}" pointer-events="none"/>`
       + (!ctx && area > 1e4 ? `<text x="${c.x}" y="${c.y}" text-anchor="middle" dominant-baseline="central" font-size="${fsz * 0.8}" font-style="italic" fill="${C.sub}" stroke="${C.halo}" stroke-width="${fsz * 0.13}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${lab}</text>` : '') + '</g>';
@@ -568,7 +568,7 @@ function zoneSvg(o, live, ctx) {
   let out = `<g${op}><polygon points="${pts}" fill="${col}" fill-opacity="${C.outline ? 0 : (o.color ? 0.3 : 0.1)}" ${hit}/>`;
   if (fk && !C.outline) out += finishPolySvg(pts, fk, o);
   out += `<polygon points="${pts}" fill="none" stroke="${C.sub}" stroke-width="${(o.curb ? 2 : 1.2) / z}" pointer-events="none"/>`;
-  if (!ctx && area > 4e4) out += `<text x="${c.x}" y="${c.y}" text-anchor="middle" dominant-baseline="central" font-size="${fsz * 0.8}" font-style="italic" fill="${C.sub}" stroke="${C.halo}" stroke-width="${fsz * 0.13}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${esc(o.name || L(...ZONE_TYPES[o.zt]))}</text>`;
+  if (!ctx && area > 4e4) out += `<text x="${c.x}" y="${c.y}" text-anchor="middle" dominant-baseline="central" font-size="${fsz * 0.8}" font-style="italic" fill="${C.sub}" stroke="${C.halo}" stroke-width="${fsz * 0.13}" paint-order="stroke" font-family="Segoe UI,sans-serif" pointer-events="none">${esc(o.name || L(ZONE_TYPES[o.zt][0], ZONE_TYPES[o.zt][1], ZONE_TYPES[o.zt][3]))}</text>`;
   return out + '</g>';
 }
 // eşya katmanı: tek metin (dışa aktarım) + öğe başına parçalar (furnParts → setLayerItems: sürüklemede yalnız değişen eşya yeniden ayrıştırılır)
@@ -806,26 +806,26 @@ const northOn = () => !!(P && P.site && layersVis.north);
 function northSvg(x, y, r, col = '#0f172a', bg = '#fff') {
   const a = siteP(P).north, t = a * Math.PI / 180, q = r * 1.22;
   return `<g transform="translate(${x} ${y})" font-family="Segoe UI,sans-serif"><g transform="rotate(${a})"><circle r="${r * 0.86}" fill="none" stroke="${col}" stroke-width="${r * 0.05}"/><path d="M0 ${-r * 0.92}L${r * 0.36} ${r * 0.6}L0 ${r * 0.3}Z" fill="${col}"/><path d="M0 ${-r * 0.92}L${-r * 0.36} ${r * 0.6}L0 ${r * 0.3}Z" fill="${bg}" stroke="${col}" stroke-width="${r * 0.05}" stroke-linejoin="round"/></g>`
-    + `<text x="${Math.round(Math.sin(t) * q * 100) / 100}" y="${Math.round(-Math.cos(t) * q * 100) / 100}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.5}" font-weight="700" fill="${col}">${L('K', 'N')}</text></g>`;
+    + `<text x="${Math.round(Math.sin(t) * q * 100) / 100}" y="${Math.round(-Math.cos(t) * q * 100) / 100}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.5}" font-weight="700" fill="${col}">${L('K', 'N', 'ش')}</text></g>`;
 }
 let northKey = '';
 function northHud() {
   const b = document.getElementById('northHud'); if (!b) return;
-  const on = northOn() && !ui.view3d && !ui.viewElev, key = on ? [siteP(P).north, isLight(), isEN()].join('|') : '';
+  const on = northOn() && !ui.view3d && !ui.viewElev, key = on ? [siteP(P).north, isLight(), lang].join('|') : '';
   if (key === northKey) return;
   northKey = key; b.hidden = !on; if (!on) return;
   const C = pal(); b.innerHTML = `<svg viewBox="-30 -30 60 60" aria-hidden="true">${northSvg(0, 0, 19, C.text, C.bg)}</svg>`;
-  b.title = L('Kuzey yönü: değiştirmek için tıkla', 'North direction: click to change it'); b.setAttribute('aria-label', b.title);
+  b.title = L('Kuzey yönü: değiştirmek için tıkla', 'North direction: click to change it', 'اتجاه الشمال: انقر لتغييره'); b.setAttribute('aria-label', b.title);
 }
 function sitePanelHtml() {
   const s = siteP(P), city = Object.keys(SITE_CITIES).find(k => s.has && SITE_CITIES[k][2] === s.lat && SITE_CITIES[k][3] === s.lon) || '';
-  let h = `<h4 data-sk="site" id="siteH">🧭 ${L('Konum ve kuzey', 'Location and north')}</h4>`
-    + fld(L('Şehir', 'City'), 'site', 'city', city, { sel: { '': s.has ? L('Özel', 'Custom') : L('Seçilmedi', 'Not set'), ...Object.fromEntries(Object.entries(SITE_CITIES).map(([k, v]) => [k, L(v[0], v[1])])) } })
-    + `<label class="f"><span>${L('Kuzey (° saat yönünde)', 'North (° clockwise)')}</span><input type="range" min="0" max="355" step="5" data-k="site" data-p="north" value="${s.north}" aria-label="${L('Kuzey açısı', 'North angle')}"></label>`
-    + fld(L('Kuzey açısı (°)', 'North angle (°)'), 'site', 'north', s.north, { min: 0, max: 360, step: 1 });
-  if (s.has) h += fld(L('Yaz saati', 'Daylight saving'), 'site', 'dst', s.dst, { sel: Object.fromEntries(Object.entries(SITE_DST).map(([k, v]) => [k, L(v[0], v[1])])) });
-  if (P.site) h += `<div class="row"><button class="btn sm" data-act="siteclear">↺ ${L('Konumu ve kuzeyi kaldır', 'Clear location and north')}</button></div>`;
-  return h + `<p class="muted" style="margin:0 0 6px">${L('Kuzey oku planda ve çıktılarda görünür; 3B güneş ve gölgeler aynı yönü kullanır (🎨 Render stüdyosu: tarih ve saat).', 'The north arrow shows on the plan and in exports; the 3D sun and shadows use the same direction (🎨 Render studio: date and time).')}</p>`;
+  let h = `<h4 data-sk="site" id="siteH">🧭 ${L('Konum ve kuzey', 'Location and north', 'الموقع والشمال')}</h4>`
+    + fld(L('Şehir', 'City', 'المدينة'), 'site', 'city', city, { sel: { '': s.has ? L('Özel', 'Custom', 'مخصّص') : L('Seçilmedi', 'Not set', 'غير محدّد'), ...Object.fromEntries(Object.entries(SITE_CITIES).map(([k, v]) => [k, L(v[0], v[1])])) } })
+    + `<label class="f"><span>${L('Kuzey (° saat yönünde)', 'North (° clockwise)', 'الشمال (° باتجاه عقارب الساعة)')}</span><input type="range" min="0" max="355" step="5" data-k="site" data-p="north" value="${s.north}" aria-label="${L('Kuzey açısı', 'North angle', 'زاوية الشمال')}"></label>`
+    + fld(L('Kuzey açısı (°)', 'North angle (°)', 'زاوية الشمال (°)'), 'site', 'north', s.north, { min: 0, max: 360, step: 1 });
+  if (s.has) h += fld(L('Yaz saati', 'Daylight saving', 'التوقيت الصيفي'), 'site', 'dst', s.dst, { sel: Object.fromEntries(Object.entries(SITE_DST).map(([k, v]) => [k, L(v[0], v[1])])) });
+  if (P.site) h += `<div class="row"><button class="btn sm" data-act="siteclear">↺ ${L('Konumu ve kuzeyi kaldır', 'Clear location and north', 'مسح الموقع والشمال')}</button></div>`;
+  return h + `<p class="muted" style="margin:0 0 6px">${L('Kuzey oku planda ve çıktılarda görünür; 3B güneş ve gölgeler aynı yönü kullanır (🎨 Render stüdyosu: tarih ve saat).', 'The north arrow shows on the plan and in exports; the 3D sun and shadows use the same direction (🎨 Render studio: date and time).', 'يظهر سهم الشمال على المخطط وفي التصديرات؛ وتستخدم شمس 3D والظلال نفس الاتجاه (🎨 استوديو الرندر: التاريخ والوقت).')}</p>`;
 }
 // konum değişince: 3B açıksa ve güneş saatle kurulmuşsa yeniden hesaplanır
 function siteChanged() { northHud(); if (ui.view3d && T3 && ui.studio && ui.studio.hour != null) studioSunFromTime(true); }
@@ -1238,7 +1238,7 @@ function stairVoidOf(o, i = fi) { const up = P.floors[i + 1]; return up && (up.v
 function linkStairVoid(o, i = fi) {
   const up = P.floors[i + 1]; if (!up) return null;
   let v = stairVoidOf(o, i);
-  if (!v) { v = mkVoid(stairVoidPts(o), 'stair', L('Merdiven boşluğu', 'Stairwell')); v.stair = o.id; (up.voids = up.voids || []).push(v); }
+  if (!v) { v = mkVoid(stairVoidPts(o), 'stair', L('Merdiven boşluğu', 'Stairwell', 'بيت الدرج')); v.stair = o.id; (up.voids = up.voids || []).push(v); }
   else v.pts = stairVoidPts(o);
   return v;
 }
@@ -1468,7 +1468,7 @@ function setBelWall(f, w, on) { if (on) { if (!isBelWall(w)) w.bel = belStart(f,
 function belReset(w) { const o = w.bel || {}; w.bel = { a: { ...w.a }, b: { ...w.b } }; if (o.roof === 0) w.bel.roof = 0; if (o.floor === 0) w.bel.floor = 0; if (o.mat) w.bel.mat = o.mat; if (o.col) w.bel.col = o.col; }
 /* Körük malzemesi (#183): w.bel.mat (yoksa 'rubber' = eski koyu körük) + isteğe bağlı w.bel.col (renk). 'membrane' = yarı saydam
    membran: YALNIZCA yan körükler saydam, tavan ve zemin her zaman opak. belMat(w) tek okuyucu → { kind, col, custom }. */
-const BEL_MATS = { rubber: ['Kauçuk (koyu körük)', 'Rubber (dark bellows)'], fabric: ['Branda / kumaş', 'Canvas / fabric'], metal: ['Metal', 'Metal'], membrane: ['Yarı saydam membran', 'Translucent membrane'] };
+const BEL_MATS = { rubber: ['Kauçuk (koyu körük)', 'Rubber (dark bellows)', 'مطاط (منفاخ داكن)'], fabric: ['Branda / kumaş', 'Canvas / fabric', 'قماش / نسيج'], metal: ['Metal', 'Metal', 'معدن'], membrane: ['Yarı saydam membran', 'Translucent membrane', 'غشاء شبه شفاف'] };
 const BEL_MAT_COL = { fabric: '#c8b99c', metal: '#9ca3af', membrane: '#dbe7ef' }, BEL_MEM_OP = 0.42;
 function belMat(w, lt) {
   const b = (w && w.bel) || {}, kind = BEL_MATS[b.mat] ? b.mat : 'rubber', custom = /^#[0-9a-f]{6}$/i.test(b.col || '');
@@ -1641,12 +1641,12 @@ function roofFromPts(pts) {
 function roofDefaults(o) { if (!ROOF_TYPES[o.roofType]) o.roofType = 'gable'; if (o.pitch == null && o.roofType !== 'flat') o.pitch = 30; if (o.over == null) o.over = o.roofType === 'flat' ? 0 : 50; if (o.th == null) o.th = 20; if (!o.rmat) o.rmat = o.roofType === 'flat' ? 'concrete' : 'tile'; if (o.elev == null) o.elev = curFloorH(); if (!o.color || o.color === BYID.roof.color) o.color = ROOF_MAT_COL[o.rmat] || o.color; o.icon = ''; o.h = roofHeight(o); return o; }
 function mkRoom(pts, name) {
   const n = F().rooms.length;
-  return { id: uid(), name: name || L('Oda ', 'Room ') + (n + 1), color: ROOMCOL[n % ROOMCOL.length], floor: 'none', pts };
+  return { id: uid(), name: name || L('Oda ', 'Room ', 'غرفة ') + (n + 1), color: ROOMCOL[n % ROOMCOL.length], floor: 'none', pts };
 }
 // Serbest döşeme (issue #22): t = kalınlık (cm), off = kot farkı (cm, eksi = daha alçak)
 // dış zemin (#150): son seçilen tür (ui.zoneT) — ilk çizim arsa sınırı değilse çim
 function mkZone(pts, zt) { const o = { id: uid(), zt: zt || ui.zoneT || 'lawn', pts }; cleanZone(o); return o; }
-function mkSlab(pts, name) { return { id: uid(), name: name || L('Döşeme ', 'Slab ') + ((F().slabs || []).length + 1), floor: 'concrete', color: null, t: 20, off: 0, pts }; }
+function mkSlab(pts, name) { return { id: uid(), name: name || L('Döşeme ', 'Slab ', 'بلاطة ') + ((F().slabs || []).length + 1), floor: 'concrete', color: null, t: 20, off: 0, pts }; }
 function mkVoid(pts, type = 'stair', name = '') { return { id: uid(), name, type, pts }; }
 function addRectWalls(x0, y0, x1, y1) {
   const f = F(), xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.min(y0, y1), yb = Math.max(y0, y1);
@@ -1681,9 +1681,9 @@ function deleteSel() {
 // karşılaştırılır: geçmiş 150'de dolunca hi her commit'te aynı kalır. Canlı odada geri alma kişiye özel yığındır.
 function delUndoToast(n) {
   const snap = hist[hi], proj = P, live = typeof collab !== 'undefined' && collab.room;
-  toast(n > 1 ? L(`${n} öğe silindi`, `${n} items deleted`) : L('Silindi', 'Deleted'), { label: L('↶ Geri al', '↶ Undo'), fn: () => {
+  toast(n > 1 ? L(`${n} öğe silindi`, `${n} items deleted`, `تم حذف ${n} عنصر`) : L('Silindi', 'Deleted', 'تم الحذف'), { label: L('↶ Geri al', '↶ Undo', '↶ تراجع'), fn: () => {
     if (live || (P === proj && hist[hi] === snap)) undo(); // restore() 3B'yi de yeniden kurar
-    else toast(L('Plan o zamandan beri değişti: geçmişten geri alın (Ctrl+Z)', 'The plan changed since then: undo from history (Ctrl+Z)'));
+    else toast(L('Plan o zamandan beri değişti: geçmişten geri alın (Ctrl+Z)', 'The plan changed since then: undo from history (Ctrl+Z)', 'تغيّر المخطط منذ ذلك الحين: تراجع من السجل (Ctrl+Z)'));
   } });
 }
 
@@ -1817,7 +1817,7 @@ function openWallDimInput(id, x, y) {
   const inp = document.createElement('input');
   inp.id = 'wdimInput'; inp.type = 'number'; inp.min = '1'; inp.step = '1'; inp.className = 'wdim-input';
   inp.value = Math.round(wLen(w) * 10) / 10;
-  inp.title = L('Yeni uzunluk (cm) — Enter: uygula, Esc: iptal', 'New length (cm) — Enter: apply, Esc: cancel');
+  inp.title = L('Yeni uzunluk (cm) — Enter: uygula, Esc: iptal', 'New length (cm) — Enter: apply, Esc: cancel', 'الطول الجديد (سم) — Enter: تطبيق، Esc: إلغاء');
   inp.style.left = Math.round(x - 48) + 'px'; inp.style.top = Math.round(y - 16) + 'px';
   document.body.appendChild(inp); inp.focus(); inp.select();
   inp.addEventListener('keydown', ev => {
@@ -1992,7 +1992,7 @@ function autoDims(f) {
 function autoDimsRun() {
   const f = F(), keep = (f.dims || []).filter(d => !d.auto), made = autoDims(f).map(d => ({ id: uid(), ...d }));
   const removed = (f.dims || []).length - keep.length;
-  if (!made.length) { toast(L('Ölçülendirilecek oda ya da duvar yok', 'No rooms or walls to dimension')); return; }
+  if (!made.length) { toast(L('Ölçülendirilecek oda ya da duvar yok', 'No rooms or walls to dimension', 'لا توجد غرف أو جدران لوضع أبعاد لها')); return; }
   f.dims = [...keep, ...made]; sel = sel.filter(id => f.dims.some(d => d.id === id) || find(id));
   layersVis.dims = true; commit(); refresh();
   toast(L(`📐 ${made.length} ölçü eklendi` + (removed ? ` (${removed} eski otomatik ölçü değişti)` : ''), `📐 ${made.length} dimensions added` + (removed ? ` (${removed} earlier automatic ones replaced)` : '')));
@@ -2077,8 +2077,8 @@ function simplifyStroke(pts, eps) {
 }
 function autoRoomAt(p, silent) {
   const r = detectRoom(p);
-  if (r === 'open') { if (!silent) toast(L('Alan kapalı değil – duvarlar arasında boşluk var', 'Area is not enclosed – there is a gap between walls')); return null; }
-  if (!r) { if (!silent) toast(L('Burada oda algılanamadı (duvarın üzerine tıkladınız mı?)', 'No room detected here (did you click on a wall?)')); return null; }
+  if (r === 'open') { if (!silent) toast(L('Alan kapalı değil – duvarlar arasında boşluk var', 'Area is not enclosed – there is a gap between walls', 'المساحة غير مغلقة – يوجد فراغ بين الجدران')); return null; }
+  if (!r) { if (!silent) toast(L('Burada oda algılanamadı (duvarın üzerine tıkladınız mı?)', 'No room detected here (did you click on a wall?)', 'لم تُكتشف غرفة هنا (هل نقرت على جدار؟)')); return null; }
   const rm = mkRoom(r); roomWbSet(rm); F().rooms.push(rm); return rm; // #201: duvarlarını izler
 }
 /* ---------- Duvarlarını izleyen odalar (#201) ----------
@@ -2113,7 +2113,7 @@ function followRooms() {
   const rs = (f.rooms || []).filter(r => roomFollows(r, f)); if (!rs.length) return;
   const lost = [];
   for (const r of rs) { if (roomRedetect(r)) { roomWbSet(r); wbWarned.delete(r.id); } else if (!wbWarned.has(r.id)) { wbWarned.add(r.id); lost.push(r); } }
-  if (lost.length) toast(L(`⚠ ${lost.map(r => '“' + r.name + '”').join(', ')} duvarlarını izleyemedi (aralık var ya da kapalı değil); eski köşeler korundu`, `⚠ ${lost.map(r => '“' + r.name + '”').join(', ')} could not follow its walls (a gap or not enclosed); the previous corners were kept`));
+  if (lost.length) toast(L(`⚠ ${lost.map(r => '“' + r.name + '”').join(', ')} duvarlarını izleyemedi (aralık var ya da kapalı değil); eski köşeler korundu`, `⚠ ${lost.map(r => '“' + r.name + '”').join(', ')} could not follow its walls (a gap or not enclosed); the previous corners were kept`, `⚠ لم تتمكن ${lost.map(r => '“' + r.name + '”').join(', ')} من متابعة جدرانها (فراغ أو غير مغلقة)؛ تم الإبقاء على الزوايا السابقة`));
 }
 
 /* ---------- 3B zemin plakası: duvarların dış konturunu izleyen poligon (taşma yok) ---------- */
@@ -2215,10 +2215,10 @@ function slabPolys(f) {
 // köşe tıklayarak poligon çizen araçlar: oda, serbest döşeme (#22), döşeme boşluğu (#23)
 const POLY_TOOLS = new Set(['poly', 'slab', 'void', 'zone', 'roofd']);
 const TOOLS = [
-  ['select', '↖', 'Seç', 'V', 'Select'], ['pan', '✋', 'Kaydır', 'H', 'Pan'], null,
-  ['wall', '🧱', 'Duvar', 'W', 'Wall'], ['railing', '🛡', 'Korkuluk', 'Q', 'Railing'], ['rect', '⬜', 'Oda duvar', 'R', 'Rect Room'], ['room', '🏠', 'Oda algıla', 'O', 'Auto Room'], ['poly', '⬠', 'Oda çiz', 'P', 'Draw Room'], ['slab', '🔲', 'Döşeme', 'K', 'Slab'], ['void', '🕳️', 'Boşluk', 'Y', 'Void'], ['roofd', '🛖', 'Çatı çiz', '', 'Draw roof'], ['shape', '⬡', 'Şekil', 'S', 'Shapes'], null,
-  ['door', '🚪', 'Kapı', 'D', 'Door'], ['window', '🪟', 'Pencere', 'N', 'Window'], ['furn', '🛋️', 'Mobilya', 'F', 'Furniture'], null,
-  ['pen', '✏️', 'Kalem', 'B', 'Pen'], ['draft', '📐', 'Çizim', 'U', 'Draft'], ['dim', '📏', 'Ölçü', 'M', 'Dimension'], ['text', '🔤', 'Metin', 'T', 'Text'], ['arrow', '➡️', 'Ok', '⇧A', 'Arrow'], ['note', '💬', 'Yorum', '', 'Comment'], ['eraser', '🧽', 'Sil', 'E', 'Eraser'], ['trim', '✂️', 'Kırp', 'X', 'Trim'], ['mirror', '🪞', 'Aynala', 'I', 'Mirror'], ['section', '🔪', 'Kesit', 'L', 'Section'], ['axis', '⊹', 'Aks', 'Z', 'Axis'], ['attach', '⌂', 'Yüzeye bağla', 'A', 'Attach to surface'], ['zone', '🌳', 'Dış zemin', '', 'Site zone'], ['terrain', '⛰', 'Arazi', '', 'Terrain'], ['calib', '⚖️', 'Ölçek', 'C', 'Calibrate'],
+  ['select', '↖', 'Seç', 'V', 'Select', 'تحديد'], ['pan', '✋', 'Kaydır', 'H', 'Pan', 'تحريك'], null,
+  ['wall', '🧱', 'Duvar', 'W', 'Wall', 'جدار'], ['railing', '🛡', 'Korkuluk', 'Q', 'Railing', 'درابزين'], ['rect', '⬜', 'Oda duvar', 'R', 'Rect Room', 'غرفة مستطيلة'], ['room', '🏠', 'Oda algıla', 'O', 'Auto Room', 'غرفة تلقائية'], ['poly', '⬠', 'Oda çiz', 'P', 'Draw Room', 'رسم غرفة'], ['slab', '🔲', 'Döşeme', 'K', 'Slab', 'بلاطة'], ['void', '🕳️', 'Boşluk', 'Y', 'Void', 'فراغ'], ['roofd', '🛖', 'Çatı çiz', '', 'Draw roof', 'رسم سقف'], ['shape', '⬡', 'Şekil', 'S', 'Shapes', 'أشكال'], null,
+  ['door', '🚪', 'Kapı', 'D', 'Door', 'باب'], ['window', '🪟', 'Pencere', 'N', 'Window', 'شباك'], ['furn', '🛋️', 'Mobilya', 'F', 'Furniture', 'أثاث'], null,
+  ['pen', '✏️', 'Kalem', 'B', 'Pen', 'قلم'], ['draft', '📐', 'Çizim', 'U', 'Draft', 'رسم'], ['dim', '📏', 'Ölçü', 'M', 'Dimension', 'بُعد'], ['text', '🔤', 'Metin', 'T', 'Text', 'نص'], ['arrow', '➡️', 'Ok', '⇧A', 'Arrow', 'سهم'], ['note', '💬', 'Yorum', '', 'Comment', 'تعليق'], ['eraser', '🧽', 'Sil', 'E', 'Eraser', 'ممحاة'], ['trim', '✂️', 'Kırp', 'X', 'Trim', 'قص'], ['mirror', '🪞', 'Aynala', 'I', 'Mirror', 'عكس مرآتي'], ['section', '🔪', 'Kesit', 'L', 'Section', 'مقطع'], ['axis', '⊹', 'Aks', 'Z', 'Axis', 'محور'], ['attach', '⌂', 'Yüzeye bağla', 'A', 'Attach to surface', 'إلصاق بسطح'], ['zone', '🌳', 'Dış zemin', '', 'Site zone', 'منطقة موقع'], ['terrain', '⛰', 'Arazi', '', 'Terrain', 'التضاريس'], ['calib', '⚖️', 'Ölçek', 'C', 'Calibrate', 'معايرة'],
 ];
 const HINTS = {
   select: 'Seç: duvar seçiliyken rakam yaz + Enter: yeni uzunluk • ölçü yazısına tıkla: uzunluğu düzenle • tıkla / kutu çiz • Shift: çoklu seçim • Ctrl+tık: alttaki nesne • sağ tık: buradaki nesneler & katman • sürükle: taşı • Del: sil',
@@ -2280,13 +2280,44 @@ const HINTS_EN = {
   zone: 'Site zone: click the corners of a parcel / road / path / lawn / patio / gravel yard / pond (drag: rectangle) • click the first point / Enter: finish • pick its type, finish, curb and setback in the right panel',
   terrain: 'Terrain: click an empty spot = add a height point (at the terrain height there) • drag a point = move it • type its height in the right panel • Delete: remove the selected point • Esc: done',
 };
+const HINTS_AR = {
+  select: 'تحديد: مع تحديد جدار اكتب رقمًا + Enter: طول جديد • انقر نص الطول: تعديله • انقر / اسحب صندوقًا • Shift: تحديد متعدد • Ctrl+نقر: العنصر أسفله • نقر أيمن: العناصر هنا والطبقات • اسحب: نقل • Del: حذف',
+  pan: 'تحريك: اسحب • العجلة: تكبير/تصغير',
+  wall: 'جدار: انقر للبدء والتسلسل • اكتب رقمًا + Enter: طول دقيق (سم) • نقر مزدوج / Esc: إنهاء • Shift: إيقاف الالتصاق',
+  railing: 'درابزين: ارسم كجدار (انقر، سلسل، رقم + Enter) • شرفات وتراسات وفتحات درج • النمط والارتفاع من اللوحة اليمنى',
+  rect: 'غرفة مستطيلة: اسحب من زاوية لزاوية (ينشئ 4 جدران + غرفة)',
+  room: 'انقر داخل منطقة مغلقة لكشف الغرفة ومساحتها تلقائيًا',
+  poly: 'رسم غرفة: انقر الزوايا • انقر النقطة الأولى / Enter: إنهاء • Esc: إلغاء',
+  slab: 'بلاطة: انقر زوايا شرفة / تراس (بلا جدران) • انقر النقطة الأولى / Enter: إنهاء • اسحب: مستطيل • Esc: إلغاء',
+  void: 'فراغ: انقر زوايا بئر درج / منور • انقر النقطة الأولى / Enter: إنهاء • اسحب: مستطيل • يقطع البلاطة ثلاثي الأبعاد',
+  shape: 'أشكال: اختر النوع والوضع من الشريط العلوي • مثلث/رباعي/متعدد/دائرة: اسحب من زاوية لزاوية • حر: اضغط-اسحب-اترك • وضع العنصر يصنع قطعة قابلة للتسمية، وضع الجدران يرسم مخططات جدران',
+  place: 'وضع: انقر • R: تدوير / قلب المفصلة • S: قلب جهة الفتح • Esc / نقر أيمن: إنهاء',
+  draft: 'رسم ثنائي الأبعاد (لا يظهر ثلاثي الأبعاد): اختر خط / متعدد / مستطيل / دائرة / قوس أعلاه • انقر نقطة نقطة • اكتب رقمًا + Enter: طول / نصف قطر (مستطيل: 300x200) • Enter / نقر مزدوج: إنهاء • Esc: إلغاء',
+  pen: 'قلم: رسم حر (اضغط واسحب) • اترك للإنهاء • Shift: إيقاف الالتصاق',
+  dim: 'بُعد: انقر نقطتين',
+  text: 'انقر لوضع نص',
+  arrow: 'سهم: اسحب من الذيل إلى المكان المشار إليه • يُطلب نص عند الترك (يمكن تركه فارغًا) • نقر مزدوج / اللوحة: تعديل النص',
+  note: 'تعليق: انقر حيث تريد الملاحظة • كل من في الغرفة المباشرة يراها ويرد • لا تُطبع أبدًا',
+  eraser: 'انقر أي عنصر لحذفه',
+  trim: 'قص: انقر الجزء الزائد من جدار متقاطع ← يُقص حتى التقاطع (يمكن إزالة قطعة بين تقاطعين أيضًا) • الأحمر = الجزء المحذوف',
+  plotwin: 'نافذة طباعة: اسحب منطقة الطباعة من زاوية لزاوية • Esc: إلغاء',
+  attach: 'إلصاق بسطح: 1) انقر سقفًا أو عنصرًا مائلًا، 2) انقر الجدران التي يجب أن يتبع أعلاها ميله • ⌂✕ تسطيح من اللوحة • Esc: انتهى',
+  axis: 'محور: انقر طرفي خط المحور • المحاور العمودية تُسمى 1، 2، 3… والأفقية A، B، C… تلقائيًا • الجدران تلتصق بتقاطعات المحاور • ⊞ شبكة محاور في اللوحة',
+  section: 'مقطع: انقر طرفي خط القطع • الأسهم تُظهر اتجاه النظر • اللوحة تعكسه أو تقطع العرض ثلاثي الأبعاد أو تفتح رسم المقطع ثنائي الأبعاد',
+  mirror: 'عكس: حدّد العناصر أولًا، ثم انقر نقطتين لمحور العكس • ستُسأل عن مسح الأصول • Shift+H / Shift+V: قلب أفقي / عمودي',
+  calib: 'معايرة: انقر نقطتين بمسافة معروفة على صورة الخلفية، ثم أدخل المسافة الحقيقية',
+  roofd: 'رسم سقف: اسحب = سقف مستطيل، أو انقر زواياه (Enter / النقطة الأولى: إنهاء) • بلا جدران؛ الارتفاع من الجدران تحته ويمكن تغييره بحرية من اللوحة',
+  zone: 'منطقة موقع: انقر زوايا أرض / طريق / ممر / عشب / فناء / ساحة حصى / بركة (اسحب: مستطيل) • انقر النقطة الأولى / Enter: إنهاء • اختر النوع والتشطيب والرصيف والارتداد من اللوحة اليمنى',
+  terrain: 'تضاريس: انقر مكانًا فارغًا = إضافة نقطة ارتفاع (عند ارتفاع التضاريس هناك) • اسحب نقطة = نقلها • اكتب ارتفاعها في اللوحة اليمنى • Delete: حذف النقطة المحددة • Esc: انتهى',
+};
+
 function buildShapeBar() {
   const sh = ui.shape, b = (k, ic, lbl) => `<button class="sbtn ${sh.kind === k ? 'on' : ''}" data-sh="${k}" title="${lbl}"><span>${ic}</span><small>${lbl}</small></button>`,
     m = (k, ic, lbl) => `<button class="sbtn ${sh.mode === k ? 'on' : ''}" data-shmode="${k}" title="${lbl}"><span>${ic}</span><small>${lbl}</small></button>`;
-  $('#shapeBar').innerHTML = b('tri', '△', L('Üçgen', 'Triangle')) + b('quad', '▢', L('Dörtgen', 'Quad'))
-    + b('ngon', '⬠', L('Çokgen', 'N-gon')) + `<input type="number" data-shn min="3" max="24" step="1" value="${sh.n}" title="${L('Çokgen kenar sayısı', 'N-gon sides')}">`
-    + b('circle', '◯', L('Elips / Daire', 'Circle')) + b('free', '✏️', L('Serbest', 'Free'))
-    + `<i class="sdiv"></i>` + m('object', '🛋️', L('Nesne', 'Object')) + m('walls', '🧱', L('Duvar', 'Walls')) + m('void', '⬚', L('Boşluk', 'Void'));
+  $('#shapeBar').innerHTML = b('tri', '△', L('Üçgen', 'Triangle', 'مثلث')) + b('quad', '▢', L('Dörtgen', 'Quad', 'رباعي'))
+    + b('ngon', '⬠', L('Çokgen', 'N-gon', 'مضلّع منتظم')) + `<input type="number" data-shn min="3" max="24" step="1" value="${sh.n}" title="${L('Çokgen kenar sayısı', 'N-gon sides', 'أضلاع المضلّع')}">`
+    + b('circle', '◯', L('Elips / Daire', 'Circle', 'دائرة')) + b('free', '✏️', L('Serbest', 'Free', 'حر'))
+    + `<i class="sdiv"></i>` + m('object', '🛋️', L('Nesne', 'Object', 'عنصر')) + m('walls', '🧱', L('Duvar', 'Walls', 'جدران')) + m('void', '⬚', L('Boşluk', 'Void', 'فراغ'));
 }
 $('#shapeBar').addEventListener('click', e => {
   const sk = e.target.closest('[data-sh]'); if (sk) { ui.shape.kind = sk.dataset.sh; buildShapeBar(); return; }
@@ -2301,7 +2332,7 @@ $('#shapeBar').addEventListener('change', e => { const t = e.target; if (t.datas
 function buildTools() {
   $('#tools').innerHTML = TOOLS.map(t => {
     if (!t) return '<div class="tdiv"></div>';
-    const lbl = isEN() ? t[4] : t[2];
+    const lbl = isAR() ? (t[5] || t[4]) : isEN() ? t[4] : t[2];
     return `<button class="tool" data-tool="${t[0]}" title="${lbl}${t[3] ? ` (${t[3]})` : ''}"><span>${t[1]}</span><small>${lbl}</small></button>`;
   }).join('');
 }
@@ -2309,9 +2340,9 @@ function updateTools() {
   if (ui.view3d && T3 && T3.scene) arrows3D(); // boyut okları yalnızca seçim aracında
   document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === ui.btn));
   $('#hud').textContent = ui.view3d
-    ? (tool === 'place' && placing ? L('3B yerleştirme: Tık: yerleştir • R: döndür • Shift: serbest • Sürükle: döndür / bak • Esc: bitir • ', '3D placing: Click: place • R: rotate • Shift: free • Drag: orbit / look • Esc: done • ')
-      : fp3DOn() ? ((isEN() ? HINTS_EN : HINTS)[ui.btn === 'railing' ? 'railing' : tool] || '') + L(' • Sağ sürükle: kaydır • Esc: aracı bitir • ', ' • Right-drag: pan • Esc: end tool • ') : '') + L('3B Gezinme: WASD / Oklar: Hareket • Q/E: Yükseklik • Shift: Hızlı • Fare: Döndür / Yakınlaştır • Ctrl+Z: Geri al • Del: Sil • Esc: Seçimi temizle', '3D View: WASD / Arrows: Move • Q/E: Up/Down • Shift: Fast • Mouse: Orbit / Zoom • Ctrl+Z: Undo • Del: Delete • Esc: Deselect')
-    : ((isEN() ? HINTS_EN : HINTS)[ui.btn === 'railing' ? 'railing' : tool] || '');
+    ? (tool === 'place' && placing ? L('3B yerleştirme: Tık: yerleştir • R: döndür • Shift: serbest • Sürükle: döndür / bak • Esc: bitir • ', '3D placing: Click: place • R: rotate • Shift: free • Drag: orbit / look • Esc: done • ', 'الوضع في 3D: نقر: وضع • R: تدوير • Shift: حر • سحب: دوران / نظر • Esc: إنهاء • ')
+      : fp3DOn() ? ((isAR() ? HINTS_AR : isEN() ? HINTS_EN : HINTS)[ui.btn === 'railing' ? 'railing' : tool] || '') + L(' • Sağ sürükle: kaydır • Esc: aracı bitir • ', ' • Right-drag: pan • Esc: end tool • ', ' • سحب باليمين: تحريك اللوحة • Esc: إنهاء الأداة • ') : '') + L('3B Gezinme: WASD / Oklar: Hareket • Q/E: Yükseklik • Shift: Hızlı • Fare: Döndür / Yakınlaştır • Ctrl+Z: Geri al • Del: Sil • Esc: Seçimi temizle', '3D View: WASD / Arrows: Move • Q/E: Up/Down • Shift: Fast • Mouse: Orbit / Zoom • Ctrl+Z: Undo • Del: Delete • Esc: Deselect', 'عرض 3D: WASD / الأسهم: تحريك • Q/E: أعلى/أسفل • Shift: سريع • الفأرة: دوران / تكبير • Ctrl+Z: تراجع • Del: حذف • Esc: إلغاء التحديد')
+    : ((isAR() ? HINTS_AR : isEN() ? HINTS_EN : HINTS)[ui.btn === 'railing' ? 'railing' : tool] || '');
   $('#hud').style.display = ui.viewElev ? 'none' : '';
   cv.style.cursor = tool === 'pan' ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
   document.querySelectorAll('#items .item').forEach(el => el.classList.toggle('on', !!placing && el.dataset.id === (el.dataset.type === 'pre' || el.dataset.type === 'store' ? placing.def.preset : !placing.def.preset && placing.def.id)));
@@ -2326,11 +2357,11 @@ let fp3DPick = null; // 3B'den iletilen olay sırasında ışının kestiği nes
 function setTool(t) {
   ui.draw = null; ui.typed = ''; ui.dimStart = null; ui.polyPts = null; ui.calib = null; ui.drag = null; ui.pen = null; ui.mAxis = null; ui.secStart = null; ui.dr = null; ui.attRef = null;
   ui.btn = t; placing = null; stopWalkPick();
-  if (t === 'attach') { const r = selObjs().find(x => x.kind === 'furn' && surfFaces(x.o).length); if (r) ui.attRef = r.o.id; toast(r ? L('2/2: Bu yüzeye göre şekillenecek duvarlara tıkla', '2/2: Click the walls to shape to this surface') : L('1/2: Önce çatıya ya da eğik bir öğeye tıkla', '1/2: Click a roof or tilted item first')); }
-  if (t === 'mirror' && !selObjs().some(x => XFORM_KINDS.has(x.kind))) toast(L('Aynalamak için önce nesneleri seç', 'Select the objects to mirror first'));
+  if (t === 'attach') { const r = selObjs().find(x => x.kind === 'furn' && surfFaces(x.o).length); if (r) ui.attRef = r.o.id; toast(r ? L('2/2: Bu yüzeye göre şekillenecek duvarlara tıkla', '2/2: Click the walls to shape to this surface', '2/2: انقر على الجدران لتشكيلها مع هذا السطح') : L('1/2: Önce çatıya ya da eğik bir öğeye tıkla', '1/2: Click a roof or tilted item first', '1/2: انقر على سقف أو عنصر مائل أولًا')); }
+  if (t === 'mirror' && !selObjs().some(x => XFORM_KINDS.has(x.kind))) toast(L('Aynalamak için önce nesneleri seç', 'Select the objects to mirror first', 'حدّد العناصر المراد عكسها أولًا'));
   if (t === 'door') { placing = { type: 'op', def: OPDEF.door, rot: 0 }; tool = 'place'; }
   else if (t === 'window') { placing = { type: 'op', def: OPDEF.window, rot: 0 }; tool = 'place'; }
-  else if (t === 'furn') { ui.cat = ui.cat === 0 ? 1 : ui.cat; buildLib(); tool = 'select'; ui.btn = 'select'; if (libHidden()) toggleDrawer('lib', true); else $('#search').focus(); toast(L('Kütüphaneden bir mobilya seç', 'Pick a furniture item from the library')); }
+  else if (t === 'furn') { ui.cat = ui.cat === 0 ? 1 : ui.cat; buildLib(); tool = 'select'; ui.btn = 'select'; if (libHidden()) toggleDrawer('lib', true); else $('#search').focus(); toast(L('Kütüphaneden bir mobilya seç', 'Pick a furniture item from the library', 'اختر قطعة أثاث من المكتبة')); }
   else if (t === 'railing') tool = 'wall'; // korkuluk aracı = duvar aracı (aynı yakalama / uzunluk yazma), yeni parçalar korkuluk olur
   else tool = t;
   // sol çubuktaki araçlar 3B'de de çalışır: tıklar zemin / yüzey ışınıyla plan noktasına çevrilip 2B araç koduna iletilir (fp3D*);
@@ -2342,10 +2373,10 @@ function setTool(t) {
 }
 function startPlace(type, def) {
   ui.draw = null; placing = { type, def, rot: 0, flip: def.flip || 0 }; tool = 'place'; ui.btn = type === 'op' ? (def.id.startsWith('w') ? 'window' : 'door') : null;
-  if (document.body.classList.contains('lib-open')) { toggleDrawer('lib', false); if (!ui.view3d) toast(L('Plana dokun ve yerleştir', 'Tap the plan to place it')); } // çekmece kapanır: plana dokunarak yerleştirilir
+  if (document.body.classList.contains('lib-open')) { toggleDrawer('lib', false); if (!ui.view3d) toast(L('Plana dokun ve yerleştir', 'Tap the plan to place it', 'انقر على المخطط لوضعها')); } // çekmece kapanır: plana dokunarak yerleştirilir
   ui.ghost = null; place3DSync(); // 3B'de kalınır: hayalet imleçle gezer, tık = yerleştir
-  if (type === 'furn' && def.k === 'stairs') toast(L('🪜 Kapının önüne ya da iki duvarın arasına götür: kendiliğinden hizalanır • R: yönü çevir • S: genişlik ', '🪜 Move it to a door or between two walls: it lines up by itself • R: reverse • S: width ') + (stairWidthMode() === 'fit' ? L('(boşluğa eşit)', '(fit to space)') : L('(serbest)', '(free)')));
-  else if (ui.view3d) toast(L('3B: zemine tıkla ve yerleştir • R: döndür • Esc: bitir', '3D: click to place • R: rotate • Esc: done'));
+  if (type === 'furn' && def.k === 'stairs') toast(L('🪜 Kapının önüne ya da iki duvarın arasına götür: kendiliğinden hizalanır • R: yönü çevir • S: genişlik ', '🪜 Move it to a door or between two walls: it lines up by itself • R: reverse • S: width ', '🪜 حرّكه إلى باب أو بين جدارين: يتحاذى تلقائيًا • R: عكس • S: العرض ') + (stairWidthMode() === 'fit' ? L('(boşluğa eşit)', '(fit to space)', '(ملاءمة للمساحة)') : L('(serbest)', '(free)', '(حر)')));
+  else if (ui.view3d) toast(L('3B: zemine tıkla ve yerleştir • R: döndür • Esc: bitir', '3D: click to place • R: rotate • Esc: done', '3D: نقر للوضع • R: تدوير • Esc: إنهاء'));
   updateTools(); render();
 }
 
@@ -2356,13 +2387,13 @@ function snapGlyph(q, C, z, label, op = 1) {
   const { x, y } = q, sw = 1.6 / z, pe = 'pointer-events="none"';
   let s = '', col, txt;
   if (q.hit === 'mid') {
-    col = C.lt ? '#0891b2' : '#22d3ee'; txt = L('Orta nokta', 'Midpoint');
+    col = C.lt ? '#0891b2' : '#22d3ee'; txt = L('Orta nokta', 'Midpoint', 'المنتصف');
     s = `<polygon points="${x},${y - 7 / z} ${x - 6 / z},${y + 4.5 / z} ${x + 6 / z},${y + 4.5 / z}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="${sw}" ${pe}/>`;
   } else if (q.hit === 'center') {
-    col = '#10b981'; txt = L('Merkez', 'Center');
+    col = '#10b981'; txt = L('Merkez', 'Center', 'المركز');
     s = `<g stroke="${col}" stroke-width="${sw}" fill="none" ${pe}><circle cx="${x}" cy="${y}" r="${6 / z}"/><line x1="${x - 10 / z}" y1="${y}" x2="${x + 10 / z}" y2="${y}"/><line x1="${x}" y1="${y - 10 / z}" x2="${x}" y2="${y + 10 / z}"/></g>`;
   } else if (q.hit === 'under') {
-    col = C.lt ? '#9333ea' : '#c084fc'; txt = L('Alt kat', 'Underlay');
+    col = C.lt ? '#9333ea' : '#c084fc'; txt = L('Alt kat', 'Underlay', 'خلفية');
     s = `<rect x="${x - 6 / z}" y="${y - 6 / z}" width="${12 / z}" height="${12 / z}" transform="rotate(45 ${x} ${y})" fill="none" stroke="${col}" stroke-width="${sw}" ${pe}/>`;
   } else return '';
   if (label) s += `<text x="${x + 10 / z}" y="${y - 10 / z}" font-size="${11 / z}" font-weight="600" fill="${col}" stroke="${C.halo}" stroke-width="${3 / z}" paint-order="stroke" ${pe}>${txt}</text>`;
@@ -2440,7 +2471,7 @@ function drawPreview() {
   }
   if (d && d.type === 'plotbox') {
     const x0 = Math.min(d.start.x, d.cur.x), y0 = Math.min(d.start.y, d.cur.y), w = Math.abs(d.cur.x - d.start.x), h = Math.abs(d.cur.y - d.start.y);
-    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${ac}" fill-opacity=".06" stroke="${ac}" stroke-width="${2 / z}" stroke-dasharray="${10 / z} ${5 / z}"/>` + lbl(x0 + w / 2, y0 - 10 / z, L('Çıktı alanı', 'Plot area') + ` ${fmtLen(w)} × ${fmtLen(h)}`);
+    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${ac}" fill-opacity=".06" stroke="${ac}" stroke-width="${2 / z}" stroke-dasharray="${10 / z} ${5 / z}"/>` + lbl(x0 + w / 2, y0 - 10 / z, L('Çıktı alanı', 'Plot area', 'منطقة الطباعة') + ` ${fmtLen(w)} × ${fmtLen(h)}`);
   }
   if (d && d.type === 'box') {
     s += `<rect x="${Math.min(d.start.x, d.cur.x)}" y="${Math.min(d.start.y, d.cur.y)}" width="${Math.abs(d.cur.x - d.start.x)}" height="${Math.abs(d.cur.y - d.start.y)}" fill="${ac}" fill-opacity=".1" stroke="${ac}" stroke-width="${1.5 / z}" stroke-dasharray="${5 / z}"/>`;

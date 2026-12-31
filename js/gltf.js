@@ -1445,23 +1445,23 @@ function modelsAdopt(objs) {
 }
 async function openGlbFile(file) {
   if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return null; }
-  if (file.size > 80 * 1048576) { toast(L('Model çok büyük (en çok 80 MB)', 'The model is too large (80 MB at most)')); return null; }
+  if (file.size > 80 * 1048576) { toast(L('Model çok büyük (en çok 80 MB)', 'The model is too large (80 MB at most)', 'النموذج كبير جدًا (80 MB كحد أقصى)')); return null; }
   const proj = P;
   try {
     const raw = await file.arrayBuffer(), gltf = /\.gltf$/i.test(file.name);
-    const m = await withBusy(L('Model okunuyor…', 'Reading the model…'), () => glbImport(gltf ? new TextDecoder().decode(raw) : new Uint8Array(raw), file.name.replace(/\.[^.]+$/, '')));
+    const m = await withBusy(L('Model okunuyor…', 'Reading the model…', 'جارٍ قراءة النموذج…'), () => glbImport(gltf ? new TextDecoder().decode(raw) : new Uint8Array(raw), file.name.replace(/\.[^.]+$/, '')));
     if (P !== proj) return null; // beklerken sekme değişti
     const l = P.lib.models = P.lib.models || [];
-    if (l.length >= GLB_MODEL_MAX) { toast(L(`Bir projede en çok ${GLB_MODEL_MAX} model olur: ⬡ Kütüphanem’den birini silin`, `A project holds at most ${GLB_MODEL_MAX} models: delete one in ⬡ My library`)); return null; }
+    if (l.length >= GLB_MODEL_MAX) { toast(L(`Bir projede en çok ${GLB_MODEL_MAX} model olur: ⬡ Kütüphanem’den birini silin`, `A project holds at most ${GLB_MODEL_MAX} models: delete one in ⬡ My library`, `يحتوي المشروع على ${GLB_MODEL_MAX} نموذج كحد أقصى: احذف واحدًا من ⬡ مكتبتي`)); return null; }
     l.push(m); commit(); buildLib(); startPlace('furn', modelDef(m));
-    toast(L(`“${m.name}” kütüphanene eklendi (${Math.round(m.w)}×${Math.round(m.d)}×${Math.round(m.h)} cm): yerleştirmek için plana tıkla`, `“${m.name}” added to your library (${Math.round(m.w)}×${Math.round(m.d)}×${Math.round(m.h)} cm): click the plan to place it`));
+    toast(L(`“${m.name}” kütüphanene eklendi (${Math.round(m.w)}×${Math.round(m.d)}×${Math.round(m.h)} cm): yerleştirmek için plana tıkla`, `“${m.name}” added to your library (${Math.round(m.w)}×${Math.round(m.d)}×${Math.round(m.h)} cm): click the plan to place it`, `أُضيف «${m.name}» إلى مكتبتك (${Math.round(m.w)}×${Math.round(m.d)}×${Math.round(m.h)} سم): انقر على المخطط لوضعه`));
     return m;
-  } catch (e) { toast(L('Model açılamadı: ', 'Could not open the model: ') + ((e && e.message) || e)); return null; }
+  } catch (e) { toast(L('Model açılamadı: ', 'Could not open the model: ', 'تعذّر فتح النموذج: ') + ((e && e.message) || e)); return null; }
 }
 function modelDelete(id) {
   const m = ((P.lib && P.lib.models) || []).find(x => x.id === id); if (!m) return;
   const n = P.floors.reduce((s, f) => s + f.furn.filter(o => o.mdl === id).length, 0);
-  askConfirm(L(`“${m.name}” modeli silinsin mi?`, `Delete the model “${m.name}”?`) + (n ? L(` Plandaki ${n} eşya düz kutuya döner.`, ` ${n} item(s) in the plan turn into plain boxes.`) : ''), { ok: L('Sil', 'Delete'), danger: true }).then(ok => {
+  askConfirm(L(`“${m.name}” modeli silinsin mi?`, `Delete the model “${m.name}”?`, `حذف النموذج «${m.name}»؟`) + (n ? L(` Plandaki ${n} eşya düz kutuya döner.`, ` ${n} item(s) in the plan turn into plain boxes.`, ` يتحول ${n} عنصر في المخطط إلى صناديق عادية.`) : ''), { ok: L('Sil', 'Delete', 'حذف'), danger: true }).then(ok => {
     const i = P.lib.models ? P.lib.models.findIndex(x => x.id === id) : -1; if (ok !== true || i < 0) return;
     P.lib.models.splice(i, 1); if (placing && placing.def.extra && placing.def.extra.mdl === id) setTool('select');
     commit(); buildLib(); refresh(); if (ui.view3d && T3) schedBuild3D();

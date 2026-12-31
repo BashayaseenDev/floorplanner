@@ -76,7 +76,7 @@ test('cleanAcc keeps a valid fill and drops anything else', () => {
 });
 
 test('wiring: panel choice, 2D / 3D drawing, no corner fillers or openings on a fan', () => {
-  assert.match(src, /fld\(L\('Boşluğu doldur', 'Fill the gap'\), 'wall', 'accFill'/);
+  assert.match(src, /fld\(L\('Boşluğu doldur', 'Fill the gap', '[^']*'\), 'wall', 'accFill'/);
   assert.match(src, /p === 'accFill'\) \{ if \(o\.acc\) \{ if \(v === 'fan'\) o\.acc\.fill = 'fan'; else delete o\.acc\.fill; \} \}/);
   assert.match(fnSrcOf(src, 'wallSvg'), /const fan = f && accFan\(f, w\); if \(fan\) return accFanSvg\(w, fan, live\);/);
   const b3 = fnSrcOf(src, 'build3D');

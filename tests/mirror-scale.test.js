@@ -184,7 +184,7 @@ test('(8) parseScale parses factors, percentages, target widths, ratios, and com
 });
 
 test('(9) wiring checks with assert.match on app.js source', () => {
-  assert.match(src, /\['mirror',\s*'🪞',\s*'Aynala',\s*'I',\s*'Mirror'\]/);
+  assert.match(src, /\['mirror',\s*'🪞',\s*'Aynala',\s*'I',\s*'Mirror',\s*'[^']*'\]/);
   assert.match(src, /e\.shiftKey\s*&&\s*\(k === 'h' \|\| k === 'v'\)[^}]*flipSel\(k\)/);
   assert.match(src, /id:\s*'flipH'[\s\S]{0,80}cmxf:\s*'flipH'/);
   assert.match(src, /id:\s*'flipV'[\s\S]{0,80}cmxf:\s*'flipV'/);

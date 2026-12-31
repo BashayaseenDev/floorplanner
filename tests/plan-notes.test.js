@@ -6,7 +6,7 @@ const { read, fnSrcOf, constLineOf } = require('./helpers/repo');
 const src = read('app.js').replace(/\r\n/g, '\n'), notes = read('js/notes.js').replace(/\r\n/g, '\n');
 
 const N = new Function(`
-  const L = (tr, en) => en, isEN = () => true, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = (tr, en) => en, isEN = () => true, lang = 'en', esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const layersVis = { notes: true }, view = { z: 0.5 }, ui = { exporting: false }, pal = () => ({ lt: true, text: '#111', halo: '#fff' }), P = null;
   ${notes.replace("'use strict';", '')}
   ${fnSrcOf(src, 'textSvg')}
@@ -65,7 +65,7 @@ test('north arrow: letter and needle turn with the site north', () => {
 
 test('product links: only http(s), shop name from the address, kept by cleanQty and written to the CSV', () => {
   const q = new Function(`
-    const L = (tr, en) => en, isEN = () => true, r2 = v => Math.round(v * 100) / 100;
+    const L = (tr, en) => en, isEN = () => true, lang = 'en', r2 = v => Math.round(v * 100) / 100;
     ${fnSrcOf(src, 'qtyUrl')} ${['qtyLink', 'qtyShop', 'qtyPrice'].map(n => constLineOf(src, n)).join('\n')}
     ${fnSrcOf(src, 'cleanQty')} ${fnSrcOf(src, 'qtyCsv')}
     return { qtyUrl, qtyShop, cleanQty, qtyCsv };`)();

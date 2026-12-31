@@ -95,7 +95,7 @@ test('wiring: glyphs, placement, panel controls and the underlay layer', () => {
   assert.match(dp, /snapGlyph\(cur/, 'the preview never draws mid/centre/underlay glyphs');
   const gl = fnSrc('snapGlyph');
   for (const h of ['mid', 'center', 'under']) assert.match(gl, new RegExp(`q\\.hit === '${h}'`));
-  assert.match(gl, /L\('Orta nokta', 'Midpoint'\)/); assert.match(gl, /L\('Merkez', 'Center'\)/);
+  assert.match(gl, /L\('Orta nokta', 'Midpoint', '[^']*'\)/); assert.match(gl, /L\('Merkez', 'Center', '[^']*'\)/);
   assert.match(fnSrc('updateGhost'), /nearCenter\(/, 'furniture placement does not lock to the room centre');
   assert.match(fnSrc('doMove'), /nearCenter\(/, 'moving furniture does not lock to the room centre');
   assert.match(src, /setLayerHtml\('gBg', [^\n]*underlaySvg\(\)/, 'the underlay is not rendered');

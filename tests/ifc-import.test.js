@@ -520,7 +520,7 @@ test('17: an L-shaped glass railing in one solid imports as two joined glass rai
 test('18: stair railings land on the right side and the railing tool / styles are wired', () => {
   const st = ifcToProject(read('tests/fixtures/roof-stairs.ifc')).project.floors[0].furn.find(o => o.k === 'stairs');
   assert.strictEqual(st.railing, 'right', 'the railing beside the first flight is on its right-hand side');
-  assert.match(appJs, /\['railing', '🛡', 'Korkuluk', 'Q', 'Railing'\]/, 'toolbar entry with shortcut Q');
+  assert.match(appJs, /\['railing', '🛡', 'Korkuluk', 'Q', 'Railing', '[^']*'\]/, 'toolbar entry with shortcut Q');
   assert.match(appJs, /q: 'railing'/, 'keyboard map');
   assert.match(appJs, /else if \(t === 'railing'\) tool = 'wall';/, 'the railing tool reuses the wall tool');
   assert.match(appJs, /function toolWall\(a, b\)[^\n]*setWallType\(w, 'railing'\)/, 'new pieces become railings');

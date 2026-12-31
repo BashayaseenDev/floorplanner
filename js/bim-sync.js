@@ -114,7 +114,7 @@ function revitExport(proj = P) {
   try {
     proj.floors.forEach((f0, i) => {
       fi = i; const f = visFloor(f0, false, true), E = floorElev(i), lv = 'L' + i;
-      out.levels.push({ id: lv, name: f0.name || L('Kat', 'Floor') + ' ' + (i + 1), elev: rvFt(E), height: rvFt(floorH(f0)) });
+      out.levels.push({ id: lv, name: f0.name || L('Kat', 'Floor', 'طابق') + ' ' + (i + 1), elev: rvFt(E), height: rvFt(floorH(f0)) });
       const wById = {};
       for (const w of f.walls) {
         if (wLen(w) < 1) continue;
@@ -133,7 +133,7 @@ function revitExport(proj = P) {
         const gate = isGate(op, w), gz = E + wallElev(w) + 3, gh = Math.max(30, Math.min(+op.h || w.h, w.h)) - 3;
         out.openings.push(Object.assign({ id: op.id, wall: op.wall, level: lv, kind: op.type, at: pt(c), w: rvFt(op.w), h: rvFt(op.h), sill: rvFt(op.sill || 0) },
           door && op.type !== 'arch' ? { hinge: vec(ux * hs, uy * hs), swing: vec(-uy * sd, ux * sd), mat: doorMat(op) } : {},
-          gate ? { gate: true, cat: 'gate', name: L('Bahçe kapısı', 'Garden gate'), mats: [{ c: gateCol(op, w, true) }], // bahçe kapısı: Revit'te kanat(lar) DirectShape
+          gate ? { gate: true, cat: 'gate', name: L('Bahçe kapısı', 'Garden gate', 'بوابة حديقة'), mats: [{ c: gateCol(op, w, true) }], // bahçe kapısı: Revit'te kanat(lar) DirectShape
             faces: gatePlanQuads(w, Lw, f.ops.filter(o => o.wall === w.id), op).flatMap((q, si) => rvPrism(q.map(p => [p.x, -p.y]), gz, gz + gh).map(fc => ({ p: fc.map(v => [rvFt(v[0]), rvFt(v[1]), rvFt(v[2])]), m: 0, s: si }))) } : {}));
       }
       for (const poly of slabPolys(f)) out.floors.push({ id: 'slab-' + i + '-' + out.floors.length, level: lv, kind: 'slab', loops: [poly, ...voidHoles(f.voids, poly)].map(l => l.map(pt)), top: 0, t: rvFt(20), finish: f0.slabFloor || 'none' });
@@ -146,7 +146,7 @@ function revitExport(proj = P) {
           const key = s.m.c + (s.m.glass ? 'g' : ''); let mi = mats.findIndex(m => m.c + (m.glass ? 'g' : '') === key); if (mi < 0) { mi = mats.length; mats.push(s.m); }
           faces.push(...rvPlace(s.faces, o, E + el).map(p => ({ p, m: mi, s: si })));
         });
-        out.items.push(Object.assign({ id: o.id, level: lv, type: o.type || '', cat: rvCat(o), name: o.label || o.name || (BYID[o.type] ? L(BYID[o.type].name, BYID[o.type].en) : o.type || ''),
+        out.items.push(Object.assign({ id: o.id, level: lv, type: o.type || '', cat: rvCat(o), name: o.label || o.name || (BYID[o.type] ? itemName(BYID[o.type]) : o.type || ''),
           en: BYID[o.type] ? BYID[o.type].en : '', at: pt(o), rot: rvR(-(o.rot || 0)), elev: rvFt(el), w: rvFt(o.w), d: rvFt(o.d), h: rvFt(o.h), color: o.color || '', mats, faces },
           o.k === 'stairs' ? { risers: stairSteps(o).n, stairType: o.stairType || 'straight' } : {}, furnTilted(o) ? { tilted: true } : {}, { fp: rvItemParams(o) }));
       }
@@ -165,7 +165,7 @@ function downloadRevit() {
   const x = revitExport(P);
   download(fname('fp-revit.json'), new Blob([JSON.stringify(x)], { type: 'application/json' }));
   toast(L(`Revit dosyası hazır: ${x.stats.walls} duvar, ${x.stats.openings} kapı / pencere, ${x.stats.items} eşya. Revit'te Floor Planner ▸ Import Plan ile aç (revit/README.md).`,
-    `Revit file ready: ${x.stats.walls} walls, ${x.stats.openings} doors / windows, ${x.stats.items} items. Open it in Revit with Floor Planner ▸ Import Plan (revit/README.md).`));
+    `Revit file ready: ${x.stats.walls} walls, ${x.stats.openings} doors / windows, ${x.stats.items} items. Open it in Revit with Floor Planner ▸ Import Plan (revit/README.md).`, `ملف Revit جاهز: ${x.stats.walls} جدار، ${x.stats.openings} باب / شباك، ${x.stats.items} عنصر. افتحه في Revit عبر Floor Planner ▸ Import Plan (revit/README.md).`));
 }
 /* ---------- IFC dışa aktarma (IFC4, Revit / ArchiCAD / BIM araçları için) ----------
    ifcFromExchange(x) Revit değişim nesnesinden (revitExport: fit, y yukarı) bir IFC4 STEP metni yazar; birim metre.
@@ -381,12 +381,12 @@ function downloadDxf(all = false, units = 'cm') {
   const base = fname('dxf').replace(/\.dxf$/, ''), part = all || P.floors.length < 2 ? '' : ' - ' + String(F().name || fi + 1).replace(/[^\w\-çğıöşüÇĞİÖŞÜ ]+/g, '_');
   download(base + part + '.dxf', new Blob([text], { type: 'application/dxf' }));
   const msg = L(`DXF dosyası hazır (${units}): ${s.walls} duvar, ${s.openings} kapı / pencere, ${s.rooms} oda, ${s.furn} eşya${all ? `, ${s.floors} kat` : ''}.`, `DXF file ready (${units}): ${s.walls} walls, ${s.openings} doors / windows, ${s.rooms} rooms, ${s.furn} items${all ? `, ${s.floors} floors` : ''}.`);
-  toast(msg, !all && P.floors.length > 1 ? { label: L('Tüm katlar', 'All floors'), fn: () => downloadDxf(true, units) } : undefined);
+  toast(msg, !all && P.floors.length > 1 ? { label: L('Tüm katlar', 'All floors', 'كل الطوابق'), fn: () => downloadDxf(true, units) } : undefined);
 }
 function downloadIfc() {
   const x = revitExport(P), txt = ifcFromExchange(x);
   download(fname('ifc'), new Blob([txt], { type: 'application/x-step' }));
-  toast(L(`IFC dosyası hazır (IFC4): ${x.stats.walls} duvar, ${x.stats.openings} kapı / pencere, ${x.stats.items} eşya.`, `IFC file ready (IFC4): ${x.stats.walls} walls, ${x.stats.openings} doors / windows, ${x.stats.items} items.`));
+  toast(L(`IFC dosyası hazır (IFC4): ${x.stats.walls} duvar, ${x.stats.openings} kapı / pencere, ${x.stats.items} eşya.`, `IFC file ready (IFC4): ${x.stats.walls} walls, ${x.stats.openings} doors / windows, ${x.stats.items} items.`, `ملف IFC جاهز (IFC4): ${x.stats.walls} جدار، ${x.stats.openings} باب / شباك، ${x.stats.items} عنصر.`));
 }
 /* ---------- IFC mi Revit mi? (dışa aktarma bilgisi) ----------
    ⬇ IFC ve ⬇ Revit önce iki biçimi yan yana anlatan kısa bir pencere açar (tıklanan vurgulu, her kartın kendi indirme
@@ -405,38 +405,38 @@ function exportBimModal(kind) {
     <h3>${title}</h3><p class="muted bimsub">${sub}</p>
     <ul>${li(why)}</ul>${extra}
     <p class="muted bimnote">${note}</p>
-    ${k === 'revit' ? `<label class="bimok"><input type="checkbox" id="bimRvOk"${bimRvOk() ? ' checked' : ''}> ${L('Revit\'e nasıl aktarılacağını okudum ve bunu yapabilirim', 'I have read how to import it into Revit and I can do that')}</label>` : ''}
+    ${k === 'revit' ? `<label class="bimok"><input type="checkbox" id="bimRvOk"${bimRvOk() ? ' checked' : ''}> ${L('Revit\'e nasıl aktarılacağını okudum ve bunu yapabilirim', 'I have read how to import it into Revit and I can do that', 'قرأت كيفية الاستيراد إلى Revit ويمكنني فعل ذلك')}</label>` : ''}
     <button class="btn${kind === k ? ' primary' : ''}" data-bimdl="${k}"${k === 'revit' && !bimRvOk() ? ' disabled' : ''}>${btn}</button>
   </div>`;
-  openModal(`<h2>${L('⬇ BIM dışa aktarma: IFC mi, Revit mi?', '⬇ BIM export: IFC or Revit?')} <button class="btn sm" data-close>✕</button></h2>
+  openModal(`<h2>${L('⬇ BIM dışa aktarma: IFC mi, Revit mi?', '⬇ BIM export: IFC or Revit?', '⬇ تصدير BIM: IFC أم Revit؟')} <button class="btn sm" data-close>✕</button></h2>
   <p class="muted" style="margin:0 0 12px">${L('İkisi de duvarları, kapı / pencereleri, döşemeleri, odaları, katları ve mobilyayı aktarır. Fark, dosyayı kimin ve hangi programla açacağıdır.',
-    'Both carry walls, doors / windows, slabs, rooms, levels and furniture. The difference is who opens the file, and in which program.')}</p>
+    'Both carry walls, doors / windows, slabs, rooms, levels and furniture. The difference is who opens the file, and in which program.', 'كلاهما ينقل الجدران والأبواب / الشبابيك والبلاطات والغرف والمناسيب والأثاث. الفرق هو من يفتح الملف، وبأي برنامج.')}</p>
   <div class="bimgrid">
-    ${card('ifc', L('IFC (IFC4)', 'IFC (IFC4)'), L('Açık BIM standardı · tek .ifc dosyası', 'Open BIM standard · one .ifc file'), [
-      L('Neredeyse her BIM programı açar: ArchiCAD, Revit, Vectorworks, BricsCAD, Tekla ve ücretsiz IFC görüntüleyiciler.', 'Opens in almost every BIM program: ArchiCAD, Revit, Vectorworks, BricsCAD, Tekla and free IFC viewers.'),
-      L('Hiçbir eklenti gerekmez; dosyayı e-postayla gönderip arşivleyebilirsiniz.', 'No add-in needed: email it, archive it, hand it to consultants.'),
-      L('Bu uygulama da IFC açar, yani plana sonra geri dönebilirsiniz.', 'This app opens IFC too, so you can bring the plan back later.')
-    ], L('Revit\'te IFC öğeleri genellikle tam düzenlenebilir Revit duvarları / aileleri olarak gelmez.', 'In Revit, IFC elements usually do not arrive as fully editable Revit walls / families.'),
-    L('⬇ IFC indir', '⬇ Download IFC'))}
-    ${card('revit', L('Revit', 'Revit'), L('.fp-revit.json + pyRevit eklentisi', '.fp-revit.json + pyRevit add-in'), [
-      L('Siz ya da ekibiniz Revit\'te çalışıyorsanız: plan yerel, düzenlenebilir Revit öğeleri olarak kurulur.', 'You or your team work in Revit: the plan is built as native, editable Revit elements.'),
-      L('Gerçek duvar tipleri, kapı / pencere aileleri, döşemeler, odalar ve seviyeler; eşleşen mobilya aile olarak yerleşir.', 'Real wall types, door / window families, floors, rooms and levels; matching furniture is placed as families.'),
-      L('Eşleşmeyen eşyalar Revit içinde 3B şekil (DirectShape) olarak gelir.', 'Unmatched items come in as 3D shapes (DirectShape).')
-    ], L('Revit\'te pyRevit ve bu projenin <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/ eklentisi</a> gerekir; başka program bu dosyayı okumaz.', 'Needs pyRevit and this project\'s <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/ add-in</a> in Revit; no other program reads this file.'),
-    L('⬇ Revit dosyası indir', '⬇ Download Revit file'),
-    `<div class="bimwhy"><b>${L('Neden .rvt dosyası değil?', 'Why not a .rvt file?')}</b> ${L(
+    ${card('ifc', L('IFC (IFC4)', 'IFC (IFC4)', 'IFC (IFC4)'), L('Açık BIM standardı · tek .ifc dosyası', 'Open BIM standard · one .ifc file', 'معيار BIM مفتوح · ملف .ifc واحد'), [
+      L('Neredeyse her BIM programı açar: ArchiCAD, Revit, Vectorworks, BricsCAD, Tekla ve ücretsiz IFC görüntüleyiciler.', 'Opens in almost every BIM program: ArchiCAD, Revit, Vectorworks, BricsCAD, Tekla and free IFC viewers.', 'يفتح في معظم برامج BIM تقريبًا: ArchiCAD وRevit وVectorworks وBricsCAD وTekla وعارضات IFC المجانية.'),
+      L('Hiçbir eklenti gerekmez; dosyayı e-postayla gönderip arşivleyebilirsiniz.', 'No add-in needed: email it, archive it, hand it to consultants.', 'لا يحتاج إضافة: أرسله بالبريد أو أرشفه أو سلّمه للاستشاريين.'),
+      L('Bu uygulama da IFC açar, yani plana sonra geri dönebilirsiniz.', 'This app opens IFC too, so you can bring the plan back later.', 'هذا التطبيق يفتح IFC أيضًا، فيمكنك إعادة المخطط لاحقًا.')
+    ], L('Revit\'te IFC öğeleri genellikle tam düzenlenebilir Revit duvarları / aileleri olarak gelmez.', 'In Revit, IFC elements usually do not arrive as fully editable Revit walls / families.', 'في Revit، لا تصل عناصر IFC عادةً كجدران أو عائلات Revit قابلة للتعديل بالكامل.'),
+    L('⬇ IFC indir', '⬇ Download IFC', '⬇ تنزيل IFC'))}
+    ${card('revit', L('Revit', 'Revit', 'Revit'), L('.fp-revit.json + pyRevit eklentisi', '.fp-revit.json + pyRevit add-in', 'ملف .fp-revit.json + إضافة pyRevit'), [
+      L('Siz ya da ekibiniz Revit\'te çalışıyorsanız: plan yerel, düzenlenebilir Revit öğeleri olarak kurulur.', 'You or your team work in Revit: the plan is built as native, editable Revit elements.', 'أنت أو فريقك تعملون على Revit: يُبنى المخطط كعناصر Revit أصلية قابلة للتعديل.'),
+      L('Gerçek duvar tipleri, kapı / pencere aileleri, döşemeler, odalar ve seviyeler; eşleşen mobilya aile olarak yerleşir.', 'Real wall types, door / window families, floors, rooms and levels; matching furniture is placed as families.', 'أنواع جدران حقيقية وعائلات أبواب / شبابيك وأرضيات وغرف ومناسيب؛ ويُوضع الأثاث المطابق كعائلات.'),
+      L('Eşleşmeyen eşyalar Revit içinde 3B şekil (DirectShape) olarak gelir.', 'Unmatched items come in as 3D shapes (DirectShape).', 'العناصر غير المطابقة تصل كأشكال 3D (DirectShape).')
+    ], L('Revit\'te pyRevit ve bu projenin <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/ eklentisi</a> gerekir; başka program bu dosyayı okumaz.', 'Needs pyRevit and this project\'s <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/ add-in</a> in Revit; no other program reads this file.', 'يحتاج pyRevit وإضافة <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> الخاصة بهذا المشروع في Revit؛ لا يقرأ أي برنامج آخر هذا الملف.'),
+    L('⬇ Revit dosyası indir', '⬇ Download Revit file', '⬇ تنزيل ملف Revit'),
+    `<div class="bimwhy"><b>${L('Neden .rvt dosyası değil?', 'Why not a .rvt file?', 'لماذا ليس ملف .rvt؟')}</b> ${L(
       'Revit\'in kendi biçimi kapalıdır: onu yalnızca Revit yazabilir, bu yüzden hiçbir web uygulaması Revit\'te gerçek duvar olarak açılan bir dosya kaydedemez. Bu dosyayı Revit içinde çalışan ücretsiz eklenti okur ve öğeleri orada kurar.',
-      'Revit\'s own format is closed: only Revit itself can write it, so no web app can save a file that opens as real Revit walls. This file is read by the free add-in running inside Revit, which builds the elements there.')}
+      'Revit\'s own format is closed: only Revit itself can write it, so no web app can save a file that opens as real Revit walls. This file is read by the free add-in running inside Revit, which builds the elements there.', 'صيغة Revit نفسها مغلقة: وحده Revit يستطيع كتابتها، فلا يستطيع أي تطبيق ويب حفظ ملف يفتح كجدران Revit حقيقية. هذا الملف تقرأه الإضافة المجانية داخل Revit وتبني العناصر هناك.')}
       <ol>${li([
-        L('Revit\'e <a href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">pyRevit</a> kurun.', 'Install <a href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">pyRevit</a> for Revit.'),
-        L('Bu projenin <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> klasörünü pyRevit uzantısı olarak ekleyin.', 'Add this project\'s <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> folder as a pyRevit extension.'),
-        L('Revit\'te <b>Floor Planner ▸ Import Plan</b> ile bu dosyayı açın.', 'In Revit, open this file with <b>Floor Planner ▸ Import Plan</b>.')
+        L('Revit\'e <a href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">pyRevit</a> kurun.', 'Install <a href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">pyRevit</a> for Revit.', 'ثبّت <a href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">pyRevit</a> لبرنامج Revit.'),
+        L('Bu projenin <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> klasörünü pyRevit uzantısı olarak ekleyin.', 'Add this project\'s <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> folder as a pyRevit extension.', 'أضف مجلد <a href="https://github.com/MeWeGo/floorplanner/tree/main/revit" target="_blank" rel="noopener">revit/</a> لهذا المشروع كإضافة pyRevit.'),
+        L('Revit\'te <b>Floor Planner ▸ Import Plan</b> ile bu dosyayı açın.', 'In Revit, open this file with <b>Floor Planner ▸ Import Plan</b>.', 'في Revit، افتح هذا الملف عبر <b>Floor Planner ▸ Import Plan</b>.')
       ])}</ol>
       ${L('<b>Eklenti yok mu?</b> IFC indirip Revit\'te <b>Dosya ▸ Aç ▸ IFC</b> ile açın: öğeler doğru kategorilerle gelir, taşınıp silinebilir ama Revit\'te çizilmiş duvarlar gibi düzenlenemez.',
-        '<b>No add-in?</b> Download IFC and open it in Revit with <b>File ▸ Open ▸ IFC</b>: elements arrive with the right categories and can be moved or deleted, but not edited like walls drawn in Revit.')}</div>`)}
+        '<b>No add-in?</b> Download IFC and open it in Revit with <b>File ▸ Open ▸ IFC</b>: elements arrive with the right categories and can be moved or deleted, but not edited like walls drawn in Revit.', '<b>بدون إضافة؟</b> نزّل IFC وافتحه في Revit عبر <b>File ▸ Open ▸ IFC</b>: تصل العناصر بالفئات الصحيحة ويمكن تحريكها أو حذفها، لكن لا يمكن تعديلها كجدران مرسومة في Revit.')}</div>`)}
   </div>
-  <p class="bimtip">${L('Emin değilseniz <b>IFC</b> seçin: en çok programın açabildiği biçim budur.', 'Not sure? Choose <b>IFC</b>: it is the format the most programs can open.')}</p>
-  <label class="muted bimskip"><input type="checkbox" id="bimSkip"${bimSkip() ? ' checked' : ''}> ${L('Bir daha gösterme, düğmeler doğrudan indirsin (komut satırında “IFC mi Revit mi” ile yine açılır)', 'Don\'t show this again, let the buttons download directly (reopen it from the command line: “IFC or Revit”)')}</label>`, 'bim');
+  <p class="bimtip">${L('Emin değilseniz <b>IFC</b> seçin: en çok programın açabildiği biçim budur.', 'Not sure? Choose <b>IFC</b>: it is the format the most programs can open.', 'غير متأكد؟ اختر <b>IFC</b>: هي الصيغة التي تفتحها معظم البرامج.')}</p>
+  <label class="muted bimskip"><input type="checkbox" id="bimSkip"${bimSkip() ? ' checked' : ''}> ${L('Bir daha gösterme, düğmeler doğrudan indirsin (komut satırında “IFC mi Revit mi” ile yine açılır)', 'Don\'t show this again, let the buttons download directly (reopen it from the command line: “IFC or Revit”)', 'لا تعرض هذا مجددًا، دع الأزرار تنزّل مباشرة (أعد فتحه من سطر الأوامر: «IFC or Revit»)')}</label>`, 'bim');
   $('#bimSkip').onchange = e => { try { localStorage.setItem('fp_bim_skip', e.target.checked ? '1' : '0'); } catch (_) {} };
   $('#bimRvOk').onchange = e => {
     try { localStorage.setItem('fp_bim_rvok', e.target.checked ? '1' : '0'); } catch (_) {}
@@ -452,15 +452,15 @@ function projCardsHtml(list, loc) {
     const pr = it.project, dt = it.updatedAt ? new Date(it.updatedAt).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : '';
     const area = (pr.floors || []).reduce((s, fl) => s + (fl.rooms || []).reduce((a, r) => a + polyArea(r.pts), 0), 0);
     return `<div class="card" style="cursor:default">
-      <div data-open="${idx}" style="cursor:pointer" title="${L('Açmak için tıkla', 'Click to open')}">${projectThumbSvg(pr)}</div>
+      <div data-open="${idx}" style="cursor:pointer" title="${L('Açmak için tıkla', 'Click to open', 'انقر للفتح')}">${projectThumbSvg(pr)}</div>
       <b>${esc(it.name)}</b>
-      <div class="muted" style="font-size:11px;margin-bottom:6px">${pr.floors.length} ${L('kat', 'floor(s)')} • ${fmtArea(area)}${dt ? ' • ' + dt : ''}</div>
+      <div class="muted" style="font-size:11px;margin-bottom:6px">${pr.floors.length} ${L('kat', 'floor(s)', 'طابق/طوابق')} • ${fmtArea(area)}${dt ? ' • ' + dt : ''}</div>
       <div class="row" style="margin:0">
-        <button class="btn sm primary" data-open="${idx}">${L('Aç', 'Open')}</button>
-        <button class="btn sm" data-dl="${idx}" title="${L('JSON olarak indir', 'Download as JSON')}">⬇ JSON</button>
-        <button class="btn sm" data-grp="${idx}" title="${L('Grubu değiştir', 'Change group')}">🏷 ${projGroup(pr) ? esc(projGroup(pr)) : L('Grup', 'Group')}</button>
-        ${showSync && pr.id ? `<button class="btn sm" data-gdp="${idx}" title="${L('Bu projeyi Google Drive ile eşitle ya da eşitleme', 'Sync this project with Google Drive or not')}">${gdWanted(pr.id) ? '☁ ' + L('Eşitlenir', 'Synced') : '⛔ ' + L('Eşitlenmez', 'Not synced')}</button>` : ''}
-        <button class="btn sm" data-rm="${idx}" style="color:var(--danger)">🗑 ${L('Sil', 'Delete')}</button>
+        <button class="btn sm primary" data-open="${idx}">${L('Aç', 'Open', 'فتح')}</button>
+        <button class="btn sm" data-dl="${idx}" title="${L('JSON olarak indir', 'Download as JSON', 'تنزيل بصيغة JSON')}">⬇ JSON</button>
+        <button class="btn sm" data-grp="${idx}" title="${L('Grubu değiştir', 'Change group', 'تغيير المجموعة')}">🏷 ${projGroup(pr) ? esc(projGroup(pr)) : L('Grup', 'Group', 'مجموعة')}</button>
+        ${showSync && pr.id ? `<button class="btn sm" data-gdp="${idx}" title="${L('Bu projeyi Google Drive ile eşitle ya da eşitleme', 'Sync this project with Google Drive or not', 'مزامنة هذا المشروع مع Google Drive أم لا')}">${gdWanted(pr.id) ? '☁ ' + L('Eşitlenir', 'Synced', 'متزامن') : '⛔ ' + L('Eşitlenmez', 'Not synced', 'غير متزامن')}</button>` : ''}
+        <button class="btn sm" data-rm="${idx}" style="color:var(--danger)">🗑 ${L('Sil', 'Delete', 'حذف')}</button>
       </div>
     </div>`;
   };
@@ -468,35 +468,35 @@ function projCardsHtml(list, loc) {
   const names = [...by.keys()].filter(Boolean).sort((x, y) => x.localeCompare(y));
   if (!names.length) return `<div class="cards">${list.map((_, k) => card(k)).join('')}</div>`;
   const sect = (g, label, col) => `<h4 class="pgrp-h" style="--gc:${col}">${label} <span class="muted" style="font-weight:400">(${by.get(g).length})</span></h4><div class="cards">${by.get(g).map(card).join('')}</div>`;
-  return names.map(g => sect(g, esc(g), groupColor(g))).join('') + (by.has('') ? sect('', L('Grupsuz', 'No group'), 'var(--muted)') : '');
+  return names.map(g => sect(g, esc(g), groupColor(g))).join('') + (by.has('') ? sect('', L('Grupsuz', 'No group', 'بلا مجموعة'), 'var(--muted)') : '');
 }
 async function projectsModal() {
-  const title = `📁 ${L('Projelerim', 'My Projects')}`;
+  const title = `📁 ${L('Projelerim', 'My Projects', 'مشاريعي')}`;
   // pencere hemen açılır (iskelet kartlarla); kayıtlar okunup küçük resimler çizilince dolar. Zaten açıksa eski içerik kalır.
   if (ui.modal !== 'projects') { openModal(`<h2>${title} <button class="btn sm" data-close>✕</button></h2>${skelHtml('card', 3)}`, 'projects'); await afterPaint(); }
   if (ui.modal !== 'projects') return;
   let list = [];
   try { list = await dbGetAll('projects'); list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); } catch (e) { }
   if (ui.modal !== 'projects') return; // beklerken kapatıldı
-  const loc = isEN() ? 'en-US' : 'tr-TR';
+  const loc = locTag();
   openModal(`<h2>${title} <span class="muted" style="font-size:12px;font-weight:400">(IndexedDB + JSON)</span> <button class="btn sm" data-close>✕</button></h2>
   <div class="row">
-    <button class="btn primary" id="mSave">💾 ${L('Aktif projeyi kaydet', 'Save active project')} (“${esc(P.name)}”)</button>
-    <button class="btn" id="mJson">⬇ ${L('JSON indir', 'Download JSON')}</button>
-    <button class="btn" id="mOpenF">📂 ${L('Dosya aç (JSON / IFC / DXF)', 'Open file (JSON / IFC / DXF)')}</button>
-    <button class="btn" id="mSync">☁ ${L('Eşitle ve paylaş…', 'Sync & share…')}</button>
+    <button class="btn primary" id="mSave">💾 ${L('Aktif projeyi kaydet', 'Save active project', 'حفظ المشروع النشط')} (“${esc(P.name)}”)</button>
+    <button class="btn" id="mJson">⬇ ${L('JSON indir', 'Download JSON', 'تنزيل JSON')}</button>
+    <button class="btn" id="mOpenF">📂 ${L('Dosya aç (JSON / IFC / DXF)', 'Open file (JSON / IFC / DXF)', 'فتح ملف (JSON / IFC / DXF)')}</button>
+    <button class="btn" id="mSync">☁ ${L('Eşitle ve paylaş…', 'Sync & share…', 'مزامنة ومشاركة…')}</button>
   </div>
-  <h4 class="muted" style="margin:12px 0 8px">${L('Tarayıcıda kayıtlı projeler', 'Projects saved in browser')} (${list.length})</h4>
-  ${list.length ? projCardsHtml(list, loc) : `<p class="muted">${L('Henüz kayıtlı proje yok. Üstteki <b>💾 Kaydet</b> düğmesiyle projelerinizi buraya ekleyebilirsiniz.', 'No saved projects yet. Use the <b>💾 Save</b> button in the top bar to save projects here.')}</p>`}`, 'projects');
+  <h4 class="muted" style="margin:12px 0 8px">${L('Tarayıcıda kayıtlı projeler', 'Projects saved in browser', 'المشاريع المحفوظة في المتصفح')} (${list.length})</h4>
+  ${list.length ? projCardsHtml(list, loc) : `<p class="muted">${L('Henüz kayıtlı proje yok. Üstteki <b>💾 Kaydet</b> düğmesiyle projelerinizi buraya ekleyebilirsiniz.', 'No saved projects yet. Use the <b>💾 Save</b> button in the top bar to save projects here.', 'لا توجد مشاريع محفوظة بعد. استخدم زر <b>💾 حفظ</b> في الشريط العلوي لحفظ المشاريع هنا.')}</p>`}`, 'projects');
   $('#mSave').onclick = async () => { await saveBrowser(); projectsModal(); };
   $('#mJson').onclick = () => downloadJson(P);
   $('#mOpenF').onclick = () => $('#fileOpen').click();
   $('#mSync').onclick = syncModal;
   $('#modal').querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
     const it = list[+b.dataset.open];
-    if (it) withBusy(L('Proje açılıyor…', 'Opening the project…'), () => {
-      newTabSlot(); loadProject(freshIdIfTaken(JSON.parse(JSON.stringify(it.project))), isEN() ? `Opened “${it.name}”` : `“${it.name}” açıldı`); closeModal();
-    }).catch(er => toast(L('Proje açılamadı: ', 'Could not open project: ') + er.message));
+    if (it) withBusy(L('Proje açılıyor…', 'Opening the project…', 'جارٍ فتح المشروع…'), () => {
+      newTabSlot(); loadProject(freshIdIfTaken(JSON.parse(JSON.stringify(it.project))), L(`“${it.name}” açıldı`, `Opened “${it.name}”`, `فُتح «${it.name}»`)); closeModal();
+    }).catch(er => toast(L('Proje açılamadı: ', 'Could not open project: ', 'تعذّر فتح المشروع: ') + er.message));
   });
   $('#modal').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
     const it = list[+b.dataset.dl];
@@ -505,7 +505,7 @@ async function projectsModal() {
   $('#modal').querySelectorAll('[data-grp]').forEach(b => b.onclick = async () => {
     const it = list[+b.dataset.grp]; if (!it) return;
     const known = knownGroups(), cur = projGroup(it.project);
-    const v = await askText(L('Proje grubu', 'Project group'), cur, { msg: L(`“${it.name}” hangi grupta olsun? — boş bırakın: grupsuz`, `Which group should “${it.name}” be in? — leave empty for no group`), list: known });
+    const v = await askText(L('Proje grubu', 'Project group', 'مجموعة المشروع'), cur, { msg: L(`“${it.name}” hangi grupta olsun? — boş bırakın: grupsuz`, `Which group should “${it.name}” be in? — leave empty for no group`, `في أي مجموعة يجب وضع «${it.name}»؟ — اتركه فارغًا لبلا مجموعة`), list: known });
     if (v == null) return;
     const g = cleanGroup(v); if (g) { it.project.group = g; rememberGroup(g); } else delete it.project.group;
     await dbPut('projects', it);
@@ -520,7 +520,7 @@ async function projectsModal() {
   });
   $('#modal').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
     const it = list[+b.dataset.rm];
-    if (it && (await askConfirm(L(`“${it.name}” silinsin mi?`, `Delete “${it.name}”?`), { ok: L('Sil', 'Delete'), danger: true })) === true) { await dbDel('projects', it.name); projectsModal(); }
+    if (it && (await askConfirm(L(`“${it.name}” silinsin mi?`, `Delete “${it.name}”?`, `حذف «${it.name}»؟`), { ok: L('Sil', 'Delete', 'حذف'), danger: true })) === true) { await dbDel('projects', it.name); projectsModal(); }
   });
 }
 
@@ -715,14 +715,14 @@ async function shareEncode(p) {
 }
 async function shareDecode(s) {
   const m = /^([01])\.([\w-]+)$/.exec(String(s || '').trim());
-  if (!m) throw new Error(L('geçersiz link', 'invalid link'));
+  if (!m) throw new Error(L('geçersiz link', 'invalid link', 'رابط غير صالح'));
   let b = unb64url(m[2]);
   if (m[1] === '1') {
-    if (typeof DecompressionStream !== 'function') throw new Error(L('bu tarayıcı sıkıştırılmış linki açamıyor', 'this browser cannot open compressed links'));
+    if (typeof DecompressionStream !== 'function') throw new Error(L('bu tarayıcı sıkıştırılmış linki açamıyor', 'this browser cannot open compressed links', 'هذا المتصفح لا يمكنه فتح الروابط المضغوطة'));
     b = await streamBytes(b, new DecompressionStream('deflate-raw'));
   }
   const o = sanitizePlan(JSON.parse(new TextDecoder().decode(b)));
-  if (!o || !Array.isArray(o.floors)) throw new Error(L('geçersiz plan', 'invalid plan'));
+  if (!o || !Array.isArray(o.floors)) throw new Error(L('geçersiz plan', 'invalid plan', 'مخطط غير صالح'));
   return o;
 }
 const shareLink = async (p = P) => { const c = JSON.parse(JSON.stringify(p)); if (c.bg) c.bg = bgInline(c.bg); return APP_URL + '#fp=' + await shareEncode(c); };
@@ -740,7 +740,7 @@ function adoptActive(o) {
   if (s === JSON.stringify(P)) return false;
   const prev = hist[hi];
   hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 150) hist.shift(); hi = hist.length - 1;
-  histNote(s, L('Başka yerden güncellendi', 'Updated from elsewhere'), prev);
+  histNote(s, L('Başka yerden güncellendi', 'Updated from elsewhere', 'تم التحديث من مكان آخر'), prev);
   restore(s); ensureTextures(P); syncTab(); autosave(); updateUndo();
   return true;
 }
@@ -753,8 +753,8 @@ function openSharedPlan(o, msg) {
   if (i >= 0) {
     if (i !== tabIdx) switchTab(i);
     if (JSON.stringify(normalizeProject(JSON.parse(JSON.stringify(o)))) === JSON.stringify(P)) { toast(msg); return; }
-    o.id = pid(); o.name = (o.name || L('Proje', 'Project')) + L(' (link)', ' (link)');
-    msg = L('Bu proje zaten açık — linkteki sürüm ayrı bir kopya olarak açıldı', 'This project is already open — the version in the link opened as a separate copy');
+    o.id = pid(); o.name = (o.name || L('Proje', 'Project', 'مشروع')) + L(' (link)', ' (link)', ' (رابط)');
+    msg = L('Bu proje zaten açık — linkteki sürüm ayrı bir kopya olarak açıldı', 'This project is already open — the version in the link opened as a separate copy', 'هذا المشروع مفتوح بالفعل — فُتحت نسخة الرابط كنسخة منفصلة');
   }
   newTabSlot(); loadProject(o, msg);
 }
@@ -776,8 +776,8 @@ async function openShareHash() {
   if (!m) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   if (m[1] === 'fp') {
-    try { openSharedPlan(await shareDecode(m[2]), L('Paylaşılan proje açıldı', 'Shared project opened')); }
-    catch (e) { toast(L('Link açılamadı: ', 'Could not open the link: ') + e.message); }
+    try { openSharedPlan(await shareDecode(m[2]), L('Paylaşılan proje açıldı', 'Shared project opened', 'تم فتح المشروع المشترك')); }
+    catch (e) { toast(L('Link açılamadı: ', 'Could not open the link: ', 'تعذّر فتح الرابط: ') + e.message); }
   } else if (/^[\w-]{10,200}$/.test(m[2])) {
     if (gd.token) gdOpenFile(m[2]); else { gd.pendingOpen = m[2]; syncModal(); }
   }
@@ -798,7 +798,7 @@ function bcInit() {
     if (P && P.id === d.id) {
       if (!syncIdle()) return; // çizim / sürükleme ortasında plan değişmesin
       bcLast = d.s;
-      if (adoptActive(o)) toast(L('Bu proje başka bir pencerede değişti — güncellendi (geri al: Ctrl+Z)', 'This project changed in another window — updated (undo: Ctrl+Z)'));
+      if (adoptActive(o)) toast(L('Bu proje başka bir pencerede değişti — güncellendi (geri al: Ctrl+Z)', 'This project changed in another window — updated (undo: Ctrl+Z)', 'تغيّر هذا المشروع في نافذة أخرى — تم التحديث (تراجع: Ctrl+Z)'));
       return;
     }
     tabs.forEach((t, i) => {
@@ -844,10 +844,10 @@ function gdEveryUnit(sec) { const u = gdCfg().everyU; return GD_UNITS[u] ? u : s
 // süre metni: 45 sn, 10 dk, 2 sa 30 dk
 function gdFmtDur(sec) {
   sec = Math.max(1, Math.round(sec));
-  if (sec < 60) return sec + L(' sn', ' s');
-  if (sec < 3600) return Math.round(sec / 60) + L(' dk', ' min');
+  if (sec < 60) return sec + L(' sn', ' s', ' ث');
+  if (sec < 3600) return Math.round(sec / 60) + L(' dk', ' min', ' د');
   const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
-  return h + L(' sa', ' h') + (m ? ' ' + m + L(' dk', ' min') : '');
+  return h + L(' sa', ' h', ' س') + (m ? ' ' + m + L(' dk', ' min', ' د') : '');
 }
 /* 5 saniyelik zamanlayıcı: bu tikte otomatik eşitleme yapılsın mı. every = 0 → görünür sekmede dakikada bir yoklama;
    every > 0 → son eşitlemeden every saniye sonra (arka plandaki sekme de kaydeder). Başarısız bir denemeden sonra
@@ -880,7 +880,7 @@ function gdLoadGis() {
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
     s.onload = () => res();
-    s.onerror = () => { gisProm = null; s.remove(); rej(new Error(L('Google oturum açma yüklenemedi (internet bağlantısı?)', 'Could not load Google sign-in (internet connection?)'))); };
+    s.onerror = () => { gisProm = null; s.remove(); rej(new Error(L('Google oturum açma yüklenemedi (internet bağlantısı?)', 'Could not load Google sign-in (internet connection?)', 'تعذّر تحميل تسجيل دخول Google (تحقّق من الاتصال بالإنترنت)'))); };
     document.head.appendChild(s);
   });
   return gisProm;
@@ -888,7 +888,7 @@ function gdLoadGis() {
 // Açılır pencere tıklamanın içinde açılmalı: betik henüz yoksa önce yüklenir, kullanıcı bir kez daha tıklar
 function gdConnect() {
   if (!gdUsable()) { syncModal(); return; }
-  if (!gisReady()) { gd.status = 'busy'; gdUI(); gdLoadGis().then(() => { gd.status = gdCfg().on ? 'auth' : 'off'; gdUI(); toast(L('Google hazır — bağlanmak için bir kez daha tıklayın', 'Google is ready — click once more to connect')); }, e => { gd.status = 'off'; gd.err = e.message; gdUI(); }); return; }
+  if (!gisReady()) { gd.status = 'busy'; gdUI(); gdLoadGis().then(() => { gd.status = gdCfg().on ? 'auth' : 'off'; gdUI(); toast(L('Google hazır — bağlanmak için bir kez daha tıklayın', 'Google is ready — click once more to connect', 'Google جاهز — انقر مرة أخرى للاتصال')); }, e => { gd.status = 'off'; gd.err = e.message; gdUI(); }); return; }
   const cid = gdClientId();
   if (!gd.client || gd.client._cid !== cid) {
     gd.client = google.accounts.oauth2.initTokenClient({
@@ -904,7 +904,7 @@ function gdConnect() {
 async function gdOnToken(r) {
   if (!r || r.error || !r.access_token) { gd.status = gdCfg().on ? 'auth' : 'off'; gd.err = (r && (r.error_description || r.error)) || ''; gdUI(); return; }
   if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, GD_SCOPE)) {
-    gd.status = 'off'; gd.err = L('Drive izni verilmedi — izin ekranında Drive kutusunu işaretleyin.', 'Drive access was not granted — tick the Drive box on the consent screen.'); gdUI(); return;
+    gd.status = 'off'; gd.err = L('Drive izni verilmedi — izin ekranında Drive kutusunu işaretleyin.', 'Drive access was not granted — tick the Drive box on the consent screen.', 'لم يُمنح إذن الوصول إلى Drive — فعّل خيار Drive في شاشة الموافقة.'); gdUI(); return;
   }
   gd.texDone.clear(); gd.folder = null; // başka bir hesap olabilir
   gd.token = r.access_token; gd.exp = Date.now() + Math.max(60, (+r.expires_in || 3600) - 120) * 1000; gd.err = '';
@@ -924,7 +924,7 @@ function gdDisconnect() {
   try { if (gd.token && gisReady()) google.accounts.oauth2.revoke(gd.token, () => { }); } catch (e) { }
   const c = gdCfg(); c.on = false; delete c.user; gdSetCfg(c);
   gd.conflict = null; gd.list = null; gd.folder = null; gd.texDone.clear(); gdExpired();
-  toast(L('Google Drive bağlantısı kesildi. Drive’daki dosyalar duruyor.', 'Disconnected from Google Drive. Your files stay in Drive.'));
+  toast(L('Google Drive bağlantısı kesildi. Drive’daki dosyalar duruyor.', 'Disconnected from Google Drive. Your files stay in Drive.', 'تم قطع الاتصال بـ Google Drive. تبقى ملفاتك في Drive.'));
 }
 async function gdFetch(url, opt = {}) {
   if (!gd.token || Date.now() > gd.exp) { gdExpired(); throw new Error('auth'); }
@@ -987,14 +987,14 @@ async function gdSync(manual) {
   if (!gd.token) { if (manual) gdConnect(); return; }
   if (gd.busy) { gd.again = true; return; }
   if (gd.conflict || !P) { gdUI(); return; }
-  if (!gdWanted(P.id)) { if (manual) toast(L('Bu proje Drive ile eşitlenmiyor — ☁ Eşitle penceresinde “Bu projeyi eşitle”yi açın', 'This project is not synced with Drive — turn on “Sync this project” in the ☁ dialog')); gdUI(); return; }
+  if (!gdWanted(P.id)) { if (manual) toast(L('Bu proje Drive ile eşitlenmiyor — ☁ Eşitle penceresinde “Bu projeyi eşitle”yi açın', 'This project is not synced with Drive — turn on “Sync this project” in the ☁ dialog', 'هذا المشروع غير متزامن مع Drive — فعّل «مزامنة هذا المشروع» في نافذة ☁')); gdUI(); return; }
   if (!syncIdle()) { gdSyncSoon(2000); return; }
   gd.busy = true; gd.status = 'busy'; gdUI();
   try {
     await gdSyncOnce(manual);
     gd.status = gd.conflict ? 'conflict' : 'on'; gd.err = ''; gd.last = Date.now();
   } catch (e) {
-    if (e.message !== 'auth') { gd.status = 'err'; gd.err = e.message; if (manual) toast(L('Drive eşitlemesi başarısız: ', 'Drive sync failed: ') + e.message); }
+    if (e.message !== 'auth') { gd.status = 'err'; gd.err = e.message; if (manual) toast(L('Drive eşitlemesi başarısız: ', 'Drive sync failed: ', 'فشلت مزامنة Drive: ') + e.message); }
   } finally {
     gd.busy = false; gdUI();
     if (gd.again) { gd.again = false; gdSyncSoon(1500); }
@@ -1011,7 +1011,7 @@ async function gdSyncOnce(manual, retry) {
       await gdPushTex(p);
       const r = await gdUpload(null, { name: gdName(p), parents: [await gdFolder()], mimeType: 'application/json', appProperties: { fp: '1', fpId: p.id } }, new Blob([s], { type: 'application/json' }));
       gdSetState(p.id, { f: r.id, v: String(r.version), h });
-      if (manual) toast(L('Proje Google Drive’a kaydedildi', 'Project saved to Google Drive'));
+      if (manual) toast(L('Proje Google Drive’a kaydedildi', 'Project saved to Google Drive', 'تم حفظ المشروع في Google Drive'));
       return;
     }
   }
@@ -1020,7 +1020,7 @@ async function gdSyncOnce(manual, retry) {
   catch (e) { if (e.status !== 404) throw e; }
   if (!meta || meta.trashed) { gdSetState(p.id, null); if (!retry) await gdSyncOnce(manual, true); return; } // Drive'da silinmiş: yeniden oluştur
   const remoteChanged = String(meta.version) !== st.v, localChanged = h !== st.h;
-  if (!remoteChanged && !localChanged) { if (manual) toast(L('Drive ile eşit ✓', 'In sync with Drive ✓')); return; }
+  if (!remoteChanged && !localChanged) { if (manual) toast(L('Drive ile eşit ✓', 'In sync with Drive ✓', 'متزامن مع Drive ✓')); return; }
   if (!remoteChanged) {
     await gdPushTex(p);
     const r = await gdUpload(st.f, { name: gdName(p) }, new Blob([s], { type: 'application/json' }));
@@ -1036,13 +1036,13 @@ async function gdSyncOnce(manual, retry) {
     gdSetState(p.id, { f: st.f, v: String(r.version), h });
     return;
   }
-  let o; try { o = JSON.parse(rs); } catch (e) { throw new Error(L('Drive’daki dosya okunamadı', 'The file in Drive could not be read')); }
-  if (!o || !Array.isArray(o.floors)) throw new Error(L('Drive’daki dosya bir plan değil', 'The file in Drive is not a plan'));
+  let o; try { o = JSON.parse(rs); } catch (e) { throw new Error(L('Drive’daki dosya okunamadı', 'The file in Drive could not be read', 'تعذّرت قراءة الملف في Drive')); }
+  if (!o || !Array.isArray(o.floors)) throw new Error(L('Drive’daki dosya bir plan değil', 'The file in Drive is not a plan', 'الملف في Drive ليس مخططًا'));
   o.id = p.id;
   if (!P || P.id !== p.id || JSON.stringify(P) !== s || !syncIdle()) { gd.again = true; return; } // bu arada sekme / plan değişti ya da kullanıcı bir eylemin ortasında: sonra tekrar
   if (!localChanged) {
     await gdPullTex(o);
-    if (adoptActive(o)) toast(L('Başka bir cihazdaki değişiklikler alındı (geri al: Ctrl+Z)', 'Changes from another device were applied (undo: Ctrl+Z)'));
+    if (adoptActive(o)) toast(L('Başka bir cihazdaki değişiklikler alındı (geri al: Ctrl+Z)', 'Changes from another device were applied (undo: Ctrl+Z)', 'تم تطبيق تغييرات من جهاز آخر (تراجع: Ctrl+Z)'));
     gdSetState(p.id, { f: st.f, v: String(meta.version), h: strHash(JSON.stringify(P)) });
     return;
   }
@@ -1060,15 +1060,15 @@ async function gdResolve(how) {
       const s = JSON.stringify(P); await gdPushTex(P);
       const r = await gdUpload(c.f, { name: gdName(P) }, new Blob([s], { type: 'application/json' }));
       gdSetState(c.id, { f: c.f, v: String(r.version), h: strHash(s) });
-      toast(L('Bu cihazdaki sürüm Drive’a yazıldı', 'This device’s version was written to Drive'));
+      toast(L('Bu cihazdaki sürüm Drive’a yazıldı', 'This device’s version was written to Drive', 'تم حفظ نسخة هذا الجهاز في Drive'));
     } else if (how === 'theirs') {
       await gdPullTex(c.remote); adoptActive(c.remote);
       gdSetState(c.id, { f: c.f, v: c.v, h: strHash(JSON.stringify(P)) });
-      toast(L('Drive’daki sürüm alındı (geri al: Ctrl+Z)', 'The Drive version was applied (undo: Ctrl+Z)'));
+      toast(L('Drive’daki sürüm alındı (geri al: Ctrl+Z)', 'The Drive version was applied (undo: Ctrl+Z)', 'تم تطبيق نسخة Drive (تراجع: Ctrl+Z)'));
     } else {
-      P.id = pid(); P.name = P.name + L(' (bu cihaz)', ' (this device)'); $('#pname').value = P.name; commit();
+      P.id = pid(); P.name = P.name + L(' (bu cihaz)', ' (this device)', ' (هذا الجهاز)'); $('#pname').value = P.name; commit();
       await gdPullTex(c.remote);
-      newTabSlot(); loadProject(c.remote, L('Drive’daki sürüm yeni sekmede açıldı', 'The Drive version opened in a new tab'));
+      newTabSlot(); loadProject(c.remote, L('Drive’daki sürüm yeni sekmede açıldı', 'The Drive version opened in a new tab', 'فُتحت نسخة Drive في علامة تبويب جديدة'));
       gdSetState(c.id, { f: c.f, v: c.v, h: strHash(JSON.stringify(P)) });
     }
     gd.status = 'on';
@@ -1083,12 +1083,12 @@ async function gdOpenFile(fileId) {
     const meta = await (await gdFetch(`${GD_API}/files/${fileId}?fields=id,name,version,appProperties`)).json();
     const s = await (await gdFetch(`${GD_API}/files/${fileId}?alt=media`)).text();
     const o = JSON.parse(s);
-    if (!o || !Array.isArray(o.floors)) throw new Error(L('geçersiz plan', 'invalid plan'));
+    if (!o || !Array.isArray(o.floors)) throw new Error(L('geçersiz plan', 'invalid plan', 'مخطط غير صالح'));
     o.id = (meta.appProperties && meta.appProperties.fpId) || o.id || pid();
     gdPick(o.id, true); // Drive'dan açılan proje eşitlenir
     await gdPullTex(o);
     if (ui.modal === 'sync') closeModal();
-    const msg = isEN() ? `Opened “${o.name || meta.name}” from Google Drive` : `“${o.name || meta.name}” Google Drive’dan açıldı`;
+    const msg = L(`“${o.name || meta.name}” Google Drive’dan açıldı`, `Opened “${o.name || meta.name}” from Google Drive`, `فُتح «${o.name || meta.name}» من Google Drive`);
     const i = tabIndexOf(o.id);
     if (i >= 0) { if (i !== tabIdx) switchTab(i); toast(msg); gd.status = 'on'; gdSync(false); return; } // açık sekme: eşitleme uzlaştırır
     newTabSlot(); loadProject(o, msg);
@@ -1096,7 +1096,7 @@ async function gdOpenFile(fileId) {
     gd.status = 'on';
   } catch (e) {
     gd.status = gd.token ? 'on' : gd.status;
-    if (e.message !== 'auth') toast(L('Drive dosyası açılamadı: ', 'Could not open the Drive file: ') + e.message);
+    if (e.message !== 'auth') toast(L('Drive dosyası açılamadı: ', 'Could not open the Drive file: ', 'تعذّر فتح ملف Drive: ') + e.message);
   }
   gdUI();
 }
@@ -1108,58 +1108,58 @@ async function gdLoadList() {
   gdUI();
 }
 const GD_ST = {
-  off: ['', 'Eşitle ve paylaş: Google Drive, başka cihaza gönder', 'Sync & share: Google Drive, send to another device'],
-  on: ['ok', 'Google Drive ile eşitleniyor', 'Syncing with Google Drive'],
-  busy: ['busy', 'Google Drive ile eşitleniyor…', 'Syncing with Google Drive…'],
-  auth: ['warn', 'Google Drive oturumu sona erdi — yeniden bağlanmak için tıklayın', 'Google Drive session ended — click to reconnect'],
-  conflict: ['warn', 'Bu proje iki cihazda da değişti — seçmek için tıklayın', 'This project changed on two devices — click to choose'],
-  err: ['warn', 'Google Drive eşitlemesi başarısız — ayrıntı için tıklayın', 'Google Drive sync failed — click for details'],
+  off: ['', 'Eşitle ve paylaş: Google Drive, başka cihaza gönder', 'Sync & share: Google Drive, send to another device', 'مزامنة ومشاركة: Google Drive، إرسال لجهاز آخر'],
+  on: ['ok', 'Google Drive ile eşitleniyor', 'Syncing with Google Drive', 'جارٍ المزامنة مع Google Drive'],
+  busy: ['busy', 'Google Drive ile eşitleniyor…', 'Syncing with Google Drive…', 'جارٍ المزامنة مع Google Drive…'],
+  auth: ['warn', 'Google Drive oturumu sona erdi — yeniden bağlanmak için tıklayın', 'Google Drive session ended — click to reconnect', 'انتهت جلسة Google Drive — انقر لإعادة الاتصال'],
+  conflict: ['warn', 'Bu proje iki cihazda da değişti — seçmek için tıklayın', 'This project changed on two devices — click to choose', 'تغيّر هذا المشروع على جهازين — انقر للاختيار'],
+  err: ['warn', 'Google Drive eşitlemesi başarısız — ayrıntı için tıklayın', 'Google Drive sync failed — click for details', 'فشلت مزامنة Google Drive — انقر للتفاصيل'],
 };
 function gdUI() {
   const b = $('#bSync');
-  if (b) { const s = GD_ST[gd.status] || GD_ST.off; b.dataset.st = s[0]; b.title = L(s[1], s[2]); }
+  if (b) { const s = GD_ST[gd.status] || GD_ST.off; b.dataset.st = s[0]; b.title = L(s[1], s[2], s[3]); }
   const el = document.getElementById('syncDrive');
   if (el && ui.modal === 'sync') el.innerHTML = gdSectionHtml();
 }
 function gdSectionHtml() {
-  const loc = isEN() ? 'en-US' : 'tr-TR', c = gdCfg();
-  const adv = `<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">${L('Gelişmiş: Google OAuth istemci kimliği', 'Advanced: Google OAuth client ID')}</summary>
-    <p class="muted" style="font-size:12px">${L('Uygulamayı kendi adresinizde yayınlıyorsanız Google Cloud Console’da bir OAuth istemci kimliği (Web uygulaması) oluşturun, bu adresi yetkili JavaScript kaynağı olarak ekleyin ve kimliği buraya yapıştırın.', 'If you host the app at your own address, create an OAuth client ID (web application) in Google Cloud Console, add this address as an authorised JavaScript origin and paste the ID here.')}</p>
-    <div class="row"><input id="gdCid" style="flex:1;min-width:200px" placeholder="…apps.googleusercontent.com" value="${esc(c.cid || '')}"><button class="btn sm" id="gdCidSave">${L('Kaydet', 'Save')}</button></div></details>`;
-  if (!gdWeb()) return `<p class="muted">${L('Google Drive eşitlemesi web sürümünde çalışır:', 'Google Drive sync works in the web version:')} <a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL}</a></p>`;
-  if (!gdClientId()) return `<p class="muted">${L('Google Drive eşitlemesi bu adreste henüz ayarlanmadı.', 'Google Drive sync is not set up at this address yet.')}</p>${adv}`;
+  const loc = locTag(), c = gdCfg();
+  const adv = `<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">${L('Gelişmiş: Google OAuth istemci kimliği', 'Advanced: Google OAuth client ID', 'متقدم: معرّف عميل Google OAuth')}</summary>
+    <p class="muted" style="font-size:12px">${L('Uygulamayı kendi adresinizde yayınlıyorsanız Google Cloud Console’da bir OAuth istemci kimliği (Web uygulaması) oluşturun, bu adresi yetkili JavaScript kaynağı olarak ekleyin ve kimliği buraya yapıştırın.', 'If you host the app at your own address, create an OAuth client ID (web application) in Google Cloud Console, add this address as an authorised JavaScript origin and paste the ID here.', 'إذا كنت تستضيف التطبيق على عنوانك الخاص، أنشئ معرّف عميل OAuth (تطبيق ويب) في Google Cloud Console، وأضف هذا العنوان كأصل JavaScript مصرّح به ثم الصق المعرّف هنا.')}</p>
+    <div class="row"><input id="gdCid" style="flex:1;min-width:200px" placeholder="…apps.googleusercontent.com" value="${esc(c.cid || '')}"><button class="btn sm" id="gdCidSave">${L('Kaydet', 'Save', 'حفظ')}</button></div></details>`;
+  if (!gdWeb()) return `<p class="muted">${L('Google Drive eşitlemesi web sürümünde çalışır:', 'Google Drive sync works in the web version:', 'تعمل مزامنة Google Drive في نسخة الويب:')} <a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL}</a></p>`;
+  if (!gdClientId()) return `<p class="muted">${L('Google Drive eşitlemesi bu adreste henüz ayarlanmadı.', 'Google Drive sync is not set up at this address yet.', 'لم يتم إعداد مزامنة Google Drive على هذا العنوان بعد.')}</p>${adv}`;
   const err = gd.err ? `<p style="color:var(--danger);font-size:12px">⚠ ${esc(gd.err)}</p>` : '';
-  const pend = gd.pendingOpen ? `<p><b>☁ ${L('Google Drive ile paylaşılan bir proje açılmayı bekliyor — açmak için bağlanın.', 'A project shared through Google Drive is waiting — connect to open it.')}</b></p>` : '';
+  const pend = gd.pendingOpen ? `<p><b>☁ ${L('Google Drive ile paylaşılan bir proje açılmayı bekliyor — açmak için bağlanın.', 'A project shared through Google Drive is waiting — connect to open it.', 'هناك مشروع مشترك عبر Google Drive بانتظارك — اتصل لفتحه.')}</b></p>` : '';
   if (!gd.token) {
     const re = c.on;
-    return `${pend}<p class="muted">${re ? L('Oturum sona erdi. Eşitlemeye devam etmek için yeniden bağlanın.', 'The session ended. Reconnect to continue syncing.')
-      : L('Projeleriniz Google Drive’ınızdaki <b>Floor Planner</b> klasörüne kaydedilir ve aynı Google hesabıyla girdiğiniz her cihazda güncel kalır. Uygulama yalnızca kendi oluşturduğu dosyaları görebilir.', 'Your projects are saved to a <b>Floor Planner</b> folder in your Google Drive and stay up to date on every device where you sign in with the same Google account. The app can only see the files it created.')} <a href="https://mewego.github.io/floorplanner/privacy.html${isEN() ? '' : '#tr'}" target="_blank" rel="noopener">${L('Gizlilik', 'Privacy')}</a></p>
-      <div class="row"><button class="btn primary" data-gd="connect">☁ ${re ? L('Yeniden bağlan', 'Reconnect') : L('Google Drive’a bağlan', 'Connect Google Drive')}</button>${re ? `<button class="btn" data-gd="off">${L('Eşitlemeyi kapat', 'Turn sync off')}</button>` : ''}</div>${err}${re ? '' : adv}`;
+    return `${pend}<p class="muted">${re ? L('Oturum sona erdi. Eşitlemeye devam etmek için yeniden bağlanın.', 'The session ended. Reconnect to continue syncing.', 'انتهت الجلسة. أعد الاتصال لمتابعة المزامنة.')
+      : L('Projeleriniz Google Drive’ınızdaki <b>Floor Planner</b> klasörüne kaydedilir ve aynı Google hesabıyla girdiğiniz her cihazda güncel kalır. Uygulama yalnızca kendi oluşturduğu dosyaları görebilir.', 'Your projects are saved to a <b>Floor Planner</b> folder in your Google Drive and stay up to date on every device where you sign in with the same Google account. The app can only see the files it created.', 'تُحفظ مشاريعك في مجلد <b>Floor Planner</b> في Google Drive وتبقى محدّثة على كل جهاز تسجّل الدخول فيه بنفس حساب Google. لا يرى التطبيق إلا الملفات التي أنشأها.')} <a href="https://mewego.github.io/floorplanner/privacy.html${lang === 'tr' ? '#tr' : ''}" target="_blank" rel="noopener">${L('Gizlilik', 'Privacy', 'الخصوصية')}</a></p>
+      <div class="row"><button class="btn primary" data-gd="connect">☁ ${re ? L('Yeniden bağlan', 'Reconnect', 'إعادة الاتصال') : L('Google Drive’a bağlan', 'Connect Google Drive', 'ربط Google Drive')}</button>${re ? `<button class="btn" data-gd="off">${L('Eşitlemeyi kapat', 'Turn sync off', 'إيقاف المزامنة')}</button>` : ''}</div>${err}${re ? '' : adv}`;
   }
   if (gd.conflict) {
-    return `<p><b>⚠ ${L('Bu proje hem bu cihazda hem başka bir cihazda değişti.', 'This project changed on this device and on another device.')}</b> ${L('Hangisi kalsın?', 'Which one should stay?')}</p>
-      <div class="row"><button class="btn primary" data-gd="mine">💻 ${L('Bu cihazdakini tut', 'Keep this device’s')}</button><button class="btn" data-gd="theirs">☁ ${L('Drive’dakini al', 'Use the Drive version')}</button><button class="btn" data-gd="both">⧉ ${L('İkisini de tut', 'Keep both')}</button></div>
-      <p class="muted" style="font-size:12px">${L('“İkisini de tut” bu cihazdakini yeni bir proje yapar ve Drive’dakini yeni sekmede açar. Geri al her zaman çalışır.', '“Keep both” makes this device’s copy a new project and opens the Drive version in a new tab. Undo always works.')}</p>`;
+    return `<p><b>⚠ ${L('Bu proje hem bu cihazda hem başka bir cihazda değişti.', 'This project changed on this device and on another device.', 'تغيّر هذا المشروع على هذا الجهاز وعلى جهاز آخر.')}</b> ${L('Hangisi kalsın?', 'Which one should stay?', 'أي نسخة تريد الإبقاء عليها؟')}</p>
+      <div class="row"><button class="btn primary" data-gd="mine">💻 ${L('Bu cihazdakini tut', 'Keep this device’s', 'إبقاء نسخة هذا الجهاز')}</button><button class="btn" data-gd="theirs">☁ ${L('Drive’dakini al', 'Use the Drive version', 'استخدام نسخة Drive')}</button><button class="btn" data-gd="both">⧉ ${L('İkisini de tut', 'Keep both', 'الإبقاء على النسختين')}</button></div>
+      <p class="muted" style="font-size:12px">${L('“İkisini de tut” bu cihazdakini yeni bir proje yapar ve Drive’dakini yeni sekmede açar. Geri al her zaman çalışır.', '“Keep both” makes this device’s copy a new project and opens the Drive version in a new tab. Undo always works.', 'خيار «الإبقاء على النسختين» يجعل نسخة هذا الجهاز مشروعًا جديدًا ويفتح نسخة Drive في تبويب جديد. التراجع يعمل دائمًا.')}</p>`;
   }
   const st = P && gdState()[P.id], want = P && gdWanted(P.id);
-  const stat = !want ? L('bu proje eşitlenmiyor', 'this project is not synced') : gd.status === 'busy' ? L('eşitleniyor…', 'syncing…') : st ? L('bu proje eşitlendi', 'this project is synced') + (gd.last ? ' • ' + new Date(gd.last).toLocaleTimeString(loc, { timeStyle: 'short' }) : '')
-    : (P && isPristine(P) ? L('boş proje — çizince kaydedilir', 'empty project — saved once you draw') : L('bu proje henüz Drive’da değil', 'this project is not in Drive yet'));
+  const stat = !want ? L('bu proje eşitlenmiyor', 'this project is not synced', 'هذا المشروع غير متزامن') : gd.status === 'busy' ? L('eşitleniyor…', 'syncing…', 'جارٍ المزامنة…') : st ? L('bu proje eşitlendi', 'this project is synced', 'هذا المشروع متزامن') + (gd.last ? ' • ' + new Date(gd.last).toLocaleTimeString(loc, { timeStyle: 'short' }) : '')
+    : (P && isPristine(P) ? L('boş proje — çizince kaydedilir', 'empty project — saved once you draw', 'مشروع فارغ — يُحفظ بمجرد الرسم') : L('bu proje henüz Drive’da değil', 'this project is not in Drive yet', 'هذا المشروع غير موجود في Drive بعد'));
   const list = gd.list == null ? skelHtml('row', 3) : gd.list.length ? `<div class="gd-list">${gd.list.map(f => {
     const open = P && f.appProperties && f.appProperties.fpId === P.id;
-    return `<div class="gd-row"><span>📐 ${esc(String(f.name).replace(/\.fp\.json$/i, ''))}</span><span class="muted">${f.modifiedTime ? new Date(f.modifiedTime).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>${open ? `<span class="muted">${L('açık', 'open')}</span>` : `<button class="btn sm" data-gdopen="${esc(f.id)}">${L('Aç', 'Open')}</button>`}</div>`;
-  }).join('')}</div>` : `<p class="muted">${L('Drive’da henüz proje yok.', 'No projects in Drive yet.')}</p>`;
-  return `${pend}<p>✅ ${L('Bağlı', 'Connected')}${c.user ? ': <b>' + esc(c.user) + '</b>' : ''} — <span class="muted">${stat}</span></p>
-    <div class="row"><button class="btn primary" data-gd="sync">⟳ ${L('Şimdi eşitle', 'Sync now')}</button><button class="btn" data-gd="list">📂 ${L('Listeyi yenile', 'Refresh list')}</button><button class="btn" data-gd="off">${L('Bağlantıyı kes', 'Disconnect')}</button></div>${err}
+    return `<div class="gd-row"><span>📐 ${esc(String(f.name).replace(/\.fp\.json$/i, ''))}</span><span class="muted">${f.modifiedTime ? new Date(f.modifiedTime).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>${open ? `<span class="muted">${L('açık', 'open', 'فتح')}</span>` : `<button class="btn sm" data-gdopen="${esc(f.id)}">${L('Aç', 'Open', 'فتح')}</button>`}</div>`;
+  }).join('')}</div>` : `<p class="muted">${L('Drive’da henüz proje yok.', 'No projects in Drive yet.', 'لا توجد مشاريع في Drive بعد.')}</p>`;
+  return `${pend}<p>✅ ${L('Bağlı', 'Connected', 'متصل')}${c.user ? ': <b>' + esc(c.user) + '</b>' : ''} — <span class="muted">${stat}</span></p>
+    <div class="row"><button class="btn primary" data-gd="sync">⟳ ${L('Şimdi eşitle', 'Sync now', 'مزامنة الآن')}</button><button class="btn" data-gd="list">📂 ${L('Listeyi yenile', 'Refresh list', 'تحديث القائمة')}</button><button class="btn" data-gd="off">${L('Bağlantıyı kes', 'Disconnect', 'قطع الاتصال')}</button></div>${err}
     ${gdPickHtml(want, st)}
     ${gdEveryHtml()}
-    <h4 class="muted" style="margin:10px 0 6px">${L('Drive’daki projelerim', 'My projects in Drive')}</h4>${list}`;
+    <h4 class="muted" style="margin:10px 0 6px">${L('Drive’daki projelerim', 'My projects in Drive', 'مشاريعي في Drive')}</h4>${list}`;
 }
 // projeye özel eşitleme seçimi + yeni projeler için varsayılan
 function gdPickHtml(want, st) {
   const chosen = gdCfg().pick === 'chosen';
-  return `<label class="f" style="margin-top:8px"><span>☁ ${L('Bu projeyi eşitle', 'Sync this project')}</span><input type="checkbox" data-gdpick ${want ? 'checked' : ''}></label>
-    ${!want && st ? `<p class="muted" style="font-size:12px;margin:0 0 4px">${L('Drive’daki kopyası duruyor ama artık güncellenmiyor.', 'Its copy stays in Drive but is no longer updated.')}</p>` : ''}
-    <label class="f"><span>${L('Yeni projeler', 'New projects')}</span><select data-gdpickmode style="width:auto;min-width:180px"><option value="all" ${chosen ? '' : 'selected'}>${L('Otomatik eşitlenir', 'Sync automatically')}</option><option value="chosen" ${chosen ? 'selected' : ''}>${L('Yalnız seçtiklerim', 'Only the ones I choose')}</option></select></label>`;
+  return `<label class="f" style="margin-top:8px"><span>☁ ${L('Bu projeyi eşitle', 'Sync this project', 'مزامنة هذا المشروع')}</span><input type="checkbox" data-gdpick ${want ? 'checked' : ''}></label>
+    ${!want && st ? `<p class="muted" style="font-size:12px;margin:0 0 4px">${L('Drive’daki kopyası duruyor ama artık güncellenmiyor.', 'Its copy stays in Drive but is no longer updated.', 'تبقى نسخته في Drive لكنها لا تتحدث بعد الآن.')}</p>` : ''}
+    <label class="f"><span>${L('Yeni projeler', 'New projects', 'المشاريع الجديدة')}</span><select data-gdpickmode style="width:auto;min-width:180px"><option value="all" ${chosen ? '' : 'selected'}>${L('Otomatik eşitlenir', 'Sync automatically', 'مزامنة تلقائية')}</option><option value="chosen" ${chosen ? 'selected' : ''}>${L('Yalnız seçtiklerim', 'Only the ones I choose', 'فقط ما أختاره')}</option></select></label>`;
 }
 $('#modal').addEventListener('change', e => {
   if (ui.modal !== 'sync' || !P) return;
@@ -1167,8 +1167,8 @@ $('#modal').addEventListener('change', e => {
   if (md) { const c = gdCfg(); if (md.value === 'chosen') c.pick = 'chosen'; else delete c.pick; gdSetCfg(c); }
   if (pk) {
     gdPick(P.id, pk.checked);
-    if (pk.checked) { toast(L('Bu proje Drive ile eşitlenecek', 'This project will sync with Drive')); if (gd.token) gdSyncSoon(300); }
-    else toast(gdState()[P.id] ? L('Eşitleme kapandı — Drive’daki kopyası duruyor', 'Sync turned off — its copy stays in Drive') : L('Bu proje Drive’a gönderilmeyecek', 'This project will not be sent to Drive'));
+    if (pk.checked) { toast(L('Bu proje Drive ile eşitlenecek', 'This project will sync with Drive', 'سيتزامن هذا المشروع مع Drive')); if (gd.token) gdSyncSoon(300); }
+    else toast(gdState()[P.id] ? L('Eşitleme kapandı — Drive’daki kopyası duruyor', 'Sync turned off — its copy stays in Drive', 'أُوقفت المزامنة — تبقى نسخته في Drive') : L('Bu proje Drive’a gönderilmeyecek', 'This project will not be sent to Drive', 'لن يُرسل هذا المشروع إلى Drive'));
   }
   gdUI();
 });
@@ -1176,51 +1176,51 @@ function gdEveryHtml() {
   const ev = gdEvery(), u = ev ? gdEveryUnit(ev) : 'm', n = ev ? +(ev / GD_UNITS[u]).toFixed(2) : 10;
   const opt = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${t}</option>`;
   const left = ev && gd.last ? (gd.last + ev * 1000 - Date.now()) / 1000 : 0;
-  let h = `<label class="f" style="margin-top:8px"><span>${L('Drive’a kaydet', 'Save to Drive')}</span><select data-gdmode style="width:auto;min-width:180px">${opt(0, L('Her değişiklikten sonra', 'After every change'), !ev)}${opt(1, L('Belirli aralıklarla', 'On a timer'), ev)}</select></label>`;
-  if (ev) h += `<label class="f"><span>${L('Aralık', 'Interval')}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><input type="number" data-gdeveryn min="1" step="any" value="${n}" style="width:90px"><select data-gdeveryu style="width:auto">${opt('s', L('saniye', 'seconds'), u === 's')}${opt('m', L('dakika', 'minutes'), u === 'm')}${opt('h', L('saat', 'hours'), u === 'h')}</select></span></label>
-    <p class="muted" style="font-size:12px;margin:4px 0 0">${L(`Değişiklikler ${gdFmtDur(ev)} aralıkla Drive’a gider`, `Changes go to Drive every ${gdFmtDur(ev)}`)}${left > 0 ? L(` (sonraki ≈ ${gdFmtDur(left)})`, ` (next in ≈ ${gdFmtDur(left)})`) : ''}. ${L(`En az ${GD_EVERY_MIN} sn, en çok 7 gün. 💾 Kaydet ve ⟳ Şimdi eşitle hemen kaydeder; bu cihazda her şey zaten tarayıcıya kaydedilir.`, `At least ${GD_EVERY_MIN} s, at most 7 days. 💾 Save and ⟳ Sync now save at once; everything is always saved in this browser too.`)}</p>`;
+  let h = `<label class="f" style="margin-top:8px"><span>${L('Drive’a kaydet', 'Save to Drive', 'حفظ في Drive')}</span><select data-gdmode style="width:auto;min-width:180px">${opt(0, L('Her değişiklikten sonra', 'After every change', 'بعد كل تغيير'), !ev)}${opt(1, L('Belirli aralıklarla', 'On a timer', 'بمؤقّت'), ev)}</select></label>`;
+  if (ev) h += `<label class="f"><span>${L('Aralık', 'Interval', 'الفاصل الزمني')}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><input type="number" data-gdeveryn min="1" step="any" value="${n}" style="width:90px"><select data-gdeveryu style="width:auto">${opt('s', L('saniye', 'seconds', 'ثوانٍ'), u === 's')}${opt('m', L('dakika', 'minutes', 'دقائق'), u === 'm')}${opt('h', L('saat', 'hours', 'ساعات'), u === 'h')}</select></span></label>
+    <p class="muted" style="font-size:12px;margin:4px 0 0">${L(`Değişiklikler ${gdFmtDur(ev)} aralıkla Drive’a gider`, `Changes go to Drive every ${gdFmtDur(ev)}`, `تُرسل التغييرات إلى Drive كل ${gdFmtDur(ev)}`)}${left > 0 ? L(` (sonraki ≈ ${gdFmtDur(left)})`, ` (next in ≈ ${gdFmtDur(left)})`, ` (التالي خلال ≈ ${gdFmtDur(left)})`) : ''}. ${L(`En az ${GD_EVERY_MIN} sn, en çok 7 gün. 💾 Kaydet ve ⟳ Şimdi eşitle hemen kaydeder; bu cihazda her şey zaten tarayıcıya kaydedilir.`, `At least ${GD_EVERY_MIN} s, at most 7 days. 💾 Save and ⟳ Sync now save at once; everything is always saved in this browser too.`, `على الأقل ${GD_EVERY_MIN} ث، وعلى الأكثر 7 أيام. 💾 حفظ و⟳ مزامنة الآن تحفظان فورًا؛ وكل شيء محفوظ دائمًا في هذا المتصفح أيضًا.`)}</p>`;
   return h;
 }
 // ☁ Eşitle penceresi: Drive bölümü + başka cihaza gönder
 function syncModal() {
   if (gdUsable() && !gisReady()) gdLoadGis().catch(() => { }); // bağlan düğmesi tek tıkla açılabilsin
-  openModal(`<h2>☁ ${L('Eşitle ve paylaş', 'Sync & share')} <button class="btn sm" data-close>✕</button></h2>
+  openModal(`<h2>☁ ${L('Eşitle ve paylaş', 'Sync & share', 'مزامنة ومشاركة')} <button class="btn sm" data-close>✕</button></h2>
   <h3 style="margin:4px 0 6px">Google Drive</h3>
   <div id="syncDrive">${gdSectionHtml()}</div>
-  <h3 style="margin:16px 0 6px">📲 ${L('Başka cihaza gönder', 'Send to another device')}</h3>
-  <p class="muted" style="margin-top:0">${L('Bu projeyi telefonda, tablette ya da başka bir bilgisayarda açmak için bir link oluşturun: QR kodunu okutun ya da linki kendinize gönderin.', 'Make a link to open this project on a phone, a tablet or another computer: scan the QR code or send the link to yourself.')}</p>
+  <h3 style="margin:16px 0 6px">📲 ${L('Başka cihaza gönder', 'Send to another device', 'إرسال إلى جهاز آخر')}</h3>
+  <p class="muted" style="margin-top:0">${L('Bu projeyi telefonda, tablette ya da başka bir bilgisayarda açmak için bir link oluşturun: QR kodunu okutun ya da linki kendinize gönderin.', 'Make a link to open this project on a phone, a tablet or another computer: scan the QR code or send the link to yourself.', 'أنشئ رابطًا لفتح هذا المشروع على هاتف أو جهاز لوحي أو حاسوب آخر: امسح رمز QR أو أرسل الرابط لنفسك.')}</p>
   <div class="row">
-    <button class="btn primary" data-sh="link">🔗 ${L('Link oluştur', 'Make a link')}</button>
-    ${gd.token ? `<button class="btn" data-sh="drive" title="${L('Kısa link; aynı Google hesabıyla açılır', 'Short link; opens with the same Google account')}">☁ ${L('Drive linki', 'Drive link')}</button>` : ''}
-    <button class="btn" data-sh="file">📤 ${L('Dosya olarak gönder', 'Send as a file')}</button>
-    <button class="btn" data-sh="collab">👥 ${L('Canlı düzenleme…', 'Live collaboration…')}</button>
+    <button class="btn primary" data-sh="link">🔗 ${L('Link oluştur', 'Make a link', 'إنشاء رابط')}</button>
+    ${gd.token ? `<button class="btn" data-sh="drive" title="${L('Kısa link; aynı Google hesabıyla açılır', 'Short link; opens with the same Google account', 'رابط قصير؛ يفتح بنفس حساب Google')}">☁ ${L('Drive linki', 'Drive link', 'رابط Drive')}</button>` : ''}
+    <button class="btn" data-sh="file">📤 ${L('Dosya olarak gönder', 'Send as a file', 'إرسال كملف')}</button>
+    <button class="btn" data-sh="collab">👥 ${L('Canlı düzenleme…', 'Live collaboration…', 'تعاون مباشر…')}</button>
   </div>
   <div id="shOut"></div>`, 'sync');
   if (gd.token && gd.list == null) gdLoadList();
 }
 async function shareShow(kind) {
   const out = document.getElementById('shOut'); if (!out) return;
-  out.innerHTML = `<p class="muted">${L('Hazırlanıyor…', 'Preparing…')}</p>`;
+  out.innerHTML = `<p class="muted">${L('Hazırlanıyor…', 'Preparing…', 'جارٍ التحضير…')}</p>`;
   let url = '', note = '';
   try {
     if (kind === 'drive') {
       gdPick(P.id, true); // Drive linki = bu proje Drive'da
       await gdSync(false);
       const st = P && gdState()[P.id];
-      if (!st) throw new Error(isPristine(P) ? L('boş proje Drive’a kaydedilmez', 'an empty project is not saved to Drive') : L('proje Drive’a kaydedilemedi', 'the project could not be saved to Drive'));
+      if (!st) throw new Error(isPristine(P) ? L('boş proje Drive’a kaydedilmez', 'an empty project is not saved to Drive', 'المشروع الفارغ لا يُحفظ في Drive') : L('proje Drive’a kaydedilemedi', 'the project could not be saved to Drive', 'تعذّر حفظ المشروع في Drive'));
       url = driveLink(st.f);
-      note = L('Aynı Google hesabıyla giriş yapılan cihazda açılır ve eşitlenmeye devam eder.', 'Opens on a device signed in to the same Google account and keeps syncing.');
+      note = L('Aynı Google hesabıyla giriş yapılan cihazda açılır ve eşitlenmeye devam eder.', 'Opens on a device signed in to the same Google account and keeps syncing.', 'يفتح على جهاز مسجّل الدخول بنفس حساب Google ويستمر بالمزامنة.');
     } else {
       url = await shareLink(P);
-      note = (P.textures || []).length ? L('Özel doku görselleri linke girmez (yüzeyler düz renk görünür); onlar için dosya gönderin ya da Google Drive kullanın.', 'Custom texture images are not in the link (surfaces show a plain colour); send a file or use Google Drive for them.') : '';
+      note = (P.textures || []).length ? L('Özel doku görselleri linke girmez (yüzeyler düz renk görünür); onlar için dosya gönderin ya da Google Drive kullanın.', 'Custom texture images are not in the link (surfaces show a plain colour); send a file or use Google Drive for them.', 'صور الخامات المخصّصة ليست في الرابط (تظهر الأسطح بلون سادة)؛ أرسل ملفًا أو استخدم Google Drive لها.') : '';
     }
   } catch (e) { out.innerHTML = `<p style="color:var(--danger)">⚠ ${esc(e.message)}</p>`; return; }
   const qr = url.length <= SHARE_QR_MAX ? qrSvg(url, url.length > 600 ? 'L' : 'M', 4) : '';
   out.innerHTML = `<div class="sh-out">
-    ${qr ? `<div class="sh-qr">${qr}</div>` : `<p class="muted">${L('Bu plan bir QR koduna sığmayacak kadar büyük — linki kopyalayıp kendinize gönderin ya da Google Drive kullanın.', 'This plan is too large for a QR code — copy the link and send it to yourself, or use Google Drive.')}</p>`}
-    <div class="row"><input id="shUrl" readonly value="${esc(url)}" style="flex:1;min-width:200px"><button class="btn sm primary" data-sh="copy">📋 ${L('Kopyala', 'Copy')}</button>${navigator.share ? `<button class="btn sm" data-sh="share">📤 ${L('Paylaş…', 'Share…')}</button>` : ''}</div>
+    ${qr ? `<div class="sh-qr">${qr}</div>` : `<p class="muted">${L('Bu plan bir QR koduna sığmayacak kadar büyük — linki kopyalayıp kendinize gönderin ya da Google Drive kullanın.', 'This plan is too large for a QR code — copy the link and send it to yourself, or use Google Drive.', 'هذا المخطط كبير جدًا لرمز QR — انسخ الرابط وأرسله لنفسك، أو استخدم Google Drive.')}</p>`}
+    <div class="row"><input id="shUrl" readonly value="${esc(url)}" style="flex:1;min-width:200px"><button class="btn sm primary" data-sh="copy">📋 ${L('Kopyala', 'Copy', 'نسخ')}</button>${navigator.share ? `<button class="btn sm" data-sh="share">📤 ${L('Paylaş…', 'Share…', 'مشاركة…')}</button>` : ''}</div>
     ${note ? `<p class="muted" style="font-size:12px">${note}</p>` : ''}
-    <p class="muted" style="font-size:12px">${L('Link yalnızca bu projenin şu anki hâlini taşır; sonraki değişiklikler için yeni link gerekir.', 'The link carries this project as it is now; later changes need a new link.')}${kind === 'drive' ? '' : ' ' + L('Linki alan herkes planı görebilir.', 'Anyone who gets the link can see the plan.')}</p></div>`;
+    <p class="muted" style="font-size:12px">${L('Link yalnızca bu projenin şu anki hâlini taşır; sonraki değişiklikler için yeni link gerekir.', 'The link carries this project as it is now; later changes need a new link.', 'يحمل الرابط هذا المشروع كما هو الآن؛ التغييرات اللاحقة تحتاج رابطًا جديدًا.')}${kind === 'drive' ? '' : ' ' + L('Linki alan herkes planı görebilir.', 'Anyone who gets the link can see the plan.', 'أي شخص يحصل على الرابط يمكنه رؤية المخطط.')}</p></div>`;
 }
 async function shareFile() {
   const name = fname('json'), blob = new Blob([JSON.stringify(bundleTextures(P))], { type: 'application/json' });
@@ -1229,7 +1229,7 @@ async function shareFile() {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: P.name }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   download(name, blob);
-  toast(L('JSON indirildi — diğer cihazda 📂 Aç ile açın', 'JSON downloaded — open it on the other device with 📂 Open'));
+  toast(L('JSON indirildi — diğer cihazda 📂 Aç ile açın', 'JSON downloaded — open it on the other device with 📂 Open', 'تم تنزيل JSON — افتحه على الجهاز الآخر عبر 📂 فتح'));
 }
 $('#modal').addEventListener('click', e => {
   if (ui.modal !== 'sync') return;
@@ -1237,7 +1237,7 @@ $('#modal').addEventListener('click', e => {
   if (o) { gdOpenFile(o.dataset.gdopen); return; }
   if (e.target.closest('#gdCidSave')) {
     const v = ($('#gdCid').value || '').trim(), c = gdCfg();
-    if (v && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(v)) { toast(L('Geçersiz istemci kimliği', 'Invalid client ID')); return; }
+    if (v && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(v)) { toast(L('Geçersiz istemci kimliği', 'Invalid client ID', 'معرّف عميل غير صالح')); return; }
     if (v) c.cid = v; else delete c.cid; gdSetCfg(c); gd.client = null; syncModal(); return;
   }
   if (g) {
@@ -1254,7 +1254,7 @@ $('#modal').addEventListener('click', e => {
     if (a === 'link' || a === 'drive') shareShow(a);
     else if (a === 'file') shareFile();
     else if (a === 'collab') { closeModal(); collabModal(); }
-    else if (a === 'copy') copyText($('#shUrl').value).then(ok => toast(ok ? L('Link kopyalandı', 'Link copied') : L('Kopyalanamadı — linki seçip kopyalayın', 'Could not copy — select the link and copy it')));
+    else if (a === 'copy') copyText($('#shUrl').value).then(ok => toast(ok ? L('Link kopyalandı', 'Link copied', 'تم نسخ الرابط') : L('Kopyalanamadı — linki seçip kopyalayın', 'Could not copy — select the link and copy it', 'تعذّر النسخ — حدّد الرابط وانسخه')));
     else if (a === 'share') navigator.share({ title: P.name, url: $('#shUrl').value }).catch(() => { });
   }
 });
@@ -1273,13 +1273,13 @@ $('#modal').addEventListener('change', e => {
     v = +mode.value ? gdSetEvery(cur || 600, cur ? gdEveryUnit(cur) : 'm') : gdSetEvery(0);
   } else {
     const n = +($('#modal [data-gdeveryn]') || {}).value, u = ($('#modal [data-gdeveryu]') || {}).value || 'm';
-    if (!(n > 0)) { toast(L('Pozitif bir sayı girin', 'Enter a positive number')); gdUI(); return; }
+    if (!(n > 0)) { toast(L('Pozitif bir sayı girin', 'Enter a positive number', 'أدخل رقمًا موجبًا')); gdUI(); return; }
     const want = Math.round(n * (GD_UNITS[u] || 60)); v = gdSetEvery(want, u);
-    if (v !== want) msg = L(`Aralık ${gdFmtDur(v)} olarak ayarlandı (en az ${GD_EVERY_MIN} sn, en çok 7 gün)`, `Interval set to ${gdFmtDur(v)} (at least ${GD_EVERY_MIN} s, at most 7 days)`);
+    if (v !== want) msg = L(`Aralık ${gdFmtDur(v)} olarak ayarlandı (en az ${GD_EVERY_MIN} sn, en çok 7 gün)`, `Interval set to ${gdFmtDur(v)} (at least ${GD_EVERY_MIN} s, at most 7 days)`, `تم ضبط الفاصل الزمني على ${gdFmtDur(v)} (على الأقل ${GD_EVERY_MIN} ث، وعلى الأكثر 7 أيام)`);
   }
   gdUI();
-  if (v) toast(msg || L(`Drive’a ${gdFmtDur(v)} aralıkla kaydedilecek`, `Will save to Drive every ${gdFmtDur(v)}`));
-  else { toast(L('Drive’a her değişiklikten sonra kaydedilecek', 'Will save to Drive after every change')); if (gd.token) gdSyncSoon(500); } // bekleyen değişiklik hemen gitsin
+  if (v) toast(msg || L(`Drive’a ${gdFmtDur(v)} aralıkla kaydedilecek`, `Will save to Drive every ${gdFmtDur(v)}`, `سيُحفظ في Drive كل ${gdFmtDur(v)}`));
+  else { toast(L('Drive’a her değişiklikten sonra kaydedilecek', 'Will save to Drive after every change', 'سيُحفظ في Drive بعد كل تغيير')); if (gd.token) gdSyncSoon(500); } // bekleyen değişiklik hemen gitsin
 });
 // açılışta: oturum belirteci (aynı sekmede yenileme), pencereler arası kanal, #fp / #fpd linki
 async function syncBoot() {

@@ -12,9 +12,9 @@ function tplCtx() {
   };
 }
 const TEMPLATES = [
-  { name: 'Boş proje', en: 'Blank project', desc: 'Sıfırdan başla', descEn: 'Start from scratch', build() { } },
+  { name: 'Boş proje', en: 'Blank project', ar: 'مشروع فارغ', desc: 'Sıfırdan başla', descEn: 'Start from scratch', descAr: 'ابدأ من الصفر', build() { } },
   {
-    name: 'Stüdyo 1+0 (≈ 33 m²)', en: 'Studio 1+0 (≈ 33 m²)', desc: '7 × 5 m, banyo, mutfak köşesi', descEn: '7 × 5 m, bathroom, kitchenette', build() {
+    name: 'Stüdyo 1+0 (≈ 33 m²)', en: 'Studio 1+0 (≈ 33 m²)', ar: 'استوديو 1+0 (≈ 33 م²)', desc: '7 × 5 m, banyo, mutfak köşesi', descEn: '7 × 5 m, bathroom, kitchenette', descAr: '7 × 5 م، حمّام، مطبخ صغير', build() {
       const c = tplCtx(), [top, , bottom, left] = c.rect(0, 0, 700, 500);
       const wb = c.W(480, 200, 700, 200); c.W(480, 0, 480, 200);
       c.op(top, 200, 'window'); c.op(top, 590, 'wsmall'); c.op(bottom, 150, 'door'); c.op(left, 250, 'window'); c.op(wb, 60, 'door', { w: 80 });
@@ -22,11 +22,11 @@ const TEMPLATES = [
       c.fu('tv', 300, 470, 180); c.fu('sofa3', 300, 330); c.fu('coffee', 300, 400); c.fu('table4', 545, 318);
       c.fu('sinkK', 660, 270, 90); c.fu('stove', 660, 360, 90); c.fu('fridge', 655, 425, 90);
       c.fu('wc', 520, 45); c.fu('basin', 600, 33); c.fu('shower', 645, 145);
-      c.room(240, 250, L('Yaşam & Yatak', 'Living & Bed'), '#bfdbfe', 'wood'); c.room(590, 100, L('Banyo', 'Bathroom'), '#a5f3fc', 'tile');
+      c.room(240, 250, L('Yaşam & Yatak', 'Living & Bed', 'معيشة ونوم'), '#bfdbfe', 'wood'); c.room(590, 100, L('Banyo', 'Bathroom', 'حمّام'), '#a5f3fc', 'tile');
     }
   },
   {
-    name: 'Daire 2+1 (≈ 80 m²)', en: 'Apartment 2+1 (≈ 80 m²)', desc: '10 × 8 m, 2 yatak odası, salon, banyo', descEn: '10 × 8 m, 2 bedrooms, living room, bathroom', build() {
+    name: 'Daire 2+1 (≈ 80 m²)', en: 'Apartment 2+1 (≈ 80 m²)', ar: 'شقة 2+1 (≈ 80 م²)', desc: '10 × 8 m, 2 yatak odası, salon, banyo', descEn: '10 × 8 m, 2 bedrooms, living room, bathroom', descAr: '10 × 8 م، غرفتا نوم، صالة، حمّام', build() {
       const c = tplCtx(), [top, , bottom, left] = c.rect(0, 0, 1000, 800);
       const mid = c.W(0, 350, 1000, 350); c.W(380, 0, 380, 350); c.W(700, 0, 700, 350);
       c.op(top, 190, 'window'); c.op(top, 540, 'window'); c.op(top, 850, 'wsmall'); c.op(left, 150, 'window2'); c.op(bottom, 550, 'window2'); c.op(bottom, 150, 'door');
@@ -37,17 +37,17 @@ const TEMPLATES = [
       c.fu('tv', 30, 530, 270); c.fu('sofa3', 230, 530, 90); c.fu('coffee', 140, 530, 90); c.fu('plant', 60, 760);
       c.fu('fridge', 955, 395, 90); c.fu('counter', 960, 490, 90); c.fu('stove', 960, 580, 90); c.fu('sinkK', 960, 670, 90);
       c.fu('table6', 650, 520); [[600, 445], [700, 445], [600, 595], [700, 595]].forEach(p => c.fu('chair', p[0], p[1]));
-      c.room(190, 175, L('Yatak Odası 1', 'Bedroom 1'), '#fde68a', 'wood'); c.room(540, 175, L('Yatak Odası 2', 'Bedroom 2'), '#fbcfe8', 'wood'); c.room(850, 175, L('Banyo', 'Bathroom'), '#a5f3fc', 'tile'); c.room(500, 575, L('Salon & Mutfak', 'Living & Kitchen'), '#bbf7d0', 'wood');
+      c.room(190, 175, L('Yatak Odası 1', 'Bedroom 1', 'غرفة نوم 1'), '#fde68a', 'wood'); c.room(540, 175, L('Yatak Odası 2', 'Bedroom 2', 'غرفة نوم 2'), '#fbcfe8', 'wood'); c.room(850, 175, L('Banyo', 'Bathroom', 'حمّام'), '#a5f3fc', 'tile'); c.room(500, 575, L('Salon & Mutfak', 'Living & Kitchen', 'معيشة ومطبخ'), '#bbf7d0', 'wood');
     }
   },
   {
-    name: 'Ofis (≈ 60 m²)', en: 'Office (≈ 60 m²)', desc: 'Açık ofis + toplantı odası', descEn: 'Open office + meeting room', build() {
+    name: 'Ofis (≈ 60 m²)', en: 'Office (≈ 60 m²)', ar: 'مكتب (≈ 60 م²)', desc: 'Açık ofis + toplantı odası', descEn: 'Open office + meeting room', descAr: 'مكتب مفتوح + غرفة اجتماعات', build() {
       const c = tplCtx(), [top, right, bottom, left] = c.rect(0, 0, 900, 700);
       const m1 = c.W(600, 0, 600, 390), m2 = c.W(600, 390, 900, 390);
       c.op(top, 150, 'window2'); c.op(top, 450, 'window2'); c.op(top, 750, 'window'); c.op(left, 350, 'window2'); c.op(bottom, 250, 'double'); c.op(m2, 150, 'door');
       for (let i = 0; i < 3; i++) { c.fu('desk', 120 + i * 190, 60); c.fu('ochair', 120 + i * 190, 130); c.fu('desk', 120 + i * 190, 340, 180); c.fu('ochair', 120 + i * 190, 270, 180); }
       c.fu('meet', 750, 165, 90); c.fu('shelf', 880, 150, 90); c.fu('printer', 500, 650); c.fu('plant', 40, 650);
-      c.room(300, 300, L('Açık Ofis', 'Open Office'), '#bfdbfe', 'carpet'); c.room(750, 150, L('Toplantı', 'Meeting Room'), '#fde68a', 'carpet'); c.room(750, 550, L('Dinlenme', 'Lounge'), '#bbf7d0', 'wood');
+      c.room(300, 300, L('Açık Ofis', 'Open Office', 'مكتب مفتوح'), '#bfdbfe', 'carpet'); c.room(750, 150, L('Toplantı', 'Meeting Room', 'غرفة اجتماعات'), '#fde68a', 'carpet'); c.room(750, 550, L('Dinlenme', 'Lounge', 'صالة'), '#bbf7d0', 'wood');
     }
   },
 ];
@@ -59,10 +59,10 @@ function thumbSvg(i) {
   } finally { P = sv; fi = sf; view.z = z; ui.dims = sd; }
 }
 function templatesModal() {
-  openModal(`<h2>${L('Yeni proje – şablon seç', 'New project – choose a template')} <button class="btn sm" data-close>✕</button></h2><div class="cards">${TEMPLATES.map((t, i) => `<div class="card" data-tpl="${i}">${i ? thumbSvg(i) : `<svg viewBox="0 0 10 5"><text x="5" y="3" text-anchor="middle" font-size="1.5" fill="currentColor">＋</text></svg>`}<b>${isEN() ? t.en : t.name}</b><span class="muted">${isEN() ? t.descEn : t.desc}</span></div>`).join('')}</div><div id="myTpl"></div>`, 'templates');
-  $('#myTpl').onclick = e => myTplClick(e).catch(er => toast(L('Şablon işlenemedi: ', 'Template action failed: ') + er.message)); myTplPaint();
+  openModal(`<h2>${L('Yeni proje – şablon seç', 'New project – choose a template', 'مشروع جديد – اختر قالبًا')} <button class="btn sm" data-close>✕</button></h2><div class="cards">${TEMPLATES.map((t, i) => `<div class="card" data-tpl="${i}">${i ? thumbSvg(i) : `<svg viewBox="0 0 10 5"><text x="5" y="3" text-anchor="middle" font-size="1.5" fill="currentColor">＋</text></svg>`}<b>${isAR() ? (t.ar || t.en) : isEN() ? t.en : t.name}</b><span class="muted">${isAR() ? (t.descAr || t.descEn) : isEN() ? t.descEn : t.desc}</span></div>`).join('')}</div><div id="myTpl"></div>`, 'templates');
+  $('#myTpl').onclick = e => myTplClick(e).catch(er => toast(L('Şablon işlenemedi: ', 'Template action failed: ', 'فشل إجراء القالب: ') + er.message)); myTplPaint();
   $('#modal').querySelectorAll('[data-tpl]').forEach(c => c.onclick = () => {
-    const i = +c.dataset.tpl, t = TEMPLATES[i]; const np = newProject(); np.name = i ? (isEN() ? t.en : t.name).replace(/ \(.*/, '') : L('Yeni Proje', 'New Project');
+    const i = +c.dataset.tpl, t = TEMPLATES[i]; const np = newProject(); np.name = i ? (isAR() ? (t.ar || t.en) : isEN() ? t.en : t.name).replace(/ \(.*/, '') : L('Yeni Proje', 'New Project', 'مشروع جديد');
     newTabSlot(); P = np; fi = 0; t.build(); loadProject(P); closeModal();
     if (!tourSeen()) setTimeout(() => startTour(), 400); // #197: yeni tarayıcıda ilk şablondan sonra tur
   });
@@ -82,14 +82,14 @@ function tplFromProject(proj, name, at = Date.now()) {
   return { id: uid(), name, at, project: p };
 }
 async function saveAsTemplate() {
-  if (isPristine(P)) { toast(L('Önce bir şeyler çizin: boş proje şablon olmaz', 'Draw something first: an empty project cannot be a template')); return false; }
+  if (isPristine(P)) { toast(L('Önce bir şeyler çizin: boş proje şablon olmaz', 'Draw something first: an empty project cannot be a template', 'ارسم شيئًا أولًا: المشروع الفارغ لا يمكن أن يكون قالبًا')); return false; }
   const list = await myTplList();
-  const nm = ((await askText(L('Şablon olarak kaydet', 'Save as a template'), P.name || '', { msg: L('Bu planın bir kopyası “Yeni proje” penceresinde şablon olarak durur. Aynı ad varsa yenilenir.', 'A copy of this plan is kept as a template in the “New project” window. A template with the same name is replaced.'), ok: L('Kaydet', 'Save') })) || '').trim().slice(0, 60);
+  const nm = ((await askText(L('Şablon olarak kaydet', 'Save as a template', 'حفظ كقالب'), P.name || '', { msg: L('Bu planın bir kopyası “Yeni proje” penceresinde şablon olarak durur. Aynı ad varsa yenilenir.', 'A copy of this plan is kept as a template in the “New project” window. A template with the same name is replaced.', 'تُحفظ نسخة من هذا المخطط كقالب في نافذة «مشروع جديد». القالب بنفس الاسم يُستبدل.'), ok: L('Kaydet', 'Save', 'حفظ') })) || '').trim().slice(0, 60);
   if (!nm) return false;
   const t = tplFromProject(P, nm), i = list.findIndex(x => x.name === nm);
-  if (i >= 0) list[i] = t; else if (list.length >= MY_TPL_MAX) { toast(L(`En çok ${MY_TPL_MAX} şablon saklanır: önce birini silin`, `At most ${MY_TPL_MAX} templates are kept: delete one first`)); return false; } else list.unshift(t);
-  try { await myTplPut(list); } catch (e) { toast(L('Şablon kaydedilemedi: ', 'Could not save the template: ') + e.message); return false; }
-  toast(L(`“${nm}” şablonlarına eklendi (📄 Yeni)`, `“${nm}” added to your templates (📄 New)`));
+  if (i >= 0) list[i] = t; else if (list.length >= MY_TPL_MAX) { toast(L(`En çok ${MY_TPL_MAX} şablon saklanır: önce birini silin`, `At most ${MY_TPL_MAX} templates are kept: delete one first`, `يُحفظ ${MY_TPL_MAX} قالب كحد أقصى: احذف واحدًا أولًا`)); return false; } else list.unshift(t);
+  try { await myTplPut(list); } catch (e) { toast(L('Şablon kaydedilemedi: ', 'Could not save the template: ', 'تعذّر حفظ القالب: ') + e.message); return false; }
+  toast(L(`“${nm}” şablonlarına eklendi (📄 Yeni)`, `“${nm}” added to your templates (📄 New)`, `تمت إضافة «${nm}» إلى قوالبك (📄 جديد)`));
   return true;
 }
 function openMyTemplate(t) {
@@ -98,9 +98,9 @@ function openMyTemplate(t) {
 }
 async function myTplPaint() {
   const list = await myTplList(), box = $('#myTpl'); if (!box || ui.modal !== 'templates') return;
-  box.innerHTML = `<h4 style="margin:14px 0 8px">⭐ ${L('Şablonlarım', 'My templates')} <button type="button" class="btn sm" data-mytpl-save>💾 ${L('Bu projeyi şablon yap', 'Save this project as a template')}</button></h4>`
-    + (list.length ? `<div class="cards">${list.map(t => `<div class="card" data-mytpl="${esc(t.id)}">${projectThumbSvg(normalizeProject(JSON.parse(JSON.stringify(t.project))))}<b>${esc(t.name)}</b><div class="row" style="margin:0"><button type="button" class="btn sm" data-mytpl-ren="${esc(t.id)}">✎ ${L('Ad', 'Rename')}</button><button type="button" class="btn sm" data-mytpl-del="${esc(t.id)}" style="color:var(--danger)">🗑 ${L('Sil', 'Delete')}</button></div></div>`).join('')}</div>`
-      : `<p class="muted" style="margin:0">${L('Sık kullandığın bir planı şablon yap: yeni projeye ondan başlarsın. Yalnızca bu tarayıcıda saklanır.', 'Turn a plan you reuse into a template and start new projects from it. Kept in this browser only.')}</p>`);
+  box.innerHTML = `<h4 style="margin:14px 0 8px">⭐ ${L('Şablonlarım', 'My templates', 'قوالبي')} <button type="button" class="btn sm" data-mytpl-save>💾 ${L('Bu projeyi şablon yap', 'Save this project as a template', 'حفظ هذا المشروع كقالب')}</button></h4>`
+    + (list.length ? `<div class="cards">${list.map(t => `<div class="card" data-mytpl="${esc(t.id)}">${projectThumbSvg(normalizeProject(JSON.parse(JSON.stringify(t.project))))}<b>${esc(t.name)}</b><div class="row" style="margin:0"><button type="button" class="btn sm" data-mytpl-ren="${esc(t.id)}">✎ ${L('Ad', 'Rename', 'إعادة تسمية')}</button><button type="button" class="btn sm" data-mytpl-del="${esc(t.id)}" style="color:var(--danger)">🗑 ${L('Sil', 'Delete', 'حذف')}</button></div></div>`).join('')}</div>`
+      : `<p class="muted" style="margin:0">${L('Sık kullandığın bir planı şablon yap: yeni projeye ondan başlarsın. Yalnızca bu tarayıcıda saklanır.', 'Turn a plan you reuse into a template and start new projects from it. Kept in this browser only.', 'حوّل مخططًا تعيد استخدامه إلى قالب وابدأ مشاريع جديدة منه. يُحفظ في هذا المتصفح فقط.')}</p>`);
 }
 async function myTplClick(e) {
   const g = a => { const b = e.target.closest(`[data-mytpl${a}]`); return b && b.getAttribute('data-mytpl' + a); };
@@ -108,10 +108,10 @@ async function myTplClick(e) {
   const id = g('-ren') || g('-del') || g(''); if (!id) return;
   const list = await myTplList(), t = list.find(x => x.id === id); if (!t) return;
   if (g('-ren')) {
-    const nm = ((await askText(L('Şablon adı', 'Template name'), t.name)) || '').trim().slice(0, 60); if (!nm) return;
+    const nm = ((await askText(L('Şablon adı', 'Template name', 'اسم القالب'), t.name)) || '').trim().slice(0, 60); if (!nm) return;
     t.name = nm; await myTplPut(list); myTplPaint();
   } else if (g('-del')) {
-    if ((await askConfirm(L(`“${t.name}” şablonu silinsin mi?`, `Delete the template “${t.name}”?`), { ok: L('Sil', 'Delete'), danger: true })) !== true) return;
+    if ((await askConfirm(L(`“${t.name}” şablonu silinsin mi?`, `Delete the template “${t.name}”?`, `حذف القالب «${t.name}»؟`), { ok: L('Sil', 'Delete', 'حذف'), danger: true })) !== true) return;
     await myTplPut(list.filter(x => x.id !== id)); myTplPaint();
   } else openMyTemplate(t);
 }
@@ -124,9 +124,9 @@ async function myTplClick(e) {
    Türkçe karakterler düzgün açılır), Türkçede ; ayırıcı ve ondalık virgül. */
 const r2 = v => Math.round(v * 100) / 100;
 function qtyFinishName(kind, proj) {
-  if (!kind || kind === 'none') return L('Kaplamasız', 'No finish');
+  if (!kind || kind === 'none') return L('Kaplamasız', 'No finish', 'بلا تشطيب');
   const id = typeof kind === 'string' && kind.startsWith('tex:') ? kind.slice(4) : null;
-  if (id) { const t = ((proj && proj.textures) || []).find(x => x.id === id); return t ? '🖼 ' + t.name : L('Özel doku', 'Custom texture'); }
+  if (id) { const t = ((proj && proj.textures) || []).find(x => x.id === id); return t ? '🖼 ' + t.name : L('Özel doku', 'Custom texture', 'خامة مخصّصة'); }
   return getFloors()[kind] || kind;
 }
 const qtyNearEdge = (p, pts, tol) => pts.some((a, i) => { const b = pts[(i + 1) % pts.length], L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2; if (!L2) return false; const t = clamp(((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / L2, 0, 1); return Math.hypot(a.x + (b.x - a.x) * t - p.x, a.y + (b.y - a.y) * t - p.y) <= tol; });
@@ -143,31 +143,31 @@ function qtyLines(proj, floors) {
       const area = polyArea(r.pts) / 1e4, per = r.pts.reduce((s, p, i) => s + Math.hypot(r.pts[(i + 1) % r.pts.length].x - p.x, r.pts[(i + 1) % r.pts.length].y - p.y), 0) / 100;
       const opA = ops.filter(x => qtyNearEdge(x.p, r.pts, x.w.t / 2 + 3)).reduce((s, x) => s + x.o.w * Math.min(x.o.h, h) / 1e4, 0);
       const wallA = Math.max(0, per * h / 100 - opA), kind = r.floor || 'none';
-      rooms.push({ floor: f.name, name: r.name || L('Oda', 'Room'), area: r2(area), per: r2(per), finish: qtyFinishName(kind, proj), wall: r2(wallA) });
+      rooms.push({ floor: f.name, name: r.name || L('Oda', 'Room', 'غرفة'), area: r2(area), per: r2(per), finish: qtyFinishName(kind, proj), wall: r2(wallA) });
       add('fin', 'fin:' + kind, qtyFinishName(kind, proj), 'm²', area);
-      add('paint', 'paint', L('Duvar yüzeyi (boya, net)', 'Wall surface (paint, net)'), 'm²', wallA);
+      add('paint', 'paint', L('Duvar yüzeyi (boya, net)', 'Wall surface (paint, net)', 'مساحة الجدران (دهان، صافي)'), 'm²', wallA);
     }
     for (const w of walls) {
       const wt = w.wt || 'solid', len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) / 100;
-      const name = { solid: L('Duvar', 'Wall'), curtain: L('Giydirme cephe', 'Curtain wall'), railing: L('Korkuluk', 'Railing'), fence: L('Çit', 'Fence') }[wt] || wt;
+      const name = { solid: L('Duvar', 'Wall', 'جدار'), curtain: L('Giydirme cephe', 'Curtain wall', 'واجهة زجاجية'), railing: L('Korkuluk', 'Railing', 'درابزين'), fence: L('Çit', 'Fence', 'سياج') }[wt] || wt;
       add('wall', `wall:${wt}:${Math.round(w.t)}`, `${name} ${Math.round(w.t)} cm`, 'm', len);
     }
     for (const { o } of ops) {
       const def = OPENINGS.find(d => opType(d.id) === o.type) || null, nm = def ? itemName(def) : o.type;
-      add('op', `op:${o.type}:${Math.round(o.w)}x${Math.round(o.h)}`, `${nm} ${Math.round(o.w)} × ${Math.round(o.h)} cm`, L('adet', 'pcs'), 1);
+      add('op', `op:${o.type}:${Math.round(o.w)}x${Math.round(o.h)}`, `${nm} ${Math.round(o.w)} × ${Math.round(o.h)} cm`, L('adet', 'pcs', 'قطعة'), 1);
     }
     for (const o of (f.furn || []).filter(o => !o.hidden)) {
       const d = BYID[o.type], nm = o.label || (d ? itemName(d) : o.name || o.type);
-      add('furn', 'furn:' + (d ? o.type : 'x:' + nm), nm, L('adet', 'pcs'), 1);
+      add('furn', 'furn:' + (d ? o.type : 'x:' + nm), nm, L('adet', 'pcs', 'قطعة'), 1);
     }
   }
   const out = g => [...groups[g].values()].map(e => ({ ...e, qty: e.unit === 'm²' || e.unit === 'm' ? r2(e.qty) : e.qty })).sort((a, b) => a.label.localeCompare(b.label));
   return { rooms, sections: [
-    { id: 'fin', title: L('Zemin kaplamaları', 'Floor finishes'), lines: out('fin') },
-    { id: 'paint', title: L('Duvar yüzeyleri', 'Wall surfaces'), lines: out('paint') },
-    { id: 'wall', title: L('Duvarlar', 'Walls'), lines: out('wall') },
-    { id: 'op', title: L('Kapı ve pencereler', 'Doors & windows'), lines: out('op') },
-    { id: 'furn', title: L('Mobilya ve donatı', 'Furniture & fittings'), lines: out('furn') },
+    { id: 'fin', title: L('Zemin kaplamaları', 'Floor finishes', 'تشطيبات الأرضيات'), lines: out('fin') },
+    { id: 'paint', title: L('Duvar yüzeyleri', 'Wall surfaces', 'مساحات الجدران'), lines: out('paint') },
+    { id: 'wall', title: L('Duvarlar', 'Walls', 'جدران'), lines: out('wall') },
+    { id: 'op', title: L('Kapı ve pencereler', 'Doors & windows', 'الأبواب والشبابيك'), lines: out('op') },
+    { id: 'furn', title: L('Mobilya ve donatı', 'Furniture & fittings', 'الأثاث والتجهيزات'), lines: out('furn') },
   ].filter(s => s.lines.length) };
 }
 const qtyPrice = (proj, key) => { const v = proj && proj.qty && proj.qty.prices && proj.qty.prices[key]; return Number.isFinite(+v) && +v > 0 ? +v : 0; };
@@ -188,20 +188,20 @@ function cleanQty(P) {
   if (Object.keys(o).length) P.qty = o; else delete P.qty;
 }
 function qtyCsv(data, proj) {
-  const tr = !isEN(), sep = tr ? ';' : ',', num = v => (v === '' || v == null ? '' : tr ? String(v).replace('.', ',') : String(v));
+  const tr = lang === 'tr', sep = tr ? ';' : ',', num = v => (v === '' || v == null ? '' : tr ? String(v).replace('.', ',') : String(v));
   const cell = v => { const s = String(v ?? ''); return /[";,\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [[L('Bölüm', 'Section'), L('Kalem', 'Item'), L('Miktar', 'Quantity'), L('Birim', 'Unit'), L('Birim fiyat', 'Unit price'), L('Tutar', 'Amount'), L('Mağaza', 'Shop'), L('Bağlantı', 'Link')]];
+  const rows = [[L('Bölüm', 'Section', 'مقطع'), L('Kalem', 'Item', 'العنصر'), L('Miktar', 'Quantity', 'الكمية'), L('Birim', 'Unit', 'الوحدة'), L('Birim fiyat', 'Unit price', 'سعر الوحدة'), L('Tutar', 'Amount', 'المبلغ'), L('Mağaza', 'Shop', 'المتجر'), L('Bağlantı', 'Link', 'الرابط')]];
   let total = 0;
   for (const s of data.sections) for (const l of s.lines) { const p = qtyPrice(proj, l.key), a = r2(p * l.qty), u = qtyLink(proj, l.key); total += a; rows.push([s.title, l.label, num(l.qty), l.unit, p ? num(p) : '', p ? num(a) : '', u ? qtyShop(u) : '', u]); }
-  rows.push(['', L('Toplam', 'Total'), '', '', '', num(r2(total))], []);
-  rows.push([L('Kat', 'Floor'), L('Oda', 'Room'), L('Alan (m²)', 'Area (m²)'), L('Çevre (m)', 'Perimeter (m)'), L('Kaplama', 'Finish'), L('Net duvar yüzü (m²)', 'Net wall surface (m²)')]);
+  rows.push(['', L('Toplam', 'Total', 'الإجمالي'), '', '', '', num(r2(total))], []);
+  rows.push([L('Kat', 'Floor', 'طابق'), L('Oda', 'Room', 'غرفة'), L('Alan (m²)', 'Area (m²)', 'المساحة (m²)'), L('Çevre (m)', 'Perimeter (m)', 'المحيط (m)'), L('Kaplama', 'Finish', 'التشطيب'), L('Net duvar yüzü (m²)', 'Net wall surface (m²)', 'صافي الجدار (m²)')]);
   for (const r of data.rooms) rows.push([r.floor, r.name, num(r.area), num(r.per), r.finish, num(r.wall)]);
   return '﻿' + rows.map(r => r.map(cell).join(sep)).join('\r\n') + '\r\n';
 }
 function qtyAskLink(key) {
   const cur = qtyLink(P, key);
-  return askText(L('Ürün bağlantısı', 'Product link'), cur, { inputmode: 'url', msg: L('Ürünün mağaza sayfasının adresini yapıştırın. Kaldırmak için boş bırakın.', 'Paste the address of the product page. Leave empty to remove it.'),
-    validate: v => (!v.trim() || qtyUrl(v) ? '' : L('Geçerli bir web adresi girin (https://…)', 'Enter a valid web address (https://…)')) }).then(v => {
+  return askText(L('Ürün bağlantısı', 'Product link', 'رابط المنتج'), cur, { inputmode: 'url', msg: L('Ürünün mağaza sayfasının adresini yapıştırın. Kaldırmak için boş bırakın.', 'Paste the address of the product page. Leave empty to remove it.', 'الصق عنوان صفحة المنتج. اتركه فارغًا لإزالته.'),
+    validate: v => (!v.trim() || qtyUrl(v) ? '' : L('Geçerli bir web adresi girin (https://…)', 'Enter a valid web address (https://…)', 'أدخل رابط ويب صالحًا (https://…)')) }).then(v => {
     if (v == null) return;
     const u = qtyUrl(v); P.qty = P.qty || {}; P.qty.links = P.qty.links || {};
     if (u) P.qty.links[key] = u; else delete P.qty.links[key];
@@ -210,27 +210,27 @@ function qtyAskLink(key) {
 }
 function qtyData() { return qtyLines(P, ui.qtyAll ? P.floors.map(f => visFloor(f)) : [visFloor(F())]); }
 function qtyModal() {
-  const d = qtyData(), money = v => v ? v.toLocaleString(isEN() ? 'en-US' : 'tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
-  let total = 0, h = `<h2>📋 ${L('Metraj ve alışveriş listesi', 'Quantities & shopping list')} <button class="btn sm" data-close>✕</button></h2>
-  <div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap"><button class="btn sm${ui.qtyAll ? '' : ' primary'}" data-qty-scope="floor">${L('Bu kat', 'This floor')}: ${esc(F().name)}</button><button class="btn sm${ui.qtyAll ? ' primary' : ''}" data-qty-scope="all">${L('Tüm proje', 'Whole project')}</button><span style="flex:1"></span><button class="btn sm primary" data-qty-csv>⬇ CSV</button></div>`;
-  if (!d.sections.length && !d.rooms.length) h += `<p class="muted">${L('Henüz ölçülecek bir şey yok: duvar, oda, kapı ya da mobilya ekleyin.', 'Nothing to measure yet: add walls, rooms, doors or furniture.')}</p>`;
-  h += `<div class="qty-wrap"><table class="qty"><thead><tr><th>${L('Kalem', 'Item')}</th><th class="n">${L('Miktar', 'Qty')}</th><th>${L('Birim', 'Unit')}</th><th class="n">${L('Birim fiyat', 'Unit price')}</th><th class="n">${L('Tutar', 'Amount')}</th></tr></thead><tbody>`;
+  const d = qtyData(), money = v => v ? v.toLocaleString(locTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+  let total = 0, h = `<h2>📋 ${L('Metraj ve alışveriş listesi', 'Quantities & shopping list', 'الكميات وقائمة التسوق')} <button class="btn sm" data-close>✕</button></h2>
+  <div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap"><button class="btn sm${ui.qtyAll ? '' : ' primary'}" data-qty-scope="floor">${L('Bu kat', 'This floor', 'هذا الطابق')}: ${esc(F().name)}</button><button class="btn sm${ui.qtyAll ? ' primary' : ''}" data-qty-scope="all">${L('Tüm proje', 'Whole project', 'المشروع كاملًا')}</button><span style="flex:1"></span><button class="btn sm primary" data-qty-csv>⬇ CSV</button></div>`;
+  if (!d.sections.length && !d.rooms.length) h += `<p class="muted">${L('Henüz ölçülecek bir şey yok: duvar, oda, kapı ya da mobilya ekleyin.', 'Nothing to measure yet: add walls, rooms, doors or furniture.', 'لا يوجد شيء للقياس بعد: أضف جدرانًا أو غرفًا أو أبوابًا أو أثاثًا.')}</p>`;
+  h += `<div class="qty-wrap"><table class="qty"><thead><tr><th>${L('Kalem', 'Item', 'العنصر')}</th><th class="n">${L('Miktar', 'Qty', 'الكمية')}</th><th>${L('Birim', 'Unit', 'الوحدة')}</th><th class="n">${L('Birim fiyat', 'Unit price', 'سعر الوحدة')}</th><th class="n">${L('Tutar', 'Amount', 'المبلغ')}</th></tr></thead><tbody>`;
   for (const s of d.sections) {
     h += `<tr class="qty-sec"><th colspan="5">${esc(s.title)}</th></tr>`;
     for (const l of s.lines) {
       const p = qtyPrice(P, l.key), a = r2(p * l.qty); total += a;
       const u = qtyLink(P, l.key), lk = u ? `<a class="qty-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">🔗 ${esc(qtyShop(u))}</a>` : '';
-      const lkT = u ? L('Ürün bağlantısını değiştir: ', 'Change the product link: ') : L('Ürün bağlantısı ekle: ', 'Add a product link: ');
-      h += `<tr><td>${esc(l.label)} ${lk}<button type="button" class="qty-lb" data-qty-link="${esc(l.key)}" title="${esc(lkT + l.label)}" aria-label="${esc(lkT + l.label)}">${u ? '✎' : '🔗＋'}</button></td><td class="n">${l.qty}</td><td>${esc(l.unit)}</td><td class="n"><input type="number" min="0" step="0.01" data-qty-price="${esc(l.key)}" value="${p || ''}" placeholder="—" aria-label="${esc(L('Birim fiyat: ', 'Unit price: ') + l.label)}"></td><td class="n" data-qty-amt="${esc(l.key)}">${money(a)}</td></tr>`;
+      const lkT = u ? L('Ürün bağlantısını değiştir: ', 'Change the product link: ', 'تغيير رابط المنتج: ') : L('Ürün bağlantısı ekle: ', 'Add a product link: ', 'إضافة رابط منتج: ');
+      h += `<tr><td>${esc(l.label)} ${lk}<button type="button" class="qty-lb" data-qty-link="${esc(l.key)}" title="${esc(lkT + l.label)}" aria-label="${esc(lkT + l.label)}">${u ? '✎' : '🔗＋'}</button></td><td class="n">${l.qty}</td><td>${esc(l.unit)}</td><td class="n"><input type="number" min="0" step="0.01" data-qty-price="${esc(l.key)}" value="${p || ''}" placeholder="—" aria-label="${esc(L('Birim fiyat: ', 'Unit price: ', 'سعر الوحدة: ') + l.label)}"></td><td class="n" data-qty-amt="${esc(l.key)}">${money(a)}</td></tr>`;
     }
   }
-  h += `</tbody><tfoot><tr><th colspan="4">${L('Toplam', 'Total')}</th><th class="n" id="qtyTotal">${money(r2(total)) || '—'}</th></tr></tfoot></table>`;
+  h += `</tbody><tfoot><tr><th colspan="4">${L('Toplam', 'Total', 'الإجمالي')}</th><th class="n" id="qtyTotal">${money(r2(total)) || '—'}</th></tr></tfoot></table>`;
   if (d.rooms.length) {
-    h += `<h4 style="margin:14px 0 6px">${L('Oda listesi', 'Room schedule')}</h4><table class="qty"><thead><tr>${ui.qtyAll ? `<th>${L('Kat', 'Floor')}</th>` : ''}<th>${L('Oda', 'Room')}</th><th class="n">${L('Alan', 'Area')} m²</th><th class="n">${L('Çevre', 'Perimeter')} m</th><th>${L('Kaplama', 'Finish')}</th><th class="n">${L('Net duvar', 'Net wall')} m²</th></tr></thead><tbody>`;
+    h += `<h4 style="margin:14px 0 6px">${L('Oda listesi', 'Room schedule', 'جدول الغرف')}</h4><table class="qty"><thead><tr>${ui.qtyAll ? `<th>${L('Kat', 'Floor', 'طابق')}</th>` : ''}<th>${L('Oda', 'Room', 'غرفة')}</th><th class="n">${L('Alan', 'Area', 'المساحة')} m²</th><th class="n">${L('Çevre', 'Perimeter', 'المحيط')} m</th><th>${L('Kaplama', 'Finish', 'التشطيب')}</th><th class="n">${L('Net duvar', 'Net wall', 'صافي الجدار')} m²</th></tr></thead><tbody>`;
     for (const r of d.rooms) h += `<tr>${ui.qtyAll ? `<td>${esc(r.floor)}</td>` : ''}<td>${esc(r.name)}</td><td class="n">${r.area}</td><td class="n">${r.per}</td><td>${esc(r.finish)}</td><td class="n">${r.wall}</td></tr>`;
     h += `</tbody></table>`;
   }
-  h += `</div><p class="muted" style="margin:10px 0 0">${L('Birim fiyatlar ve ürün bağlantıları (🔗＋) projeye kaydedilir. Duvar yüzeyi: oda çevresi × kat yüksekliği − odaya bakan kapı ve pencereler.', 'Unit prices and product links (🔗＋) are saved with the project. Wall surface: room perimeter × storey height − the doors and windows facing the room.')}</p>`;
+  h += `</div><p class="muted" style="margin:10px 0 0">${L('Birim fiyatlar ve ürün bağlantıları (🔗＋) projeye kaydedilir. Duvar yüzeyi: oda çevresi × kat yüksekliği − odaya bakan kapı ve pencereler.', 'Unit prices and product links (🔗＋) are saved with the project. Wall surface: room perimeter × storey height − the doors and windows facing the room.', 'تُحفظ أسعار الوحدات وروابط المنتجات (🔗＋) مع المشروع. مساحة الجدار: محيط الغرفة × ارتفاع الطابق − الأبواب والشبابيك المطلة على الغرفة.')}</p>`;
   openModal(h, 'qty');
 }
 // Canlı odadan gelen değişiklik: fiyat yazılırken tablo yeniden kurulmaz (odak ve yarım sayı kaybolmasın), kutudan çıkınca yenilenir
@@ -244,7 +244,7 @@ $('#modal').addEventListener('click', e => {
   if (ui.modal !== 'qty') return;
   const s = e.target.closest('[data-qty-scope]'); if (s) { ui.qtyAll = s.dataset.qtyScope === 'all'; qtyModal(); return; }
   const lb = e.target.closest('[data-qty-link]'); if (lb) { qtyAskLink(lb.dataset.qtyLink); return; }
-  if (e.target.closest('[data-qty-csv]')) { download(fname('csv').replace(/\.csv$/, '') + '-' + L('metraj', 'quantities') + '.csv', new Blob([qtyCsv(qtyData(), P)], { type: 'text/csv;charset=utf-8' })); }
+  if (e.target.closest('[data-qty-csv]')) { download(fname('csv').replace(/\.csv$/, '') + '-' + L('metraj', 'quantities', 'الكميات') + '.csv', new Blob([qtyCsv(qtyData(), P)], { type: 'text/csv;charset=utf-8' })); }
 });
 $('#modal').addEventListener('input', e => {
   if (ui.modal !== 'qty') return;
@@ -253,7 +253,7 @@ $('#modal').addEventListener('input', e => {
   const v = parseFloat(String(t.value).replace(',', '.')), k = t.dataset.qtyPrice;
   P.qty = P.qty || {}; P.qty.prices = P.qty.prices || {};
   if (v > 0) P.qty.prices[k] = v; else delete P.qty.prices[k];
-  const d = qtyData(), money = x => x ? x.toLocaleString(isEN() ? 'en-US' : 'tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+  const d = qtyData(), money = x => x ? x.toLocaleString(locTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
   let tot = 0;
   for (const s of d.sections) for (const l of s.lines) { const a = r2(qtyPrice(P, l.key) * l.qty); tot += a; const c = [...document.querySelectorAll('#modal [data-qty-amt]')].find(x => x.dataset.qtyAmt === l.key); if (c) c.textContent = money(a); }
   const T = $('#qtyTotal'); if (T) T.textContent = money(r2(tot)) || '—';
@@ -275,10 +275,10 @@ function exportSvg() {
   let LS, defs;
   try { LS = layerStrings(f, false); defs = defsSvg(); }
   finally { view.z = z0; ui.exporting = false; }
-  const date = new Date().toLocaleDateString(isEN() ? 'en-US' : 'tr-TR');
+  const date = new Date().toLocaleDateString(locTag());
   const sbS = scaleBarSpec();
   const sb = `<g transform="translate(${x0 + 30} ${y0 + h - 70})" font-family="Segoe UI,sans-serif"><rect width="${Math.min(w - 60, 560)}" height="56" fill="none" stroke="#334155" stroke-width="2"/>
-    <text x="12" y="24" font-size="22" font-weight="700" fill="#0f172a">${esc(P.name)} – ${esc(f.name)}</text><text x="12" y="46" font-size="14" fill="#475569">${date}  •  ${L('Toplam oda alanı', 'Total room area')}: ${fmtArea(f.rooms.reduce((s, r) => s + polyArea(r.pts), 0))}</text></g>
+    <text x="12" y="24" font-size="22" font-weight="700" fill="#0f172a">${esc(P.name)} – ${esc(f.name)}</text><text x="12" y="46" font-size="14" fill="#475569">${date}  •  ${L('Toplam oda alanı', 'Total room area', 'إجمالي مساحة الغرف')}: ${fmtArea(f.rooms.reduce((s, r) => s + polyArea(r.pts), 0))}</text></g>
     <g transform="translate(${x0 + w - 230} ${y0 + h - 40})" font-family="Segoe UI,sans-serif"><path d="M0 0H${sbS.len}M0 -6V6M${sbS.len / 2} -6V6M${sbS.len} -6V6" stroke="#0f172a" stroke-width="2" fill="none"/><text x="0" y="-12" font-size="13">0</text><text x="${sbS.len / 2}" y="-12" font-size="13" text-anchor="middle">${sbS.mid}</text><text x="${sbS.len}" y="-12" font-size="13" text-anchor="end">${sbS.end}</text></g>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${w}" height="${h}"><defs>${defs}</defs><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>${P.bg && layersVis.bg ? bgSvg(false) : ''}${LS.rooms}${LS.walls}${LS.ops}${LS.furn}${LS.roomLabels}${LS.dims}${LS.texts}${LS.sketches}${sb}${northOn() ? northSvg(x0 + w - 62, y0 + 62, 34) : ''}</svg>`;
   return { svg, w, h };
@@ -321,7 +321,7 @@ function sectionFrame(sec) {
   return { O: sec.a, n: { x: -uy * k, y: ux * k }, L };
 }
 const ELEV_DIRS = { north: { x: 0, y: 1 }, south: { x: 0, y: -1 }, east: { x: -1, y: 0 }, west: { x: 1, y: 0 } };
-const ELEV_NAMES = { north: ['Kuzey görünüşü', 'North elevation'], south: ['Güney görünüşü', 'South elevation'], east: ['Doğu görünüşü', 'East elevation'], west: ['Batı görünüşü', 'West elevation'] };
+const ELEV_NAMES = { north: ['Kuzey görünüşü', 'North elevation', 'الواجهة الشمالية'], south: ['Güney görünüşü', 'South elevation', 'الواجهة الجنوبية'], east: ['Doğu görünüşü', 'East elevation', 'الواجهة الشرقية'], west: ['Batı görünüşü', 'West elevation', 'الواجهة الغربية'] };
 // spec: { O, n, cut, crop:[s0,s1]|null } → { prims, levels } (saf veri; svg'ye archSvg çevirir)
 function archPrims(spec) {
   const { O, n, cut } = spec, u = { x: -n.y, y: n.x }, prims = [], levels = [];
@@ -884,7 +884,7 @@ function archApplyDrag(spec, drag, ds, dz, snapStep = 0) {
       const lo = i ? ys[i - 1] + 5 : 10, hi = i < ys.length - 1 ? ys[i + 1] - 5 : H - 10;
       ys[i] = Math.round(clamp(sn(ys[i] + dz), Math.min(lo, ys[i]), Math.max(hi, ys[i])) * 10) / 10;
       delete o.tr; delete o.trN; o.trY = cleanTrY(ys) || ys;
-      return `${L('Yatay profil', 'Transom')} ${i + 1}: ${fmtLen(ys[i])} · ${L('alt', 'below')} ${fmtLen(ys[i] - (i ? ys[i - 1] : 0))} · ${L('üst', 'above')} ${fmtLen((i < ys.length - 1 ? ys[i + 1] : H) - ys[i])}`;
+      return `${L('Yatay profil', 'Transom', 'عارضة أفقية')} ${i + 1}: ${fmtLen(ys[i])} · ${L('alt', 'below', 'أسفل')} ${fmtLen(ys[i] - (i ? ys[i - 1] : 0))} · ${L('üst', 'above', 'أعلى')} ${fmtLen((i < ys.length - 1 ? ys[i + 1] : H) - ys[i])}`;
     }
     if (handle === 'wTop') {
       o.h = clamp(sn(orig.h + dz), 50, 800);
@@ -1051,10 +1051,10 @@ function archView(sf = archSurface()) {
 }
 function archCurrentSpec(key) {
   const secs = []; P.floors.forEach(f => (f.sections || []).forEach(s => secs.push(s)));
-  const tabs = [...secs.map(s => ['sec:' + s.id, L('Kesit ', 'Section ') + s.name + '–' + s.name + "'"]), ...Object.keys(ELEV_DIRS).map(d => ['elev:' + d, L(...ELEV_NAMES[d])])];
+  const tabs = [...secs.map(s => ['sec:' + s.id, L('Kesit ', 'Section ', 'مقطع ') + s.name + '–' + s.name + "'"]), ...Object.keys(ELEV_DIRS).map(d => ['elev:' + d, L(...ELEV_NAMES[d])])];
   if (!tabs.some(t => t[0] === key)) key = tabs[0][0];
   const [kind, id] = key.split(':'), sec = kind === 'sec' && secs.find(s => s.id === id);
-  const title = sec ? L('Kesit ', 'Section ') + sec.name + '–' + sec.name + "'" : L(...ELEV_NAMES[id]);
+  const title = sec ? L('Kesit ', 'Section ', 'مقطع ') + sec.name + '–' + sec.name + "'" : L(...ELEV_NAMES[id]);
   const spec = sec ? sectionSpec(sec) : elevationSpec(id);
   return { key, title, spec, tabs };
 }
@@ -1149,7 +1149,7 @@ function archRedraw(refit = false) {
     if (sf.grid) sf.grid.innerHTML = '';
     if (sf.geo) sf.geo.innerHTML = '';
     if (sf.sel) sf.sel.innerHTML = '';
-    if (sf.hud) sf.hud.textContent = L('Çizilecek bir şey yok — önce duvar ekle.', 'Nothing to draw yet — add some walls first.');
+    if (sf.hud) sf.hud.textContent = L('Çizilecek bir şey yok — önce duvar ekle.', 'Nothing to draw yet — add some walls first.', 'لا يوجد شيء للرسم بعد — أضف بعض الجدران أولًا.');
     return;
   }
   if (refit && sf.cv) {
@@ -1165,7 +1165,7 @@ function archRedraw(refit = false) {
   archApplyView();
   if (sf.geo) sf.geo.innerHTML = dr.inner;
   if (sf.sel) sf.sel.innerHTML = archHandleSvg(dr, sel, v.z);
-  if (sf.hud && !st.drag) sf.hud.textContent = `${cur.title} · ${mode === 'cad' ? 'CAD' : L('2B', '2D')} · ${F().name}`;
+  if (sf.hud && !st.drag) sf.hud.textContent = `${cur.title} · ${mode === 'cad' ? 'CAD' : L('2B', '2D', '2D')} · ${F().name}`;
   if (sf.kind === 'modal') archSyncUndoBtns();
 }
 function archRenderProps() {
@@ -1173,86 +1173,86 @@ function archRenderProps() {
   const st = archState(), os = selObjs();
   if (!os.length) {
     const f = F();
-    let h = `<h3>⚙️ ${esc(f.name)}</h3><p class="muted">${L('Bir duvar, kapı, pencere, mobilya veya döşeme seçip sürükleyerek ya da buradan düzenleyin.', 'Select a wall, door, window, furniture or slab to drag handles or edit below.')}</p>`;
+    let h = `<h3>⚙️ ${esc(f.name)}</h3><p class="muted">${L('Bir duvar, kapı, pencere, mobilya veya döşeme seçip sürükleyerek ya da buradan düzenleyin.', 'Select a wall, door, window, furniture or slab to drag handles or edit below.', 'حدّد جدارًا أو بابًا أو شباكًا أو أثاثًا أو بلاطة لسحب المقابض أو التعديل أدناه.')}</p>`;
     h += floorLevelHtml(f);
-    h += `<h4>${L('Kat yüksekliği', 'Floor height')}</h4>` + fld(L('Duvar yüksekliği (cm)', 'Wall height (cm)'), 'floor', 'wallH', floorH(f), { min: FLOOR_H_MIN, max: FLOOR_H_MAX })
-      + `<div class="row"><button class="btn sm" data-act="wallhfloor">⬆ ${L('Bu kattaki duvarlara uygula', 'Apply to walls on this floor')}</button>${f.wallH ? `<button class="btn sm" data-act="floorhreset">↺ ${P.wallH} cm</button>` : ''}</div>`;
-    h += `<h4>${L('Görünüm ipuçları', 'View shortcuts')}</h4><p class="muted">${L('J: 2B / CAD · 0: Sığdır · Del: Sil · Ctrl+Z/Y: Geri/İleri · Ok tuşları: Kaydır · Boşluk+sürükle: Kaydır', 'J: 2D / CAD · 0: Fit · Del: Delete · Ctrl+Z/Y: Undo/Redo · Arrows: Nudge · Space+drag: Pan')}</p>`;
+    h += `<h4>${L('Kat yüksekliği', 'Floor height', 'ارتفاع الطابق')}</h4>` + fld(L('Duvar yüksekliği (cm)', 'Wall height (cm)', 'ارتفاع الجدار (سم)'), 'floor', 'wallH', floorH(f), { min: FLOOR_H_MIN, max: FLOOR_H_MAX })
+      + `<div class="row"><button class="btn sm" data-act="wallhfloor">⬆ ${L('Bu kattaki duvarlara uygula', 'Apply to walls on this floor', 'تطبيق على جدران هذا الطابق')}</button>${f.wallH ? `<button class="btn sm" data-act="floorhreset">↺ ${P.wallH} cm</button>` : ''}</div>`;
+    h += `<h4>${L('Görünüm ipuçları', 'View shortcuts', 'اختصارات العرض')}</h4><p class="muted">${L('J: 2B / CAD · 0: Sığdır · Del: Sil · Ctrl+Z/Y: Geri/İleri · Ok tuşları: Kaydır · Boşluk+sürükle: Kaydır', 'J: 2D / CAD · 0: Fit · Del: Delete · Ctrl+Z/Y: Undo/Redo · Arrows: Nudge · Space+drag: Pan', 'J: 2D / CAD · 0: ملاءمة · Del: حذف · Ctrl+Z/Y: تراجع/إعادة · الأسهم: تحريك دقيق · Space+سحب: تحريك اللوحة')}</p>`;
     h += hiddenPanelHtml(false);
     el.innerHTML = h; return;
   }
   const kinds = [...new Set(os.map(x => x.kind))];
   if (kinds.length > 1) {
-    el.innerHTML = `<h3>${os.length} ${L('nesne seçili', 'objects selected')}</h3><div class="row"><button class="btn sm" data-act="hide">🙈 ${L('Gizle', 'Hide')}</button><button class="btn sm" data-act="del" style="color:var(--danger)">${L('🗑 Sil', '🗑 Delete')}</button></div>${hiddenPanelHtml(true)}`;
+    el.innerHTML = `<h3>${os.length} ${L('nesne seçili', 'objects selected', 'عناصر محدّدة')}</h3><div class="row"><button class="btn sm" data-act="hide">🙈 ${L('Gizle', 'Hide', 'إخفاء')}</button><button class="btn sm" data-act="del" style="color:var(--danger)">${L('🗑 Sil', '🗑 Delete', '🗑 حذف')}</button></div>${hiddenPanelHtml(true)}`;
     return;
   }
   const k = kinds[0], o = os[0].o, n = os.length, lk = os.every(x => isLocked(x.o));
-  const acts = (extra = '') => `<p class="muted flbadge">📍 ${L('Kat', 'Floor')}: <b>${esc(F().name)}</b></p>`
-    + (lk ? `<p class="muted lockline">🔒 ${L('Kilitli: sürüklenmez. Alanlar düzenlenebilir.', 'Locked: dragging disabled. Fields still edit it.')}</p>` : '')
-    + `<div class="row">${extra}<button class="btn sm${lk ? ' on' : ''}" data-act="lock">${lk ? L('🔓 Kilidi aç', '🔓 Unlock') : L('🔒 Kilitle', '🔒 Lock')}</button><button class="btn sm" data-act="hide">🙈 ${L('Gizle', 'Hide')}</button><button class="btn sm" data-act="del" style="color:var(--danger)">${L('🗑 Sil', '🗑 Delete')}</button></div>`;
-  let h = `<h3>${(isEN() ? KIND_EN : KIND_TR)[k]}${n > 1 ? ` <span class="muted">(${n})</span>` : ''}</h3>`;
+  const acts = (extra = '') => `<p class="muted flbadge">📍 ${L('Kat', 'Floor', 'طابق')}: <b>${esc(F().name)}</b></p>`
+    + (lk ? `<p class="muted lockline">🔒 ${L('Kilitli: sürüklenmez. Alanlar düzenlenebilir.', 'Locked: dragging disabled. Fields still edit it.', 'مقفول: السحب معطّل. لا تزال الحقول تعدّله.')}</p>` : '')
+    + `<div class="row">${extra}<button class="btn sm${lk ? ' on' : ''}" data-act="lock">${lk ? L('🔓 Kilidi aç', '🔓 Unlock', '🔓 فتح القفل') : L('🔒 Kilitle', '🔒 Lock', '🔒 قفل')}</button><button class="btn sm" data-act="hide">🙈 ${L('Gizle', 'Hide', 'إخفاء')}</button><button class="btn sm" data-act="del" style="color:var(--danger)">${L('🗑 Sil', '🗑 Delete', '🗑 حذف')}</button></div>`;
+  let h = `<h3>${kindNames()[k]}${n > 1 ? ` <span class="muted">(${n})</span>` : ''}</h3>`;
   if (k === 'wall') {
-    if (n === 1) h += fld(L('Uzunluk (cm)', 'Length (cm)'), 'wall', 'len', wLen(o), { step: 1, min: 1 });
-    h += fld(L('Kalınlık (cm)', 'Thickness (cm)'), 'wall', 't', o.t, { min: 3, max: 100 })
-      + fld(L('Yükseklik (cm)', 'Height (cm)'), 'wall', 'h', o.h, { min: 50, max: 800 })
-      + fld(L('Taban kotu (cm)', 'Base offset (cm)'), 'wall', 'elev', wallElev(o), { min: -WALL_ELEV_MAX, max: WALL_ELEV_MAX, step: 5 });
-    if (os.some(x => wallTopOn(x.o))) h += `<div class="row"><button class="btn sm" data-act="walldetach">${L('⌂✕ Düz yap', '⌂✕ Make flat')}</button></div>`;
-    h += fld(L('Duvar Tipi', 'Wall Type'), 'wall', 'wt', o.wt || 'solid', { sel: { solid: L('🧱 Dolu', '🧱 Solid'), curtain: L('🪟 Cam Cephe', '🪟 Curtain Wall'), railing: L('🛡 Korkuluk', '🛡 Railing / Balustrade'), fence: L('🌿 Bahçe çiti', '🌿 Garden Fence') } });
-    if (os.every(x => x.o.wt === 'railing')) h += fld(L('Korkuluk stili', 'Railing style'), 'wall', 'rs', railStyle(o), { sel: Object.fromEntries(Object.entries(RAIL_STYLES).map(([kk, v]) => [kk, L(...v)])) });
-    if (os.every(x => x.o.wt === 'fence')) h += fld(L('Çit stili', 'Fence style'), 'wall', 'fs', fenceStyle(o), { sel: Object.fromEntries(Object.entries(FENCE_STYLES).map(([kk, v]) => [kk, L(...v)])) });
+    if (n === 1) h += fld(L('Uzunluk (cm)', 'Length (cm)', 'الطول (سم)'), 'wall', 'len', wLen(o), { step: 1, min: 1 });
+    h += fld(L('Kalınlık (cm)', 'Thickness (cm)', 'السماكة (سم)'), 'wall', 't', o.t, { min: 3, max: 100 })
+      + fld(L('Yükseklik (cm)', 'Height (cm)', 'الارتفاع (سم)'), 'wall', 'h', o.h, { min: 50, max: 800 })
+      + fld(L('Taban kotu (cm)', 'Base offset (cm)', 'إزاحة القاعدة (سم)'), 'wall', 'elev', wallElev(o), { min: -WALL_ELEV_MAX, max: WALL_ELEV_MAX, step: 5 });
+    if (os.some(x => wallTopOn(x.o))) h += `<div class="row"><button class="btn sm" data-act="walldetach">${L('⌂✕ Düz yap', '⌂✕ Make flat', '⌂✕ جعله مستويًا')}</button></div>`;
+    h += fld(L('Duvar Tipi', 'Wall Type', 'نوع الجدار'), 'wall', 'wt', o.wt || 'solid', { sel: { solid: L('🧱 Dolu', '🧱 Solid', '🧱 مصمت'), curtain: L('🪟 Cam Cephe', '🪟 Curtain Wall', '🪟 واجهة زجاجية'), railing: L('🛡 Korkuluk', '🛡 Railing / Balustrade', '🛡 درابزين'), fence: L('🌿 Bahçe çiti', '🌿 Garden Fence', '🌿 سياج حديقة') } });
+    if (os.every(x => x.o.wt === 'railing')) h += fld(L('Korkuluk stili', 'Railing style', 'نمط الدرابزين'), 'wall', 'rs', railStyle(o), { sel: Object.fromEntries(Object.entries(RAIL_STYLES).map(([kk, v]) => [kk, L(...v)])) });
+    if (os.every(x => x.o.wt === 'fence')) h += fld(L('Çit stili', 'Fence style', 'نمط السياج'), 'wall', 'fs', fenceStyle(o), { sel: Object.fromEntries(Object.entries(FENCE_STYLES).map(([kk, v]) => [kk, L(...v)])) });
     if (os.every(x => x.o.wt === 'curtain')) {
       const bays = curtainBays(o), fixed = o.mulN != null;
       const trH = +o.h || curFloorH(), rows = curtainRows(o, trH), trFixed = o.trN != null;
-      h += fld(L('Dikme aralığı (cm)', 'Mullion spacing (cm)'), 'wall', 'mul', fixed ? Math.round(wLen(o) / bays) : (+o.mul || MUL_DEF), { min: 20, max: 1000, step: 10 })
-        + fld(L('Ara dikme adedi', 'Intermediate mullions'), 'wall', 'mulN', bays - 1, { min: 0, max: 200, step: 1 })
-        + fld(L('Yatay profil aralığı (cm)', 'Transom spacing (cm)'), 'wall', 'tr', rows > 1 ? (trFixed ? Math.round(trH / rows) : (+o.tr || Math.round(trH / rows))) : 0, { min: 0, max: 1000, step: 10 })
-        + fld(L('Ara yatay profil adedi', 'Intermediate transoms'), 'wall', 'trN', rows - 1, { min: 0, max: 100, step: 1 })
-        + fld(L('Yatay profil kotları', 'Transom heights') + (isImp() ? ' (ft-in)' : ' (cm)'), 'wall', 'trY', curtainTransoms(o, trH).map(y => isImp() ? fmtFtIn(y, 8) : Math.round(y * 10) / 10).join(isImp() ? '; ' : ', '), { type: 'text' })
-        + `<p class="muted" style="margin:0 0 6px">${L('Yatay profilleri görünüşte yukarı / aşağı sürükleyin', 'Drag transoms up / down in the view')}</p>`
-        + (Array.isArray(o.trY) && o.trY.length ? `<div class="row"><button class="btn sm" data-act="treven">↕ ${L('Eşit dağıt', 'Space evenly')}</button></div>` : '');
+      h += fld(L('Dikme aralığı (cm)', 'Mullion spacing (cm)', 'تباعد القوائم الرأسية (سم)'), 'wall', 'mul', fixed ? Math.round(wLen(o) / bays) : (+o.mul || MUL_DEF), { min: 20, max: 1000, step: 10 })
+        + fld(L('Ara dikme adedi', 'Intermediate mullions', 'قوائم رأسية وسطية'), 'wall', 'mulN', bays - 1, { min: 0, max: 200, step: 1 })
+        + fld(L('Yatay profil aralığı (cm)', 'Transom spacing (cm)', 'تباعد العوارض الأفقية (سم)'), 'wall', 'tr', rows > 1 ? (trFixed ? Math.round(trH / rows) : (+o.tr || Math.round(trH / rows))) : 0, { min: 0, max: 1000, step: 10 })
+        + fld(L('Ara yatay profil adedi', 'Intermediate transoms', 'عوارض أفقية وسطية'), 'wall', 'trN', rows - 1, { min: 0, max: 100, step: 1 })
+        + fld(L('Yatay profil kotları', 'Transom heights', 'ارتفاعات العوارض الأفقية') + (isImp() ? ' (ft-in)' : ' (cm)'), 'wall', 'trY', curtainTransoms(o, trH).map(y => isImp() ? fmtFtIn(y, 8) : Math.round(y * 10) / 10).join(isImp() ? '; ' : ', '), { type: 'text' })
+        + `<p class="muted" style="margin:0 0 6px">${L('Yatay profilleri görünüşte yukarı / aşağı sürükleyin', 'Drag transoms up / down in the view', 'اسحب العوارض الأفقية للأعلى / للأسفل في العرض')}</p>`
+        + (Array.isArray(o.trY) && o.trY.length ? `<div class="row"><button class="btn sm" data-act="treven">↕ ${L('Eşit dağıt', 'Space evenly', 'توزيع متساوٍ')}</button></div>` : '');
     }
-    h += fld(L('🎨 Duvar boyası', '🎨 Wall paint'), 'wall', 'color', o.color || '#f5f1e8', { type: 'color' });
-    h += `<div class="row swatches">${PAINTS.map(([c, tr, en]) => `<button class="btn sm swatch${o.color === c ? ' on' : ''}" data-act="paint" data-c="${c}" title="${L(tr, en)}" style="background:${c}"></button>`).join('')}<button class="btn sm" data-act="paint" data-c="">${L('↺ Varsayılan', '↺ Default')}</button></div>`;
-    if (F().walls.length > 1 && os.every(x => x.o.h === o.h)) h += `<div class="row"><button class="btn sm" data-act="wallhfloor">⬆ ${L('Kattaki tüm duvarlara uygula', 'Apply to all walls on floor')}</button></div>`;
+    h += fld(L('🎨 Duvar boyası', '🎨 Wall paint', '🎨 دهان الجدار'), 'wall', 'color', o.color || '#f5f1e8', { type: 'color' });
+    h += `<div class="row swatches">${PAINTS.map(([c, tr, en, ar]) => `<button class="btn sm swatch${o.color === c ? ' on' : ''}" data-act="paint" data-c="${c}" title="${L(tr, en, ar)}" style="background:${c}"></button>`).join('')}<button class="btn sm" data-act="paint" data-c="">${L('↺ Varsayılan', '↺ Default', '↺ افتراضي')}</button></div>`;
+    if (F().walls.length > 1 && os.every(x => x.o.h === o.h)) h += `<div class="row"><button class="btn sm" data-act="wallhfloor">⬆ ${L('Kattaki tüm duvarlara uygula', 'Apply to all walls on floor', 'تطبيق على كل جدران الطابق')}</button></div>`;
     h += acts();
   } else if (k === 'op') {
-    h += fld(L('Tür', 'Type'), 'op', 'type', o.type, { sel: isEN() ? { door: 'Door', double: 'Double door', slide: 'Sliding', arch: 'Archway', window: 'Window' } : { door: 'Kapı', double: 'Çift kapı', slide: 'Sürgülü', arch: 'Açıklık', window: 'Pencere' } });
-    h += fld(L('Genişlik (cm)', 'Width (cm)'), 'op', 'w', o.w, { min: 20, max: 500 })
-      + fld(L('Yükseklik (cm)', 'Height (cm)'), 'op', 'h', o.h, { min: 20, max: 400 })
-      + fld(L('Denizlik (cm)', 'Sill height (cm)'), 'op', 'sill', o.sill, { min: 0, max: 300 });
-    if (o.type === 'door' || o.type === 'double' || o.type === 'slide') h += `<label class="f"><span>${L('Açık', 'Open')}</span><input type="checkbox" data-k="op" data-p="open" ${o.open ? 'checked' : ''}></label>`;
+    h += fld(L('Tür', 'Type', 'النوع'), 'op', 'type', o.type, { sel: isAR() ? { door: 'باب', double: 'باب مزدوج', slide: 'سحّاب', arch: 'قوس', window: 'شباك' } : isEN() ? { door: 'Door', double: 'Double door', slide: 'Sliding', arch: 'Archway', window: 'Window' } : { door: 'Kapı', double: 'Çift kapı', slide: 'Sürgülü', arch: 'Açıklık', window: 'Pencere' } });
+    h += fld(L('Genişlik (cm)', 'Width (cm)', 'العرض (سم)'), 'op', 'w', o.w, { min: 20, max: 500 })
+      + fld(L('Yükseklik (cm)', 'Height (cm)', 'الارتفاع (سم)'), 'op', 'h', o.h, { min: 20, max: 400 })
+      + fld(L('Denizlik (cm)', 'Sill height (cm)', 'ارتفاع الجلسة (سم)'), 'op', 'sill', o.sill, { min: 0, max: 300 });
+    if (o.type === 'door' || o.type === 'double' || o.type === 'slide') h += `<label class="f"><span>${L('Açık', 'Open', 'فتح')}</span><input type="checkbox" data-k="op" data-p="open" ${o.open ? 'checked' : ''}></label>`;
     if (isDoorOp(o)) {
       const dm = doorMat(o);
-      h += fld(L('Malzeme', 'Material'), 'op', 'mat', dm, { sel: biOpts(DOOR_MATS) });
-      if (dm !== 'glass') h += fld(L('Kanat rengi', 'Leaf colour'), 'op', 'color', doorLeafCol(o), { type: 'color' });
+      h += fld(L('Malzeme', 'Material', 'الخامة'), 'op', 'mat', dm, { sel: biOpts(DOOR_MATS) });
+      if (dm !== 'glass') h += fld(L('Kanat rengi', 'Leaf colour', 'لون الضلفة'), 'op', 'color', doorLeafCol(o), { type: 'color' });
     }
-    if (o.type !== 'arch') h += fld(L('Kasa rengi', 'Frame colour'), 'op', 'frameCol', o.frameCol || '#c3c1bf', { type: 'color' });
-    if (o.color || o.frameCol) h += `<div class="row"><button class="btn sm" data-act="opcolreset">${L('↺ Varsayılan renkler', '↺ Default colours')}</button></div>`;
-    h += acts(`<button class="btn sm" data-act="opflip">${L('↔ Yön', '↔ Flip')}</button>${o.type === 'slide' ? '' : `<button class="btn sm" data-act="opside">${L('↕ Açılış', '↕ Swing')}</button>`}`);
+    if (o.type !== 'arch') h += fld(L('Kasa rengi', 'Frame colour', 'لون الإطار'), 'op', 'frameCol', o.frameCol || '#c3c1bf', { type: 'color' });
+    if (o.color || o.frameCol) h += `<div class="row"><button class="btn sm" data-act="opcolreset">${L('↺ Varsayılan renkler', '↺ Default colours', '↺ الألوان الافتراضية')}</button></div>`;
+    h += acts(`<button class="btn sm" data-act="opflip">${L('↔ Yön', '↔ Flip', '↔ قلب أفقي')}</button>${o.type === 'slide' ? '' : `<button class="btn sm" data-act="opside">${L('↕ Açılış', '↕ Swing', '↕ اتجاه الفتح')}</button>`}`);
   } else if (k === 'furn') {
-    h += fld(L('Etiket', 'Label'), 'furn', 'label', o.label || '', { type: 'text' })
-      + fld(L('Genişlik (cm)', 'Width (cm)'), 'furn', 'w', o.w, { min: 5 })
-      + fld(L('Derinlik (cm)', 'Depth (cm)'), 'furn', 'd', o.d, { min: 5 })
-      + (isParamRoof(o) ? '' : fld(L('Yükseklik (cm)', 'Height (cm)'), 'furn', 'h', o.h, { min: 1 }))
-      + fld(o.k === 'stairs' || o.k === 'ramp' ? L('Başlangıç kotu (cm)', 'Start level (cm)') : L('Yerden yükseklik (cm)', 'Height above floor (cm)'), 'furn', 'elev', furnElev(o), { min: -FURN_ELEV_MAX, max: FURN_ELEV_MAX, step: 5 })
-      + fld(L('Açı (°)', 'Angle (°)'), 'furn', 'rot', o.rot, { min: 0, max: 360 })
-      + fld(L('Renk', 'Color'), 'furn', 'color', o.color, { type: 'color' });
+    h += fld(L('Etiket', 'Label', 'التسمية'), 'furn', 'label', o.label || '', { type: 'text' })
+      + fld(L('Genişlik (cm)', 'Width (cm)', 'العرض (سم)'), 'furn', 'w', o.w, { min: 5 })
+      + fld(L('Derinlik (cm)', 'Depth (cm)', 'العمق (سم)'), 'furn', 'd', o.d, { min: 5 })
+      + (isParamRoof(o) ? '' : fld(L('Yükseklik (cm)', 'Height (cm)', 'الارتفاع (سم)'), 'furn', 'h', o.h, { min: 1 }))
+      + fld(o.k === 'stairs' || o.k === 'ramp' ? L('Başlangıç kotu (cm)', 'Start level (cm)', 'منسوب البداية (سم)') : L('Yerden yükseklik (cm)', 'Height above floor (cm)', 'الارتفاع عن الأرضية (سم)'), 'furn', 'elev', furnElev(o), { min: -FURN_ELEV_MAX, max: FURN_ELEV_MAX, step: 5 })
+      + fld(L('Açı (°)', 'Angle (°)', 'الزاوية (°)'), 'furn', 'rot', o.rot, { min: 0, max: 360 })
+      + fld(L('Renk', 'Color', 'اللون'), 'furn', 'color', o.color, { type: 'color' });
     if (isParamRoof(o) && n === 1) {
       const q = roofP(o);
-      h += `<h4>${L('Çatı', 'Roof')}</h4>` + fld(L('Tür', 'Type'), 'furn', 'roofType', q.type, { sel: biOpts(ROOF_TYPES) });
-      if (!q.flat) h += fld(L('Eğim (°)', 'Pitch (°)'), 'furn', 'pitch', q.pitch, { min: 1, max: ROOF_PITCH_MAX, step: 1 });
-      h += fld(L('Saçak çıkıntısı (cm)', 'Eaves overhang (cm)'), 'furn', 'over', q.over, { min: 0, max: ROOF_OVER_MAX, step: 5 })
-        + fld(L('Kalınlık (cm)', 'Thickness (cm)'), 'furn', 'th', q.th, { min: 2, max: 80 })
-        + `<div class="row"><button class="btn sm" data-act="rooffit">⌂ ${L('Duvarlara oturt', 'Fit to walls')}</button></div>`;
+      h += `<h4>${L('Çatı', 'Roof', 'سقف')}</h4>` + fld(L('Tür', 'Type', 'النوع'), 'furn', 'roofType', q.type, { sel: biOpts(ROOF_TYPES) });
+      if (!q.flat) h += fld(L('Eğim (°)', 'Pitch (°)', 'الميل (°)'), 'furn', 'pitch', q.pitch, { min: 1, max: ROOF_PITCH_MAX, step: 1 });
+      h += fld(L('Saçak çıkıntısı (cm)', 'Eaves overhang (cm)', 'بروز الإفريز (سم)'), 'furn', 'over', q.over, { min: 0, max: ROOF_OVER_MAX, step: 5 })
+        + fld(L('Kalınlık (cm)', 'Thickness (cm)', 'السماكة (سم)'), 'furn', 'th', q.th, { min: 2, max: 80 })
+        + `<div class="row"><button class="btn sm" data-act="rooffit">⌂ ${L('Duvarlara oturt', 'Fit to walls', 'ملاءمة مع الجدران')}</button></div>`;
     }
-    h += acts(`<button class="btn sm" data-act="rot90">⟳ 90°</button><button class="btn sm" data-act="swapwd">${L('⇄ En/Boy', '⇄ Swap W/D')}</button>`);
+    h += acts(`<button class="btn sm" data-act="rot90">⟳ 90°</button><button class="btn sm" data-act="swapwd">${L('⇄ En/Boy', '⇄ Swap W/D', '⇄ تبديل العرض/العمق')}</button>`);
   } else if (k === 'slab') {
-    h += fld(L('Ad', 'Name'), 'slab', 'name', o.name || '', { type: 'text' })
-      + fld(L('Kaplama', 'Finish'), 'slab', 'floor', o.floor || 'none', { sel: floorOpts() })
-      + fld(L('Renk', 'Color'), 'slab', 'color', o.color || '#cbd5e1', { type: 'color' })
-      + fld(L('Kalınlık (cm)', 'Thickness (cm)'), 'slab', 't', o.t ?? 20, { min: 5, max: 100 })
-      + fld(L('Kot farkı (cm)', 'Level offset (cm)'), 'slab', 'off', o.off || 0, { min: -200, max: 200 });
-    if (o.color) h += `<div class="row"><button class="btn sm" data-act="slabcolreset">${L('↺ Varsayılan renk', '↺ Default colour')}</button></div>`;
+    h += fld(L('Ad', 'Name', 'الاسم'), 'slab', 'name', o.name || '', { type: 'text' })
+      + fld(L('Kaplama', 'Finish', 'التشطيب'), 'slab', 'floor', o.floor || 'none', { sel: floorOpts() })
+      + fld(L('Renk', 'Color', 'اللون'), 'slab', 'color', o.color || '#cbd5e1', { type: 'color' })
+      + fld(L('Kalınlık (cm)', 'Thickness (cm)', 'السماكة (سم)'), 'slab', 't', o.t ?? 20, { min: 5, max: 100 })
+      + fld(L('Kot farkı (cm)', 'Level offset (cm)', 'إزاحة المنسوب (سم)'), 'slab', 'off', o.off || 0, { min: -200, max: 200 });
+    if (o.color) h += `<div class="row"><button class="btn sm" data-act="slabcolreset">${L('↺ Varsayılan renk', '↺ Default colour', '↺ اللون الافتراضي')}</button></div>`;
     h += acts();
   } else {
     h += acts();
@@ -1305,7 +1305,7 @@ function archBindCanvas(cv, onProps) {
       if (typeof collabReadOnly === 'function' && collabReadOnly()) { collabViewerToast(); return; }
       const pt = archPt(e), snapStep = ui.snap && !e.shiftKey ? (P.grid || 10) : 0;
       const hit = st.meta && archPlaceOpAt(st.spec, st.meta.prims, pt.s, pt.z, OPDEF[st.placeId], snapStep);
-      if (!hit) { toast(L('Kapı veya pencere yerleştirmek için bir duvar yüzüne tıklayın', 'Click on a wall face to place a door or window')); return; }
+      if (!hit) { toast(L('Kapı veya pencere yerleştirmek için bir duvar yüzüne tıklayın', 'Click on a wall face to place a door or window', 'انقر على وجه جدار لوضع باب أو شباك')); return; }
       const fl = P.floors[hit.floorIdx], wall = fl && fl.walls.find(w => w.id === hit.wallId);
       if (!wall) return;
       if (isLocked(wall)) { lockToast(1); return; }
@@ -1367,7 +1367,7 @@ function archBindCanvas(cv, onProps) {
         const pt = archPt(e), snapStep = ui.snap && !e.shiftKey ? (P.grid || 10) : 0;
         const hit = archPlaceOpAt(st.spec, st.meta.prims, pt.s, pt.z, OPDEF[st.placeId], snapStep);
         if (sf.pv) sf.pv.innerHTML = hit ? `<rect x="${hit.s0}" y="${-hit.z1}" width="${hit.s1 - hit.s0}" height="${hit.z1 - hit.z0}" fill="#22c55e" fill-opacity="0.25" stroke="#22c55e" stroke-width="${2 / v.z}" stroke-dasharray="${6 / v.z} ${4 / v.z}" pointer-events="none"/>` : '';
-        if (sf.hud) sf.hud.textContent = hit ? `${itemName(OPDEF[st.placeId])} · d: ${Math.round(hit.d)} cm · ${L('Denizlik', 'Sill')}: ${Math.round(hit.sill)} cm` : L('Bir duvar yüzünün üzerine gelin', 'Hover over a wall face');
+        if (sf.hud) sf.hud.textContent = hit ? `${itemName(OPDEF[st.placeId])} · d: ${Math.round(hit.d)} cm · ${L('Denizlik', 'Sill', 'الجلسة')}: ${Math.round(hit.sill)} cm` : L('Bir duvar yüzünün üzerine gelin', 'Hover over a wall face', 'مرّر المؤشر فوق وجه جدار');
       }
     });
     window.addEventListener('pointerup', () => {
@@ -1403,7 +1403,7 @@ function elevBuildTabs(force = false, cur = null) {
     const sig = cur.tabs.map(t => t[0] + ':' + t[1]).join('|');
     if (force || tb.dataset.sig !== sig) {
       tb.dataset.sig = sig;
-      tb.innerHTML = `<button class="btn sm" type="button" data-elevk="plan" title="Esc">🗺 ${L('Plan', 'Plan')}</button>` + cur.tabs.map(([k, n]) => `<button class="btn sm" type="button" data-elevk="${k}">${esc(n)}</button>`).join('');
+      tb.innerHTML = `<button class="btn sm" type="button" data-elevk="plan" title="Esc">🗺 ${L('Plan', 'Plan', 'المخطط')}</button>` + cur.tabs.map(([k, n]) => `<button class="btn sm" type="button" data-elevk="${k}">${esc(n)}</button>`).join('');
     }
   }
   if (ps && (force || !ps.options.length)) {
@@ -1497,10 +1497,10 @@ function archModal(key) {
   st.key = cur.key; st.title = cur.title; st.spec = cur.spec; ui.archKey = cur.key;
   if (fresh) {
     const opOpts = OPENINGS.map(o => `<option value="${o.id}" ${st.placeId === o.id ? 'selected' : ''}>${o.icon} ${esc(itemName(o))}</option>`).join('');
-    openModal(`<h2>📐 ${L('Kesit & görünüşler', 'Sections & elevations')}
+    openModal(`<h2>📐 ${L('Kesit & görünüşler', 'Sections & elevations', 'المقاطع والواجهات')}
         <span class="row" style="gap:6px;margin:0">
           <span class="btn-group seg-switch"><button class="btn sm${st.mode === '2d' ? ' on' : ''}" data-archmode="2d">2B</button><button class="btn sm${st.mode === 'cad' ? ' on' : ''}" data-archmode="cad">CAD</button></span>
-          <button class="btn sm" data-archact="tomain" title="${L('Ana tuvalde düzenle', 'Edit on main canvas')}">↗ ${L('Ana tuval', 'Main canvas')}</button>
+          <button class="btn sm" data-archact="tomain" title="${L('Ana tuvalde düzenle', 'Edit on main canvas', 'التعديل على اللوحة الرئيسية')}">↗ ${L('Ana tuval', 'Main canvas', 'اللوحة الرئيسية')}</button>
           <button class="btn sm" data-archdl="svg">⬇ SVG</button>
           <button class="btn sm primary" data-archdl="png">⬇ PNG</button>
           <button class="btn sm" data-close>✕</button>
@@ -1509,10 +1509,10 @@ function archModal(key) {
       <div class="arch-top">
         <div class="row arch-tabs">${cur.tabs.map(([k, n]) => `<button class="btn sm${k === cur.key ? ' primary' : ''}" data-arch="${k}">${esc(n)}</button>`).join('')}</div>
         <div class="row arch-tools">
-          <button class="btn sm${st.tool === 'select' ? ' primary' : ''}" data-archtool="select" title="V">↖ ${L('Seç / Düzenle', 'Select / Edit')}</button>
-          <select id="archPlaceSel" title="${L('Yerleştirilecek kapı / pencere', 'Door / window to place')}">${opOpts}</select>
-          <button class="btn sm${st.tool === 'place' ? ' primary' : ''}" data-archtool="place">＋ ${L('Yerleştir', 'Place')}</button>
-          <button class="btn sm${st.showFurn ? ' primary' : ''}" data-archopt="furn" title="${L('Mobilyaları göster / gizle', 'Show / hide furniture')}">🛋</button>
+          <button class="btn sm${st.tool === 'select' ? ' primary' : ''}" data-archtool="select" title="V">↖ ${L('Seç / Düzenle', 'Select / Edit', 'تحديد / تعديل')}</button>
+          <select id="archPlaceSel" title="${L('Yerleştirilecek kapı / pencere', 'Door / window to place', 'الباب / الشباك المراد وضعه')}">${opOpts}</select>
+          <button class="btn sm${st.tool === 'place' ? ' primary' : ''}" data-archtool="place">＋ ${L('Yerleştir', 'Place', 'وضع')}</button>
+          <button class="btn sm${st.showFurn ? ' primary' : ''}" data-archopt="furn" title="${L('Mobilyaları göster / gizle', 'Show / hide furniture', 'إظهار / إخفاء الأثاث')}">🛋</button>
           <button class="btn sm" id="archUndo" data-archact="undo" title="Ctrl+Z">↶</button>
           <button class="btn sm" id="archRedo" data-archact="redo" title="Ctrl+Y">↷</button>
           <button class="btn sm" data-archact="fit" title="0">⤢</button>
@@ -1536,7 +1536,7 @@ function archModal(key) {
    O zaman ölçek yarıya indirilip yeniden denenir; en küçükte de olmazsa SVG / PDF önerilir. */
 const PNG_MAX_PX = 6e7;
 function svgToPng(svg, w, h, name) {
-  const fail = () => toast(L('PNG oluşturulamadı: çizim çok büyük olabilir. SVG veya PDF (Yazdır) deneyin.', 'Could not create the PNG: the drawing may be too large. Try SVG or PDF (Print).'));
+  const fail = () => toast(L('PNG oluşturulamadı: çizim çok büyük olabilir. SVG veya PDF (Yazdır) deneyin.', 'Could not create the PNG: the drawing may be too large. Try SVG or PDF (Print).', 'تعذّر إنشاء PNG: قد يكون الرسم كبيرًا جدًا. جرّب SVG أو PDF (طباعة).'));
   const img = new Image();
   img.onload = () => {
     let sc = Math.min(3, 3200 / Math.max(w, h)) * (w < 1200 ? 1.5 : 1);
@@ -2062,14 +2062,14 @@ function axisSvg(ax, live) {
 }
 // ⊞ Aks ızgarası: iki soru (dikey ve yatay aralıklar), ızgara mevcut çizimin sol üst köşesinden (yoksa 0, 0) başlar
 async function axisGridPrompt() {
-  const bad = v => (parseAxisSpacing(v) ? '' : L('Örnek: 500, 500, 400 ya da 3x500', 'Example: 500, 500, 400 or 3x500'));
-  const xs = parseAxisSpacing(await askText(L('Dikey akslar (1, 2, 3…)', 'Vertical axes (1, 2, 3…)'), '3x500', { msg: L('Aks arası mesafeler, cm (ör. 500, 500, 400 ya da 3x500)', 'Spacing between the axes, cm (e.g. 500, 500, 400 or 3x500)'), validate: bad }));
+  const bad = v => (parseAxisSpacing(v) ? '' : L('Örnek: 500, 500, 400 ya da 3x500', 'Example: 500, 500, 400 or 3x500', 'مثال: 500, 500, 400 أو 3x500'));
+  const xs = parseAxisSpacing(await askText(L('Dikey akslar (1, 2, 3…)', 'Vertical axes (1, 2, 3…)', 'محاور رأسية (1, 2, 3…)'), '3x500', { msg: L('Aks arası mesafeler, cm (ör. 500, 500, 400 ya da 3x500)', 'Spacing between the axes, cm (e.g. 500, 500, 400 or 3x500)', 'التباعد بين المحاور، سم (مثل 500, 500, 400 أو 3x500)'), validate: bad }));
   if (!xs) return;
-  const ys = parseAxisSpacing(await askText(L('Yatay akslar (A, B, C…)', 'Horizontal axes (A, B, C…)'), '2x600', { msg: L('Aks arası mesafeler, cm', 'Spacing between the axes, cm'), validate: bad }));
+  const ys = parseAxisSpacing(await askText(L('Yatay akslar (A, B, C…)', 'Horizontal axes (A, B, C…)', 'محاور أفقية (A, B, C…)'), '2x600', { msg: L('Aks arası mesafeler, cm', 'Spacing between the axes, cm', 'التباعد بين المحاور، سم'), validate: bad }));
   if (!ys) return;
   const f = F(), b = contentBounds && contentBounds(), o = b && isFinite(b.x0) && (f.walls.length || f.rooms.length) ? { x: rnd(b.x0, P.grid), y: rnd(b.y0, P.grid) } : { x: 0, y: 0 };
   const made = axisGrid(f, o, xs, ys); sel = made.map(x => x.id); commit(); setTool('select'); refresh();
-  toast(L(`⊞ ${made.length} aks eklendi`, `⊞ ${made.length} axes added`));
+  toast(L(`⊞ ${made.length} aks eklendi`, `⊞ ${made.length} axes added`, `⊞ تمت إضافة ${made.length} محور`));
 }
 // aksı (ya da seçili aksları) diğer bütün katlara kopyalar; aynı adlı aks olan katta o aks güncellenir
 function axisCopyAll(axes) {
@@ -2118,8 +2118,8 @@ function plotPageSize(p, paper = paperMm(p)) {
 }
 function plotPaperLabel(p, paper = paperMm(p)) {
   return p && p.paper === 'custom'
-    ? `${L('Özel', 'Custom')} ${paper.w}×${paper.h} mm`
-    : `${(p && p.paper || 'a4').toUpperCase()} ${p && p.orient === 'portrait' ? L('dikey', 'portrait') : L('yatay', 'landscape')}`;
+    ? `${L('Özel', 'Custom', 'مخصّص')} ${paper.w}×${paper.h} mm`
+    : `${(p && p.paper || 'a4').toUpperCase()} ${p && p.orient === 'portrait' ? L('dikey', 'portrait', 'عمودي') : L('yatay', 'landscape', 'أفقي')}`;
 }
 // plan sınırları (cm) → kağıt (mm): k = mm / cm; taşma varsa overflow
 function calcPlotTransform(paper, scale, b, margin, center, titleH = PLOT_TITLE_MM, customScale = PLOT_SCALE_DEF) {
@@ -2150,10 +2150,10 @@ function plotSheetSvg(p = ui.plot) {
   // yalnızca seçilen alan basılır: plan dikdörtgeni ∩ yazdırılabilir alan
   const cx0 = Math.max(m, t.ox), cy0 = Math.max(m, t.oy), cx1 = Math.min(m + t.areaW, t.ox + t.pw), cy1 = Math.min(m + t.areaH, t.oy + t.ph);
   const ty = paper.h - m - PLOT_TITLE_MM;
-  const scl = (den === null ? '1:' + Math.round(10 / t.k) + ' (' + L('sığdır', 'fit') + ')' : '1:' + den) + (cad ? ' • CAD' : '');
-  const bar = plotBarCm(t.k), bw = bar * t.k, bx = Math.max(m + 4, paper.w - m - 6 - bw), date = new Date().toLocaleDateString(isEN() ? 'en-US' : 'tr-TR');
+  const scl = (den === null ? '1:' + Math.round(10 / t.k) + ' (' + L('sığdır', 'fit', 'ملاءمة') + ')' : '1:' + den) + (cad ? ' • CAD' : '');
+  const bar = plotBarCm(t.k), bw = bar * t.k, bx = Math.max(m + 4, paper.w - m - 6 - bw), date = new Date().toLocaleDateString(locTag());
   const frame = `<rect x="${m}" y="${m}" width="${Math.max(0, paper.w - 2 * m)}" height="${Math.max(0, paper.h - 2 * m)}" fill="none" stroke="#334155" stroke-width="0.5"/><path d="M${m} ${ty}H${paper.w - m}" stroke="#334155" stroke-width="0.35"/>`;
-  const title = `<g font-family="Segoe UI,sans-serif" fill="#0f172a"><text x="${m + 4}" y="${ty + 7}" font-size="4.6" font-weight="700">${esc(P.name)} – ${esc(f.name)}</text><text x="${m + 4}" y="${ty + 12.5}" font-size="3" fill="#475569">${date}  •  ${L('Ölçek', 'Scale')} ${scl}  •  ${plotPaperLabel(p, paper)}</text>`
+  const title = `<g font-family="Segoe UI,sans-serif" fill="#0f172a"><text x="${m + 4}" y="${ty + 7}" font-size="4.6" font-weight="700">${esc(P.name)} – ${esc(f.name)}</text><text x="${m + 4}" y="${ty + 12.5}" font-size="3" fill="#475569">${date}  •  ${L('Ölçek', 'Scale', 'تغيير المقياس')} ${scl}  •  ${plotPaperLabel(p, paper)}</text>`
     + `<path d="M${bx} ${ty + 10}H${bx + bw}M${bx} ${ty + 8.5}V${ty + 11.5}M${bx + bw / 2} ${ty + 8.5}V${ty + 11.5}M${bx + bw} ${ty + 8.5}V${ty + 11.5}" stroke="#0f172a" stroke-width="0.4" fill="none"/><text x="${bx}" y="${ty + 6.5}" font-size="2.8">0</text><text x="${bx + bw}" y="${ty + 6.5}" font-size="2.8" text-anchor="end">${fmtLen(bar)}</text></g>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${paper.w}mm" height="${paper.h}mm" viewBox="0 0 ${paper.w} ${paper.h}"><defs>${defs}<clipPath id="plotclip"><rect x="${cx0}" y="${cy0}" width="${Math.max(0, cx1 - cx0)}" height="${Math.max(0, cy1 - cy0)}"/></clipPath></defs><rect width="${paper.w}" height="${paper.h}" fill="#fff"/>${plan}${frame}${northOn() ? northSvg(paper.w - m - 11, m + 11, 6.5) : ''}${title}</svg>`;
   return { svg, t, paper, b };
@@ -2162,39 +2162,39 @@ function plotDialogHtml() {
   const p = ui.plot, sh = plotSheetSvg(p), t = sh.t, paper = sh.paper;
   const sel = (k, opts) => `<select data-plot="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(p[k]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   const lab = (t2, c) => `<label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${t2}${c}</label>`;
-  const paperOpts = [...Object.keys(PAPERS).map(k => [k, k.toUpperCase() + ' (' + PAPERS[k].join('×') + ' mm)']), ['custom', L('Özel (mm)…', 'Custom (mm)…')]];
-  const scaleOpts = [['50', '1:50'], ['100', '1:100'], ['200', '1:200'], ['500', '1:500'], ['fit', L('Kağıda sığdır', 'Fit to paper')], ['custom', L('Özel (1:N)…', 'Custom (1:N)…')]];
+  const paperOpts = [...Object.keys(PAPERS).map(k => [k, k.toUpperCase() + ' (' + PAPERS[k].join('×') + ' mm)']), ['custom', L('Özel (mm)…', 'Custom (mm)…', 'مخصّص (mm)…')]];
+  const scaleOpts = [['50', '1:50'], ['100', '1:100'], ['200', '1:200'], ['500', '1:500'], ['fit', L('Kağıda sığdır', 'Fit to paper', 'ملاءمة للورقة')], ['custom', L('Özel (1:N)…', 'Custom (1:N)…', 'مخصّص (1:N)…')]];
   const customPaperCtl = p.paper === 'custom'
-    ? lab(L('Genişlik (mm)', 'Width (mm)'), `<input type="number" min="${PLOT_PAPER_MIN}" max="${PLOT_PAPER_MAX}" step="1" data-plot="customW" value="${paper.w}" style="width:82px">`)
-      + lab(L('Yükseklik (mm)', 'Height (mm)'), `<input type="number" min="${PLOT_PAPER_MIN}" max="${PLOT_PAPER_MAX}" step="1" data-plot="customH" value="${paper.h}" style="width:82px">`)
+    ? lab(L('Genişlik (mm)', 'Width (mm)', 'العرض (mm)'), `<input type="number" min="${PLOT_PAPER_MIN}" max="${PLOT_PAPER_MAX}" step="1" data-plot="customW" value="${paper.w}" style="width:82px">`)
+      + lab(L('Yükseklik (mm)', 'Height (mm)', 'الارتفاع (mm)'), `<input type="number" min="${PLOT_PAPER_MIN}" max="${PLOT_PAPER_MAX}" step="1" data-plot="customH" value="${paper.h}" style="width:82px">`)
     : '';
   const customScaleCtl = p.scale === 'custom'
-    ? lab(L('Özel ölçek (1:N)', 'Custom scale (1:N)'), `<span style="display:inline-flex;align-items:center;gap:4px"><span class="muted">1:</span><input type="number" min="${PLOT_SCALE_MIN}" max="${PLOT_SCALE_MAX}" step="1" data-plot="customScale" value="${plotScaleDen('custom', p.customScale)}" style="width:78px"></span>`)
+    ? lab(L('Özel ölçek (1:N)', 'Custom scale (1:N)', 'مقياس مخصّص (1:N)'), `<span style="display:inline-flex;align-items:center;gap:4px"><span class="muted">1:</span><input type="number" min="${PLOT_SCALE_MIN}" max="${PLOT_SCALE_MAX}" step="1" data-plot="customScale" value="${plotScaleDen('custom', p.customScale)}" style="width:78px"></span>`)
     : '';
   const pvStyle = `display:block;max-width:100%;max-height:54vh;width:${paper.w >= paper.h ? `min(100%, ${Math.round(54 * paper.w / paper.h)}vh)` : 'auto'};height:${paper.w >= paper.h ? 'auto' : '54vh'}`;
-  return `<h2>🖨 ${L('Çıktı ayarları', 'Plot setup')} <button class="btn sm" data-close>✕</button></h2>
+  return `<h2>🖨 ${L('Çıktı ayarları', 'Plot setup', 'إعداد الطباعة')} <button class="btn sm" data-close>✕</button></h2>
     <div class="row plotctl" style="flex-wrap:wrap;gap:10px;margin-bottom:8px;align-items:flex-end">
-      ${lab(L('Kağıt', 'Paper'), sel('paper', paperOpts))}
+      ${lab(L('Kağıt', 'Paper', 'الورق'), sel('paper', paperOpts))}
       ${customPaperCtl}
-      ${lab(L('Yön', 'Orientation'), sel('orient', [['landscape', L('Yatay', 'Landscape')], ['portrait', L('Dikey', 'Portrait')]]))}
-      ${lab(L('Ölçek', 'Scale'), sel('scale', scaleOpts))}
+      ${lab(L('Yön', 'Orientation', 'الاتجاه'), sel('orient', [['landscape', L('Yatay', 'Landscape', 'أفقي')], ['portrait', L('Dikey', 'Portrait', 'عمودي')]]))}
+      ${lab(L('Ölçek', 'Scale', 'تغيير المقياس'), sel('scale', scaleOpts))}
       ${customScaleCtl}
-      ${lab(L('Alan', 'Area'), sel('area', [['all', L('Tüm plan', 'Whole plan')], ['view', L('Ekrandaki görünüm', 'Current view')], ['window', L('Pencere (seçilen alan)', 'Window (picked area)')]]))}
-      ${lab(L('Çizgi stili', 'Line style'), `<select data-plot="style">${[['screen', L('Ekrandaki gibi', 'As on screen')], ['cad', L('Mimari CAD (kalem kalınlıkları)', 'Architectural CAD (pen weights)')]].map(([v, n]) => `<option value="${v}" ${plotStyle(p) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-      ${lab(L('Kenar boşluğu (mm)', 'Margin (mm)'), `<input type="number" min="0" max="40" step="1" data-plot="margin" value="${p.margin}" style="width:70px">`)}
-      <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" data-plot="center" ${p.center ? 'checked' : ''}> ${L('Kağıda ortala', 'Center on paper')}</label>
-      <button class="btn sm" data-plot-act="win">▭ ${L('Pencere seç…', 'Pick window…')}</button>
+      ${lab(L('Alan', 'Area', 'المساحة'), sel('area', [['all', L('Tüm plan', 'Whole plan', 'المخطط كاملًا')], ['view', L('Ekrandaki görünüm', 'Current view', 'العرض الحالي')], ['window', L('Pencere (seçilen alan)', 'Window (picked area)', 'نافذة (منطقة محدّدة)')]]))}
+      ${lab(L('Çizgi stili', 'Line style', 'نمط الخط'), `<select data-plot="style">${[['screen', L('Ekrandaki gibi', 'As on screen', 'كما على الشاشة')], ['cad', L('Mimari CAD (kalem kalınlıkları)', 'Architectural CAD (pen weights)', 'CAD معماري (سماكات أقلام)')]].map(([v, n]) => `<option value="${v}" ${plotStyle(p) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+      ${lab(L('Kenar boşluğu (mm)', 'Margin (mm)', 'الهامش (mm)'), `<input type="number" min="0" max="40" step="1" data-plot="margin" value="${p.margin}" style="width:70px">`)}
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" data-plot="center" ${p.center ? 'checked' : ''}> ${L('Kağıda ortala', 'Center on paper', 'توسيط على الورقة')}</label>
+      <button class="btn sm" data-plot-act="win">▭ ${L('Pencere seç…', 'Pick window…', 'تحديد نافذة…')}</button>
     </div>
     <div style="background:#94a3b8;border-radius:8px;padding:12px;display:flex;justify-content:center;align-items:center"><div style="box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:100%;line-height:0">${sh.svg.replace(/width="[\d.]+mm" height="[\d.]+mm"/, `style="${pvStyle}"`)}</div></div>
     <p style="margin:8px 0 0;font-size:12px;${t.overflow ? 'color:var(--danger);font-weight:700' : 'color:var(--muted, #64748b)'}">${t.overflow
-      ? '⚠ ' + L(`Plan bu ölçekte kağıda sığmıyor (${Math.round(t.pw)}×${Math.round(t.ph)} mm, alan ${Math.round(t.areaW)}×${Math.round(t.areaH)} mm) — kenarlar kesilecek. Daha büyük kağıt, küçük ölçek ya da "Kağıda sığdır" seç.`, `The plan does not fit at this scale (${Math.round(t.pw)}×${Math.round(t.ph)} mm on a ${Math.round(t.areaW)}×${Math.round(t.areaH)} mm area) — it will be clipped. Pick a larger paper, a smaller scale or "Fit to paper".`)
-      : L(`Plan kağıtta ${Math.round(t.pw)}×${Math.round(t.ph)} mm.`, `The plan measures ${Math.round(t.pw)}×${Math.round(t.ph)} mm on paper.`)}</p>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm primary" data-plot-act="print">🖨 ${L('Yazdır / PDF', 'Print / PDF')}</button><button class="btn sm" data-plot-act="svg">⬇ SVG</button></div>`;
+      ? '⚠ ' + L(`Plan bu ölçekte kağıda sığmıyor (${Math.round(t.pw)}×${Math.round(t.ph)} mm, alan ${Math.round(t.areaW)}×${Math.round(t.areaH)} mm) — kenarlar kesilecek. Daha büyük kağıt, küçük ölçek ya da "Kağıda sığdır" seç.`, `The plan does not fit at this scale (${Math.round(t.pw)}×${Math.round(t.ph)} mm on a ${Math.round(t.areaW)}×${Math.round(t.areaH)} mm area) — it will be clipped. Pick a larger paper, a smaller scale or "Fit to paper".`, `المخطط لا يتسع بهذا المقياس (${Math.round(t.pw)}×${Math.round(t.ph)} mm في مساحة ${Math.round(t.areaW)}×${Math.round(t.areaH)} mm) — سيُقتطع. اختر ورقًا أكبر أو مقياسًا أصغر أو «ملاءمة للورقة».`)
+      : L(`Plan kağıtta ${Math.round(t.pw)}×${Math.round(t.ph)} mm.`, `The plan measures ${Math.round(t.pw)}×${Math.round(t.ph)} mm on paper.`, `مقاس المخطط ${Math.round(t.pw)}×${Math.round(t.ph)} mm على الورقة.`)}</p>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm primary" data-plot-act="print">🖨 ${L('Yazdır / PDF', 'Print / PDF', 'طباعة / PDF')}</button><button class="btn sm" data-plot-act="svg">⬇ SVG</button></div>`;
 }
 function openPlotDialog() { openModal(plotDialogHtml(), 'plot'); }
 function plotPrint() {
   const p = ui.plot, { svg, paper } = plotSheetSvg(p), win = window.open('', '_blank');
-  if (!win) return toast(L('Açılır pencere engellendi', 'Pop-up window blocked'));
+  if (!win) return toast(L('Açılır pencere engellendi', 'Pop-up window blocked', 'النافذة المنبثقة محظورة'));
   win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(P.name)}</title><style>@page{size:${plotPageSize(p, paper)};margin:0}html,body{margin:0}svg{display:block;width:${paper.w}mm;height:${paper.h}mm}</style></head><body>${svg}<script>setTimeout(()=>print(),400)<\/script></body></html>`);
   win.document.close();
 }
@@ -2235,6 +2235,6 @@ $('#modal').addEventListener('click', e => {
   }
 });
 // pencere seçimi: iletişim kutusu kapanır, tuvalde bir dikdörtgen sürüklenir, sonra geri açılır
-function startPlotWindow() { closeModal(); if (ui.view3d) show3D(false); setTool('plotwin'); toast(L('Çıktı alanını tuvalde sürükleyerek seç', 'Drag the plot area on the canvas')); }
+function startPlotWindow() { closeModal(); if (ui.view3d) show3D(false); setTool('plotwin'); toast(L('Çıktı alanını tuvalde sürükleyerek seç', 'Drag the plot area on the canvas', 'اسحب منطقة الطباعة على اللوحة')); }
 
 

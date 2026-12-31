@@ -241,10 +241,10 @@ function setDet3D(m) {
 }
 function v3dListHtml() {
   const fl = P.floors, one = fl.filter(v3dShown).length < 2;
-  return fl.map((f, i) => ({ f, i })).reverse().map(({ f, i }) => `<label><input type="checkbox" data-vf="${esc(f.id)}" ${v3dShown(f) ? 'checked' : ''} ${one && v3dShown(f) ? 'disabled' : ''}> ${esc(f.name || L('Kat', 'Floor') + ' ' + (i + 1))}</label>`).join('')
-    + `<button class="btn sm" type="button" data-vfall>${L('🏢 Tümünü göster', '🏢 Show all')}</button>`
-    + `<label class="v3dDet" title="${L('Otomatik: büyük planlarda ve uzaktaki eşyalarda hız için eşyalar sadeleşir (kutuya yakın görünür). Yüksek: yakın ya da uzak, her zaman tüm ayrıntılar (yavaş olabilir).', 'Auto: on large plans, and for far-away items, furniture is simplified for speed (it looks box-like). High: always full detail, near or far (may be slow).')}">⚙ ${L('3B detay', '3D detail')}
-      <select data-vdet>${DET3D_MODES.map(m => `<option value="${m}" ${det3DMode() === m ? 'selected' : ''}>${{ auto: L('Otomatik', 'Auto'), high: L('Yüksek', 'High'), fast: L('Hızlı (sade)', 'Fast (simple)') }[m]}</option>`).join('')}</select></label>`;
+  return fl.map((f, i) => ({ f, i })).reverse().map(({ f, i }) => `<label><input type="checkbox" data-vf="${esc(f.id)}" ${v3dShown(f) ? 'checked' : ''} ${one && v3dShown(f) ? 'disabled' : ''}> ${esc(f.name || L('Kat', 'Floor', 'طابق') + ' ' + (i + 1))}</label>`).join('')
+    + `<button class="btn sm" type="button" data-vfall>${L('🏢 Tümünü göster', '🏢 Show all', '🏢 إظهار الكل')}</button>`
+    + `<label class="v3dDet" title="${L('Otomatik: büyük planlarda ve uzaktaki eşyalarda hız için eşyalar sadeleşir (kutuya yakın görünür). Yüksek: yakın ya da uzak, her zaman tüm ayrıntılar (yavaş olabilir).', 'Auto: on large plans, and for far-away items, furniture is simplified for speed (it looks box-like). High: always full detail, near or far (may be slow).', 'تلقائي: في المخططات الكبيرة وللعناصر البعيدة يُبسّط الأثاث للسرعة (يظهر كصناديق). عالية: تفاصيل كاملة دائمًا قريبًا وبعيدًا (قد يكون بطيئًا).')}">⚙ ${L('3B detay', '3D detail', 'تفاصيل 3D')}
+      <select data-vdet>${DET3D_MODES.map(m => `<option value="${m}" ${det3DMode() === m ? 'selected' : ''}>${{ auto: L('Otomatik', 'Auto', 'تلقائي'), high: L('Yüksek', 'High', 'عالية'), fast: L('Hızlı (sade)', 'Fast (simple)', 'سريع (مبسّط)') }[m]}</option>`).join('')}</select></label>`;
 }
 function v3dListToggle(open) {
   let el = document.getElementById('v3dFloorList');
@@ -260,12 +260,12 @@ function v3dListToggle(open) {
 }
 function sync3DFloors() {
   const lbl = $('#lbl3dFloor'), selEl = $('#s3dFloor'); if (!lbl || !selEl) return;
-  lbl.textContent = L('Kat', 'Floor');
+  lbl.textContent = L('Kat', 'Floor', 'طابق');
   const fl = P && P.floors ? P.floors : [];
   v3dPrune();
   const shown = fl.filter(v3dShown), custom = shown.length > 1 && shown.length < fl.length;
-  const opts = `<option value="all">${L('🏢 Tüm katlar', '🏢 All floors')}</option>` + (custom ? `<option value="custom">☑ ${shown.length} / ${fl.length} ${L('kat', 'floors')}</option>` : '')
-    + fl.map((f, i) => `<option value="${f.id}">${esc(f.name || L('Kat', 'Floor') + ' ' + (i + 1))}</option>`).join('');
+  const opts = `<option value="all">${L('🏢 Tüm katlar', '🏢 All floors', '🏢 كل الطوابق')}</option>` + (custom ? `<option value="custom">☑ ${shown.length} / ${fl.length} ${L('kat', 'floors', 'طوابق')}</option>` : '')
+    + fl.map((f, i) => `<option value="${f.id}">${esc(f.name || L('Kat', 'Floor', 'طابق') + ' ' + (i + 1))}</option>`).join('');
   if (selEl.dataset.opts !== opts) { selEl.dataset.opts = opts; selEl.innerHTML = opts; }
   selEl.value = shown.length === fl.length ? 'all' : custom ? 'custom' : shown[0].id; // tek kat görünüyorsa o kat seçili
   const lst = document.getElementById('v3dFloorList'); if (lst && lst.style.display !== 'none') lst.innerHTML = v3dListHtml();
@@ -326,7 +326,7 @@ function setOutline(on) {
   else { syncViewSwitch(); render(); }
 }
 function show3D(on) {
-  if (on && (!window.THREE || !THREE.OrbitControls)) { toast(L('3B için internet bağlantısı gerekli (Three.js yüklenemedi)', 'Internet connection required for 3D (Three.js failed to load)')); return; }
+  if (on && (!window.THREE || !THREE.OrbitControls)) { toast(L('3B için internet bağlantısı gerekli (Three.js yüklenemedi)', 'Internet connection required for 3D (Three.js failed to load)', 'يلزم اتصال بالإنترنت لعرض 3D (فشل تحميل Three.js)')); return; }
   if (!on) stopWalkPick();
   let fromElev = null;
   if (on && ui.viewElev) { fromElev = archState().key; showElev(false, null, true); }
@@ -365,7 +365,7 @@ function enter3DBusy() {
   if (enter3DWait) return enter3DWait; // çift tık: aynı bekleyen giriş
   // sıcak + bu plan + bu içerik sürümü için kurulmuşsa yeniden kurma ucuz (GPU önbelleği): perdesiz
   if (T3 && T3.warm && T3.builtFor === P && T3.builtRev === terrRev) { show3D(true); return Promise.resolve(); }
-  return (enter3DWait = withBusy(L('3B model hazırlanıyor…', 'Preparing the 3D model…'), () => { if (!ui.view3d) show3D(true); }).finally(() => { enter3DWait = null; }));
+  return (enter3DWait = withBusy(L('3B model hazırlanıyor…', 'Preparing the 3D model…', 'جارٍ تحضير نموذج 3D…'), () => { if (!ui.view3d) show3D(true); }).finally(() => { enter3DWait = null; }));
 }
 // Kullanıcı eylemi 3B gerektiriyorsa: önce (gerekirse perdeyle) 3B'ye gir, sonra eylemi çalıştır
 function with3D(fn) {
@@ -751,7 +751,7 @@ function init3D() {
         followSelFloor(fd); if (cycleGroupVars(fd.o.grp)) { sel = groupMemberIdsAny(fd.o.grp); build3D(true); }
       } else if (fd && fd.kind === 'wall' && Array.isArray(fd.o.angles) && fd.o.angles.length >= 2) {
         cycleWallPos(fd.o); sel = [fd.o.id]; commit(); refresh(); build3D(true);
-        toast(L(`Duvar: Konum ${fd.o.posIdx + 1}/${fd.o.angles.length} (${fd.o.angles[fd.o.posIdx]}°)`, `Wall: Position ${fd.o.posIdx + 1}/${fd.o.angles.length} (${fd.o.angles[fd.o.posIdx]}°)`));
+        toast(L(`Duvar: Konum ${fd.o.posIdx + 1}/${fd.o.angles.length} (${fd.o.angles[fd.o.posIdx]}°)`, `Wall: Position ${fd.o.posIdx + 1}/${fd.o.angles.length} (${fd.o.angles[fd.o.posIdx]}°)`, `الجدار: الموضع ${fd.o.posIdx + 1}/${fd.o.angles.length} (${fd.o.angles[fd.o.posIdx]}°)`));
       }
       hit3 = true;
     }
@@ -807,7 +807,7 @@ function syncProjUI() {
   const b = $('#b3dProj'); if (!b || !T3) return;
   const o = T3.ortho || !!T3.orthoAfterWalk;
   b.classList.toggle('on', o); b.textContent = o ? '▱' : '△';
-  b.title = o ? L('Paralel (ortografik) izdüşüm — perspektife geç', 'Parallel (orthographic) projection — switch to perspective') : L('Perspektif — paralel (ortografik) izdüşüme geç', 'Perspective — switch to parallel (orthographic) projection');
+  b.title = o ? L('Paralel (ortografik) izdüşüm — perspektife geç', 'Parallel (orthographic) projection — switch to perspective', 'إسقاط متوازي (متعامد) — التبديل إلى المنظور') : L('Perspektif — paralel (ortografik) izdüşüme geç', 'Perspective — switch to parallel (orthographic) projection', 'منظور — التبديل إلى الإسقاط المتوازي (المتعامد)');
 }
 function set3DCam(kind) {
   if (!T3 || !T3.fit) return;
@@ -1028,7 +1028,7 @@ function startWalkPick() {
   if (T3.walk) exitWalk(true);
   if (tool !== 'select') setTool('select'); // çizim / yerleştirme araçları tıkı almasın
   ui.walkPick = true; ui.walkSpot = null; syncWalkUI();
-  toast(L('👁 Nerede durmak istediğinize tıklayın · 👁 / Enter: en büyük oda · Esc: vazgeç', '👁 Click where you want to stand · 👁 / Enter: largest room · Esc: cancel'));
+  toast(L('👁 Nerede durmak istediğinize tıklayın · 👁 / Enter: en büyük oda · Esc: vazgeç', '👁 Click where you want to stand · 👁 / Enter: largest room · Esc: cancel', '👁 انقر حيث تريد الوقوف · 👁 / Enter: أكبر غرفة · Esc: إلغاء'));
 }
 function stopWalkPick() {
   if (!ui.walkPick) return;
@@ -1121,14 +1121,14 @@ function walkStep(dt) {
   if (nf >= 0) {
     w.fi = nf; w.gz += dz; w.z += dz; w._gOk = false; T3.walkCache = null;
     if (fi !== nf) { fi = nf; sel = []; refresh(); refreshSel3D(); } // 2B'deki etkin kat yürüyeni izler
-    toast('🚶 ' + (P.floors[nf].name || L('Kat', 'Floor') + ' ' + nf));
+    toast('🚶 ' + (P.floors[nf].name || L('Kat', 'Floor', 'طابق') + ' ' + nf));
   }
   applyWalkCam();
 }
 // kapı aç / kapat bildirimi; çit / korkuluk üstündeyse "bahçe kapısı" (kapı başka katta olabilir: 3B)
 function doorToast(o) {
-  if (P.floors.some(fl => fl.walls.some(w => w.id === o.wall && isGate(o, w)))) return o.open ? L('Bahçe kapısı açıldı', 'Gate opened') : L('Bahçe kapısı kapandı', 'Gate closed');
-  return o.open ? (o.type === 'slide' ? L('Sürgülü kapı açıldı', 'Sliding door opened') : L('Kapı açıldı (90°)', 'Door opened (90°)')) : (o.type === 'slide' ? L('Sürgülü kapı kapandı', 'Sliding door closed') : L('Kapı kapandı', 'Door closed'));
+  if (P.floors.some(fl => fl.walls.some(w => w.id === o.wall && isGate(o, w)))) return o.open ? L('Bahçe kapısı açıldı', 'Gate opened', 'فُتحت البوابة') : L('Bahçe kapısı kapandı', 'Gate closed', 'أُغلقت البوابة');
+  return o.open ? (o.type === 'slide' ? L('Sürgülü kapı açıldı', 'Sliding door opened', 'فُتح الباب المنزلق') : L('Kapı açıldı (90°)', 'Door opened (90°)', 'فُتح الباب (90°)')) : (o.type === 'slide' ? L('Sürgülü kapı kapandı', 'Sliding door closed', 'أُغلق الباب المنزلق') : L('Kapı kapandı', 'Door closed', 'أُغلق الباب'));
 }
 function toggleDoor3D(o) {
   o.open = o.open ? 0 : 90; commit(); refresh(); build3D(true);
@@ -1158,7 +1158,7 @@ function syncWalkUI() {
   if (!on) { if (h) h.style.display = 'none'; return; }
   if (!h) { h = document.createElement('div'); h.id = 'walkHint'; $('#v3d').appendChild(h); }
   h.textContent = L('🚶 Yürüme modu · WASD / oklar: yürü · Shift: koş · merdiven / rampa: üstüne yürü, katlar arası geçilir · sürükle: etrafa bak · kapıya tıkla: aç / kapa · Esc: çık',
-    '🚶 Walk mode · WASD / arrows: walk · Shift: run · stairs / ramps: walk onto them to change floors · drag: look around · click a door: open / close · Esc: exit');
+    '🚶 Walk mode · WASD / arrows: walk · Shift: run · stairs / ramps: walk onto them to change floors · drag: look around · click a door: open / close · Esc: exit', '🚶 وضع المشي · WASD / الأسهم: مشي · Shift: ركض · الدرج / المنحدرات: امشِ عليها لتبديل الطوابق · سحب: نظر حولك · نقر على باب: فتح / إغلاق · Esc: خروج');
   h.style.display = '';
 }
 // Görünürlük: ata nesneler de görünür olmalı (Three.js Raycaster gizli nesneleri de keser)
@@ -1229,8 +1229,8 @@ function setLowPower3D(mode) {
   if (T3) applyLowPower3D(); else syncLowPowUI();
   const on = T3 ? T3.low : lowPower3D();
   toast(v === 'auto'
-    ? (on ? L('🔋 Pil tasarrufu: Otomatik (açık)', '🔋 Battery saver: Auto (on)') : L('🔋 Pil tasarrufu: Otomatik (kapalı)', '🔋 Battery saver: Auto (off)'))
-    : (v === 'on' ? L('🔋 Pil tasarrufu açık', '🔋 Battery saver on') : L('🔋 Pil tasarrufu kapalı', '🔋 Battery saver off')));
+    ? (on ? L('🔋 Pil tasarrufu: Otomatik (açık)', '🔋 Battery saver: Auto (on)', '🔋 توفير البطارية: تلقائي (مفعّل)') : L('🔋 Pil tasarrufu: Otomatik (kapalı)', '🔋 Battery saver: Auto (off)', '🔋 توفير البطارية: تلقائي (متوقف)'))
+    : (v === 'on' ? L('🔋 Pil tasarrufu açık', '🔋 Battery saver on', '🔋 توفير البطارية مفعّل') : L('🔋 Pil tasarrufu kapalı', '🔋 Battery saver off', '🔋 توفير البطارية متوقف')));
 }
 /* ---------- Duvar kesiti (yörünge görünümünde kamera ile odalar arasındaki duvarları gizle) ---------- */
 try { ui.cut3d = localStorage.getItem('fp_cut3d') === '1'; } catch (_) { ui.cut3d = false; }
@@ -1376,7 +1376,7 @@ function setCut3D(on) {
     else updateCutaway3D(true);
     req3D();
   }
-  toast(ui.cut3d ? L('✂️ Duvar kesiti açık', '✂️ Cutaway walls on') : L('Duvar kesiti kapalı', 'Cutaway walls off'));
+  toast(ui.cut3d ? L('✂️ Duvar kesiti açık', '✂️ Cutaway walls on', '✂️ قطع الجدران مفعّل') : L('Duvar kesiti kapalı', 'Cutaway walls off', 'قطع الجدران متوقف'));
 }
 // Durağan sahne matrisi ve canlı gezinme çözünürlük ölçeği (#perf)
 function markScene3D() { if (T3) T3.sceneDirty = true; }
@@ -1586,7 +1586,7 @@ function grassGroundMat() { return groundMat('real'); }
    Hiçbir şey P'ye yazılmaz; restore() sahneyi olduğu gibi geri verir, dispose() üretilen her şeyi bırakır. */
 const REAL_FLOOR = { wood: [0.5, 0.6], tile: [0.22, 1.2], marble: [0.12, 0.25], carpet: [0.97, 0.8], concrete: [0.85, 0.5], stone: [0.8, 1.4], grass: [0.95, 1.2], gravel: [0.95, 1.2], deck: [0.7, 1.2], asphalt: [0.9, 0.6] }; // [pürüzlülük, kabartma]
 const REAL_FURN = [[/^(wc|bidet|basin|tub|shower|sinkK)/, 0.14, 0], [/^(fridge|dish|wm|stove|ac|printer)/, 0.34, 0.65], [/^(sofa|armchair|bed|bunk|crib|rug|chair|ochair)/, 0.96, 0], [/^car$/, 0.28, 0.55], [/^(plant|tree)$/, 0.9, 0], [/^(tv|wmirror)/, 0.25, 0.2]]; // porselen, beyaz eşya, kumaş, oto boyası, bitki, ekran / ayna
-const RENDER_MOODS = { day: ['☀ Gün ışığı', '☀ Daylight'], evening: ['🌇 Sıcak akşam', '🌇 Warm evening'], night: ['🌙 Gece', '🌙 Night'] };
+const RENDER_MOODS = { day: ['☀ Gün ışığı', '☀ Daylight', '☀ ضوء النهار'], evening: ['🌇 Sıcak akşam', '🌇 Warm evening', '🌇 مساء دافئ'], night: ['🌙 Gece', '🌙 Night', '🌙 ليل'] };
 // gökyüzünden ortam (yansıma) haritası; güneş yüksekliği değişmedikçe yeniden üretilmez
 function realEnv(sv) {
   if (!T3 || !T3.r || !THREE.PMREMGenerator) return null;
@@ -1795,7 +1795,7 @@ function setLive3D(on) {
   try { localStorage.setItem('fp_live3d', on ? '1' : '0'); } catch (_) {}
   if (!T3 || !ui.view3d) return;
   if (on) applyLive3D(); else build3D(true); // kapatırken sahne baştan kurulur: kenarlar, malzemeler, ışık ve arka plan eksiksiz geri gelir
-  toast(on ? L('🌤 Canlı gerçekçi görünüm açık', '🌤 Live realistic view on') : L('CAD görünümü', 'CAD view'));
+  toast(on ? L('🌤 Canlı gerçekçi görünüm açık', '🌤 Live realistic view on', '🌤 العرض الواقعي المباشر مفعّل') : L('CAD görünümü', 'CAD view', 'عرض CAD'));
 }
 try { ui.live3d = localStorage.getItem('fp_live3d') === '1'; } catch (_) { ui.live3d = false; }
 try { ui.dayLights = localStorage.getItem('fp_daylights') === '1'; } catch (_) { ui.dayLights = false; }

@@ -26,6 +26,7 @@ const {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const L = (tr, en) => en;
   const isEN = () => true;
+  const locTag = () => 'en-US';
   const esc = s => String(s || '');
   const fmtLen = v => Math.round(v) + ' cm';
   const P = { name: 'Site Plan', bg: null };

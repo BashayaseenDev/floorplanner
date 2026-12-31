@@ -376,7 +376,7 @@ test('(13) #183 belMat: rubber default keeps the old colour, kinds and custom co
   assert.strictEqual(B.belMat(slideWall({ mat: 'membrane' })).kind, 'membrane');
   assert.strictEqual(B.belMat(slideWall({ mat: 'bogus' })).kind, 'rubber', 'unknown kind = default');
   assert.deepStrictEqual(B.belMat(slideWall({ mat: 'fabric', col: '#112233' })), { kind: 'fabric', col: '#112233', custom: true });
-  for (const k of Object.keys(B.BEL_MATS)) assert.strictEqual(B.BEL_MATS[k].length, 2, k + ' is bilingual');
+  for (const k of Object.keys(B.BEL_MATS)) assert.strictEqual(B.BEL_MATS[k].length, 3, k + ' is trilingual');
 });
 
 test('(14) #183 cleanBel / belReset keep a valid material and colour, drop bad and default values', () => {

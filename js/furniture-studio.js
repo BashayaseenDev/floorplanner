@@ -6,11 +6,11 @@
    Her şey bir TASLAK (ui.pb.d) üzerinde olur; stüdyonun kendi geri-al yığını vardır (ui.pb.hist). ✓ Uygula / Plana
    yerleştir tek commit() ile yazar (planın tek geri-al adımı); İptal hiçbir şeyi değiştirmez.
    Taslak öğenin tasarım kutusu (pbase) ölçeğindedir; öğe yeniden boyutlandırılmışsa Uygula o ölçeği korur. */
-const PB_TYPES = { box: ['Kutu', 'Box'], cyl: ['Silindir', 'Cylinder'], sphere: ['Küre', 'Sphere'], extrude: ['Profil', 'Outline'] };
+const PB_TYPES = { box: ['Kutu', 'Box', 'صندوق'], cyl: ['Silindir', 'Cylinder'], sphere: ['Küre', 'Sphere', 'كرة'], extrude: ['Profil', 'Outline', 'مخطط خطي'] };
 // parça yüzeyleri: mat / parlak / metal / cam + dokulu yüzeyler (#93, parça rengiyle boyanır); pbMatOpts projedeki özel dokuları (tex:<id>, #40 / #92) ekler
-const PB_LIGHTS = { point: ['Ampul', 'Bulb'], spot: ['Spot', 'Spot'], strip: ['Şerit LED', 'LED strip'] }; // ışık parçası türleri
-const PB_MATS = { matte: ['Mat', 'Matte'], gloss: ['Parlak', 'Gloss'], metal: ['Metal', 'Metal'], glass: ['Cam', 'Glass'], mirror: ['Ayna', 'Mirror'], wood: ['Ahşap', 'Wood'], fabric: ['Kumaş', 'Fabric'], leather: ['Deri', 'Leather'], stone: ['Taş / granit', 'Stone / granite'], marble: ['Mermer', 'Marble'], ceramic: ['Porselen / seramik', 'Porcelain / ceramic'], chrome: ['Krom', 'Chrome'], plastic: ['Plastik', 'Plastic'], rubber: ['Kauçuk', 'Rubber'], foliage: ['Yaprak', 'Foliage'] }, pbMatOpts = () => Object.assign({}, PB_MATS, ...((P && P.textures) || []).map(t => ({ ['tex:' + t.id]: ['🖼 ' + esc(t.name), '🖼 ' + esc(t.name)] })));
-const PB_AXES = { z: ['Dik', 'Upright'], x: ['Yatık (X)', 'Lying (X)'], y: ['Yatık (Y)', 'Lying (Y)'] };
+const PB_LIGHTS = { point: ['Ampul', 'Bulb'], spot: ['Spot', 'Spot'], strip: ['Şerit LED', 'LED strip', 'شريط LED'] }; // ışık parçası türleri
+const PB_MATS = { matte: ['Mat', 'Matte', 'مطفأ'], gloss: ['Parlak', 'Gloss', 'لامع'], metal: ['Metal', 'Metal', 'معدن'], glass: ['Cam', 'Glass', 'زجاج'], mirror: ['Ayna', 'Mirror', 'مرآة'], wood: ['Ahşap', 'Wood', 'خشب'], fabric: ['Kumaş', 'Fabric', 'قماش'], leather: ['Deri', 'Leather', 'جلد'], stone: ['Taş / granit', 'Stone / granite', 'حجر / غرانيت'], marble: ['Mermer', 'Marble', 'رخام'], ceramic: ['Porselen / seramik', 'Porcelain / ceramic', 'بورسلان / سيراميك'], chrome: ['Krom', 'Chrome', 'كروم'], plastic: ['Plastik', 'Plastic', 'بلاستيك'], rubber: ['Kauçuk', 'Rubber', 'مطاط'], foliage: ['Yaprak', 'Foliage', 'أوراق شجر'] }, pbMatOpts = () => Object.assign({}, PB_MATS, ...((P && P.textures) || []).map(t => ({ ['tex:' + t.id]: ['🖼 ' + esc(t.name), '🖼 ' + esc(t.name)] })));
+const PB_AXES = { z: ['Dik', 'Upright', 'قائم'], x: ['Yatık (X)', 'Lying (X)', 'مستلقٍ (X)'], y: ['Yatık (Y)', 'Lying (Y)', 'مستلقٍ (Y)'] };
 const hex6 = c => { const s = String(c || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(s) ? '#' + s : /^[0-9a-f]{3}$/i.test(s) ? '#' + s.split('').map(x => x + x).join('') : '#b08968'; };
 /* Görünüm = renk + yüzey (doku dahil). Kopyala (🖌): seçili parçanın görünümü alınır, tıklanan her parçaya
    uygulanır (Esc / ✓ Bitti ile biter). Çoklu seçimde renk / yüzey alanları hepsine birden yazar. */
@@ -40,36 +40,36 @@ function pbTexAdd() {
 const pbPaintBar = () => {
   const k = ui.pb.paint; if (!k) return '';
   const fin = k.mat ? (pbMatOpts()[k.mat] ? L(...pbMatOpts()[k.mat]) : k.mat) : L(...PB_MATS.matte);
-  return `<div class="fs-paintbar"><span class="fs-sw" style="background:${k.color}"></span><span>🖌 ${L('Bu görünümü vermek için parçalara tıklayın', 'Click parts to give them this look')} · ${fin}</span>`
-    + `<button type="button" class="btn sm" data-pbact="paintoff">✓ ${L('Bitti', 'Done')} (Esc)</button></div>`;
+  return `<div class="fs-paintbar"><span class="fs-sw" style="background:${k.color}"></span><span>🖌 ${L('Bu görünümü vermek için parçalara tıklayın', 'Click parts to give them this look', 'انقر على الأجزاء لإعطائها هذا المظهر')} · ${fin}</span>`
+    + `<button type="button" class="btn sm" data-pbact="paintoff">✓ ${L('Bitti', 'Done', 'تم')} (Esc)</button></div>`;
 };
-const pbLookBtns = () => `<div class="row"><button type="button" class="btn sm${ui.pb.paint ? ' primary' : ''}" data-pbact="paint" title="${L('Bu parçanın rengini ve yüzeyini tıkladığınız parçalara kopyalar', 'Copies this part\'s colour and finish onto the parts you click')}">🖌 ${L('Görünümü kopyala', 'Copy look')}</button>`
-  + `<button type="button" class="btn sm" data-pbact="texadd" title="${L('Yeni bir doku oluşturur ya da yükler ve seçili parçalara uygular', 'Creates or uploads a texture and applies it to the selected parts')}">🖼 ${L('Doku ekle…', 'Add texture…')}</button></div>`;
+const pbLookBtns = () => `<div class="row"><button type="button" class="btn sm${ui.pb.paint ? ' primary' : ''}" data-pbact="paint" title="${L('Bu parçanın rengini ve yüzeyini tıkladığınız parçalara kopyalar', 'Copies this part\'s colour and finish onto the parts you click', 'ينسخ لون هذا الجزء وتشطيبه إلى الأجزاء التي تنقر عليها')}">🖌 ${L('Görünümü kopyala', 'Copy look', 'نسخ المظهر')}</button>`
+  + `<button type="button" class="btn sm" data-pbact="texadd" title="${L('Yeni bir doku oluşturur ya da yükler ve seçili parçalara uygular', 'Creates or uploads a texture and applies it to the selected parts', 'ينشئ أو يرفع خامة ويطبّقها على الأجزاء المحدّدة')}">🖼 ${L('Doku ekle…', 'Add texture…', 'إضافة خامة…')}</button></div>`;
 const pbItem = () => { const D = ui.pb.d; return { w: D.w, d: D.d, h: D.h, k: 'rect', color: D.color, parts: D.parts, pbase: { w: D.w, d: D.d, h: D.h } }; };
 // yapı taşları: varsayılan ölçüler o anki kutudan türetilir; [anahtar, ikon, TR, EN, D => parça]
 const FS_BLOCKS = [
-  ['box', '▭', 'Kutu', 'Box', D => ({ type: 'box', w: Math.min(30, D.w), d: Math.min(30, D.d), h: Math.min(30, D.h) })],
-  ['cyl', '◯', 'Silindir', 'Cylinder', D => ({ type: 'cyl', w: Math.min(20, D.w), d: Math.min(20, D.d), h: Math.min(30, D.h) })],
-  ['sphere', '●', 'Küre', 'Sphere', D => { const s = Math.min(20, D.w, D.d, D.h); return { type: 'sphere', w: s, d: s, h: s }; }],
-  ['rod', '━', 'Çubuk', 'Rod', D => ({ type: 'cyl', axis: 'x', w: Math.max(5, D.w * 0.8), d: 3, h: 3 })],
-  ['leg', '▮', 'Ayak', 'Leg', D => ({ type: 'box', w: 5, d: 5, h: Math.max(5, D.h - 3), z: 0 })],
-  ['rleg', '┃', 'Yuvarlak ayak', 'Round leg', D => ({ type: 'cyl', w: 5, d: 5, h: Math.max(5, D.h - 3), z: 0 })],
-  ['top', '▬', 'Tabla', 'Top', D => ({ type: 'box', w: D.w, d: D.d, h: 3, z: Math.max(0, D.h - 3) })],
-  ['shelf', '☰', 'Raf', 'Shelf', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.max(5, D.d - 2), h: 2 })],
-  ['side', '▯', 'Yan panel', 'Side panel', D => ({ type: 'box', w: 2, d: D.d, h: D.h, x: -D.w / 2 + 1, z: 0 })],
-  ['back', '▤', 'Arka panel', 'Back panel', D => ({ type: 'box', w: D.w, d: 1.5, h: D.h, y: -D.d / 2 + 0.75, z: 0 })],
-  ['door', '🚪', 'Kapak', 'Door', D => ({ type: 'box', w: Math.max(5, D.w / 2 - 1), d: 2, h: Math.max(5, D.h * 0.8), y: D.d / 2 - 1, z: 0 })],
-  ['drawer', '🗄', 'Çekmece önü', 'Drawer front', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: 2, h: Math.min(15, D.h), y: D.d / 2 - 1 })],
-  ['handle', '╍', 'Kulp', 'Handle', D => ({ type: 'cyl', axis: 'x', w: Math.min(12, D.w), d: 1.5, h: 1.5, mat: 'metal', color: '#9aa4b0' })],
-  ['cushion', '🛋', 'Minder', 'Cushion', D => ({ type: 'box', w: Math.max(5, D.w * 0.9), d: Math.max(5, D.d * 0.8), h: Math.min(12, D.h), color: '#94a3b8' })],
-  ['glass', '◇', 'Cam', 'Glass pane', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: 1, h: Math.max(5, D.h * 0.6), mat: 'glass', color: '#a5d8f3' })],
-  ['mirror', '🪞', 'Ayna panel', 'Mirror pane', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.min(1, D.d), h: Math.max(5, D.h * 0.7), mat: 'mirror', color: '#dbeafe' })],
-  ['rmirror', '🪞', 'Yuvarlak ayna', 'Round mirror', D => { const s = Math.max(10, Math.min(D.w, D.h)); return { type: 'cyl', axis: 'y', w: s, d: Math.min(1, D.d), h: s, mat: 'mirror', color: '#dbeafe' }; }],
-  ['amirror', '🪞', 'Kemerli ayna', 'Arched mirror', D => { const w = Math.max(10, D.w - 4), h = Math.max(15, D.h - 4), md = Math.min(1, D.d); return { type: 'extrude', pts: archMirrorPts(w, h), h: md, rx: 270, mat: 'mirror', color: '#dbeafe' }; }],
+  ['box', '▭', 'Kutu', 'Box', 'صندوق', D => ({ type: 'box', w: Math.min(30, D.w), d: Math.min(30, D.d), h: Math.min(30, D.h) })],
+  ['cyl', '◯', 'Silindir', 'Cylinder', 'أسطوانة', D => ({ type: 'cyl', w: Math.min(20, D.w), d: Math.min(20, D.d), h: Math.min(30, D.h) })],
+  ['sphere', '●', 'Küre', 'Sphere', 'كرة', D => { const s = Math.min(20, D.w, D.d, D.h); return { type: 'sphere', w: s, d: s, h: s }; }],
+  ['rod', '━', 'Çubuk', 'Rod', 'قضيب', D => ({ type: 'cyl', axis: 'x', w: Math.max(5, D.w * 0.8), d: 3, h: 3 })],
+  ['leg', '▮', 'Ayak', 'Leg', 'رجل', D => ({ type: 'box', w: 5, d: 5, h: Math.max(5, D.h - 3), z: 0 })],
+  ['rleg', '┃', 'Yuvarlak ayak', 'Round leg', 'رجل دائرية', D => ({ type: 'cyl', w: 5, d: 5, h: Math.max(5, D.h - 3), z: 0 })],
+  ['top', '▬', 'Tabla', 'Top', 'سطح', D => ({ type: 'box', w: D.w, d: D.d, h: 3, z: Math.max(0, D.h - 3) })],
+  ['shelf', '☰', 'Raf', 'Shelf', 'رف', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.max(5, D.d - 2), h: 2 })],
+  ['side', '▯', 'Yan panel', 'Side panel', 'لوح جانبي', D => ({ type: 'box', w: 2, d: D.d, h: D.h, x: -D.w / 2 + 1, z: 0 })],
+  ['back', '▤', 'Arka panel', 'Back panel', 'لوح خلفي', D => ({ type: 'box', w: D.w, d: 1.5, h: D.h, y: -D.d / 2 + 0.75, z: 0 })],
+  ['door', '🚪', 'Kapak', 'Door', 'باب', D => ({ type: 'box', w: Math.max(5, D.w / 2 - 1), d: 2, h: Math.max(5, D.h * 0.8), y: D.d / 2 - 1, z: 0 })],
+  ['drawer', '🗄', 'Çekmece önü', 'Drawer front', 'واجهة درج', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: 2, h: Math.min(15, D.h), y: D.d / 2 - 1 })],
+  ['handle', '╍', 'Kulp', 'Handle', 'مقبض', D => ({ type: 'cyl', axis: 'x', w: Math.min(12, D.w), d: 1.5, h: 1.5, mat: 'metal', color: '#9aa4b0' })],
+  ['cushion', '🛋', 'Minder', 'Cushion', 'وسادة', D => ({ type: 'box', w: Math.max(5, D.w * 0.9), d: Math.max(5, D.d * 0.8), h: Math.min(12, D.h), color: '#94a3b8' })],
+  ['glass', '◇', 'Cam', 'Glass pane', 'لوح زجاج', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: 1, h: Math.max(5, D.h * 0.6), mat: 'glass', color: '#a5d8f3' })],
+  ['mirror', '🪞', 'Ayna panel', 'Mirror pane', 'لوح مرآة', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.min(1, D.d), h: Math.max(5, D.h * 0.7), mat: 'mirror', color: '#dbeafe' })],
+  ['rmirror', '🪞', 'Yuvarlak ayna', 'Round mirror', 'مرآة دائرية', D => { const s = Math.max(10, Math.min(D.w, D.h)); return { type: 'cyl', axis: 'y', w: s, d: Math.min(1, D.d), h: s, mat: 'mirror', color: '#dbeafe' }; }],
+  ['amirror', '🪞', 'Kemerli ayna', 'Arched mirror', 'مرآة مقوسة', D => { const w = Math.max(10, D.w - 4), h = Math.max(15, D.h - 4), md = Math.min(1, D.d); return { type: 'extrude', pts: archMirrorPts(w, h), h: md, rx: 270, mat: 'mirror', color: '#dbeafe' }; }],
   // ışık parçaları: eşya 3B'de ışık verir (ampul = her yöne, spot = aşağı koni, şerit LED = boyunca)
-  ['bulb', '💡', 'Ampul', 'Bulb', D => { const s = Math.max(2, Math.min(8, D.w, D.d, D.h)); return { type: 'sphere', w: s, d: s, h: s, color: '#fff7e0', light: 'point' }; }],
-  ['spot', '🔦', 'Spot ışık', 'Spotlight', D => { const h = Math.min(4, D.h); return { type: 'cyl', w: Math.min(8, D.w), d: Math.min(8, D.d), h, z: Math.max(0, D.h - h), color: '#fff7e0', light: 'spot' }; }],
-  ['ledstrip', '📏', 'Şerit LED', 'LED strip', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.min(1.5, D.d), h: Math.min(0.8, D.h), color: '#fff7e0', light: 'strip', lm: Math.max(100, Math.min(10000, Math.round((D.w - 4) * 8))) })],
+  ['bulb', '💡', 'Ampul', 'Bulb', 'لمبة', D => { const s = Math.max(2, Math.min(8, D.w, D.d, D.h)); return { type: 'sphere', w: s, d: s, h: s, color: '#fff7e0', light: 'point' }; }],
+  ['spot', '🔦', 'Spot ışık', 'Spotlight', 'سبوت', D => { const h = Math.min(4, D.h); return { type: 'cyl', w: Math.min(8, D.w), d: Math.min(8, D.d), h, z: Math.max(0, D.h - h), color: '#fff7e0', light: 'spot' }; }],
+  ['ledstrip', '📏', 'Şerit LED', 'LED strip', 'شريط LED', D => ({ type: 'box', w: Math.max(5, D.w - 4), d: Math.min(1.5, D.d), h: Math.min(0.8, D.h), color: '#fff7e0', light: 'strip', lm: Math.max(100, Math.min(10000, Math.round((D.w - 4) * 8))) })],
 ];
 const fsBlock = key => FS_BLOCKS.find(b => b[0] === key);
 const fsDirty = () => ui.pb && (JSON.stringify(ui.pb.d) !== ui.pb.orig || (ui.pb.name || '') !== (ui.pb.name0 || ''));
@@ -77,7 +77,7 @@ const fsRound = v => ui.pb && ui.pb.snap ? Math.round(v) : partR(v);
 /* --- parça grupları: aynı `gid`'i taşıyan parçalar stüdyoda birlikte seçilir / taşınır / döner.
    Grup kimliği parçanın kendisinde durur, böylece kaydetme / JSON / MCP turunda korunur; çizim onu yok sayar. --- */
 const pbGroupIds = () => { const out = []; for (const p of ui.pb.d.parts) if (p.gid && !out.includes(p.gid)) out.push(p.gid); return out; };
-const pbGroupLabel = gid => { const i = pbGroupIds().indexOf(gid); return i < 0 ? L('Grup', 'Group') : L(`Grup ${i + 1}`, `Group ${i + 1}`); };
+const pbGroupLabel = gid => { const i = pbGroupIds().indexOf(gid); return i < 0 ? L('Grup', 'Group', 'مجموعة') : L(`Grup ${i + 1}`, `Group ${i + 1}`, `مجموعة ${i + 1}`); };
 function pbSelSet() {
   const D = ui.pb && ui.pb.d, out = new Set();
   if (!D) return out;
@@ -124,13 +124,13 @@ function pbPruneGroups() {
 }
 function pbGroup() {
   const D = ui.pb.d, idx = pbSelIds().filter(i => D.parts[i]);
-  if (idx.length < 2) { toast(L('Gruplamak için en az 2 parça seçin (Ctrl / Shift + tık)', 'Select at least 2 parts to group (Ctrl / Shift + click)')); return; }
+  if (idx.length < 2) { toast(L('Gruplamak için en az 2 parça seçin (Ctrl / Shift + tık)', 'Select at least 2 parts to group (Ctrl / Shift + click)', 'حدّد جزأين على الأقل للتجميع (Ctrl / Shift + نقر)')); return; }
   const used = new Set(D.parts.map(p => p.gid).filter(Boolean)); let g; do { g = 'g' + uid(); } while (used.has(g));
   idx.forEach(i => { D.parts[i].gid = g; });
   pbPruneGroups(); // bir üyesi buraya taşınan eski grup tek parça kaldıysa dağılsın
   ui.pb.gsel = g; ui.pb.sel = idx[0]; ui.pb.multi = [];
   fsPush(); pbRedraw();
-  toast(L(`${idx.length} parça gruplandı – birlikte taşınır / döner`, `${idx.length} parts grouped – they move / rotate together`));
+  toast(L(`${idx.length} parça gruplandı – birlikte taşınır / döner`, `${idx.length} parts grouped – they move / rotate together`, `تم تجميع ${idx.length} أجزاء – تتحرك / تدور معًا`));
 }
 function pbUngroup() {
   const D = ui.pb.d, g = ui.pb.gsel; if (!g) return;
@@ -138,7 +138,7 @@ function pbUngroup() {
   D.parts.forEach(p => { if (p.gid === g) delete p.gid; });
   ui.pb.gsel = null;
   fsPush(); pbRedraw();
-  toast(L(`Grup çözüldü (${n} parça)`, `Group dissolved (${n} parts)`));
+  toast(L(`Grup çözüldü (${n} parça)`, `Group dissolved (${n} parts)`, `تم فك المجموعة (${n} أجزاء)`));
 }
 // oklar / PgUp / PgDn: seçili parçaları (grup ise hepsini) aynı adımda kaydır
 function pbNudge(axis, d) {
@@ -199,8 +199,8 @@ function pbStart(o) {
   let parts;
   if (has) parts = clonePlain(o.parts);
   else if (model) parts = model.parts;
-  else if (o.k === 'poly' && o.pts && o.pts.length >= 3) parts = [Object.assign(cleanPart({ type: 'extrude', pts: o.pts, h: o.h }), { name: L('gövde', 'body'), color: o.color })];
-  else parts = [cleanPart({ name: L('gövde', 'body'), type: o.k === 'round' ? 'cyl' : 'box', w: o.w, d: o.d, h: o.h, color: partHex(o.color) ? o.color : undefined })];
+  else if (o.k === 'poly' && o.pts && o.pts.length >= 3) parts = [Object.assign(cleanPart({ type: 'extrude', pts: o.pts, h: o.h }), { name: L('gövde', 'body', 'جسم'), color: o.color })];
+  else parts = [cleanPart({ name: L('gövde', 'body', 'جسم'), type: o.k === 'round' ? 'cyl' : 'box', w: o.w, d: o.d, h: o.h, color: partHex(o.color) ? o.color : undefined })];
   const b = has && o.pbase ? o.pbase : model || { w: o.w, d: o.d, h: o.h };
   fsInit(o.id, o.label || o.name || '', { w: partR(b.w), d: partR(b.d), h: partR(b.h), color: partHex(o.color) ? o.color : '#b08968', parts });
   if (model && model.off) ui.pb.off = model.off;
@@ -209,7 +209,7 @@ function pbStart(o) {
 function fsNew(tpl) {
   const t = FURN_TEMPLATES[tpl];
   const d = t ? { w: t.w, d: t.d, h: t.h, color: t.color, parts: t.parts(t.w, t.d, t.h).map(cleanPart) } : { w: 100, d: 60, h: 75, color: '#b08968', parts: [] };
-  fsInit(null, t ? L(t.tr, t.en) : L('Yeni mobilya', 'New furniture'), d);
+  fsInit(null, t ? L(t.tr, t.en, t.ar) : L('Yeni mobilya', 'New furniture', 'أثاث جديد'), d);
 }
 function fsInit(id, name, d) {
   const prevSnap = ui.pb ? ui.pb.snap : true;
@@ -234,24 +234,24 @@ function pbIssues() {
   const nm = (p, i) => `${i + 1}. ${esc(p.name || L(...PB_TYPES[p.type]))}`;
   D.parts.forEach((p, i) => {
     const b = bs[i];
-    if (b.x0 < -D.w / 2 - tol || b.x1 > D.w / 2 + tol || b.y0 < -D.d / 2 - tol || b.y1 > D.d / 2 + tol) out.push({ i, err: true, t: L(`${nm(p, i)}: kutunun dışına taşıyor`, `${nm(p, i)}: sticks out of the item box`) });
-    if (b.z0 < -tol) out.push({ i, err: true, t: L(`${nm(p, i)}: zeminin altında`, `${nm(p, i)}: below the floor`) });
-    if (b.z1 > D.h + tol) out.push({ i, err: true, t: L(`${nm(p, i)}: üstü ${partR(b.z1)} cm, öğe yüksekliği ${D.h} cm`, `${nm(p, i)}: top at ${partR(b.z1)} cm, item height ${D.h} cm`) });
+    if (b.x0 < -D.w / 2 - tol || b.x1 > D.w / 2 + tol || b.y0 < -D.d / 2 - tol || b.y1 > D.d / 2 + tol) out.push({ i, err: true, t: L(`${nm(p, i)}: kutunun dışına taşıyor`, `${nm(p, i)}: sticks out of the item box`, `${nm(p, i)}: يبرز خارج صندوق العنصر`) });
+    if (b.z0 < -tol) out.push({ i, err: true, t: L(`${nm(p, i)}: zeminin altında`, `${nm(p, i)}: below the floor`, `${nm(p, i)}: أسفل الأرضية`) });
+    if (b.z1 > D.h + tol) out.push({ i, err: true, t: L(`${nm(p, i)}: üstü ${partR(b.z1)} cm, öğe yüksekliği ${D.h} cm`, `${nm(p, i)}: top at ${partR(b.z1)} cm, item height ${D.h} cm`, `${nm(p, i)}: القمة عند ${partR(b.z1)} سم، ارتفاع العنصر ${D.h} سم`) });
     if (b.z0 > 0.5 && !bs.some((c, j) => j !== i && c.z1 >= b.z0 - 1 && c.z0 < b.z0 && c.x0 < b.x1 && c.x1 > b.x0 && c.y0 < b.y1 && c.y1 > b.y0))
-      out.push({ i, err: false, t: L(`${nm(p, i)}: havada duruyor (altında bir şey yok)`, `${nm(p, i)}: floats with nothing under it`) });
+      out.push({ i, err: false, t: L(`${nm(p, i)}: havada duruyor (altında bir şey yok)`, `${nm(p, i)}: floats with nothing under it`, `${nm(p, i)}: يطفو بلا شيء تحته`) });
   });
-  if (D.parts.length > PARTS_SOFT) out.push({ i: -1, err: false, t: L(`${D.parts.length} parça 3B için ağır; ${PARTS_SOFT} altında kalmaya çalışın`, `${D.parts.length} parts is heavy for 3D; try to stay under ${PARTS_SOFT}`) });
+  if (D.parts.length > PARTS_SOFT) out.push({ i: -1, err: false, t: L(`${D.parts.length} parça 3B için ağır; ${PARTS_SOFT} altında kalmaya çalışın`, `${D.parts.length} parts is heavy for 3D; try to stay under ${PARTS_SOFT}`, `${D.parts.length} جزء ثقيل على 3D؛ حاول البقاء دون ${PARTS_SOFT}`) });
   return out;
 }
 function pbMsgs() {
   const is = pbIssues(), n = ui.pb.d.parts.length;
-  if (!n) return `<div class="pb-msg warn">${L('Henüz parça yok: soldan bir yapı taşı sürükleyin ya da tıklayın', 'No parts yet: drag or click a building block on the left')}</div>`;
-  if (!is.length) return `<div class="pb-msg ok">✓ ${L(`Her şey yerinde · ${n} parça`, `All parts fit · ${n} part${n > 1 ? 's' : ''}`)}</div>`;
+  if (!n) return `<div class="pb-msg warn">${L('Henüz parça yok: soldan bir yapı taşı sürükleyin ya da tıklayın', 'No parts yet: drag or click a building block on the left', 'لا توجد أجزاء بعد: اسحب أو انقر على كتلة بناء من اليسار')}</div>`;
+  if (!is.length) return `<div class="pb-msg ok">✓ ${L(`Her şey yerinde · ${n} parça`, `All parts fit · ${n} part${n > 1 ? 's' : ''}`, `كل الأجزاء ملائمة · ${n} ${n > 1 ? 'أجزاء' : 'جزء'}`)}</div>`;
   return is.map(x => `<div class="pb-msg ${x.err ? 'err' : 'warn'}"${x.i >= 0 ? ` data-pbsel="${x.i}"` : ''}>${x.err ? '⚠' : '•'} ${x.t}</div>`).join('');
 }
 function pbList() {
   const D = ui.pb.d, multi = new Set(ui.pb.multi || []), gsel = ui.pb.gsel;
-  if (!D.parts.length) return `<p class="muted">${L('Henüz parça yok', 'No parts yet')}</p>`;
+  if (!D.parts.length) return `<p class="muted">${L('Henüz parça yok', 'No parts yet', 'لا توجد أجزاء بعد')}</p>`;
   const groups = new Map();
   D.parts.forEach((p, i) => { if (p.gid) { if (!groups.has(p.gid)) groups.set(p.gid, []); groups.get(p.gid).push(i); } });
   const item = i => {
@@ -264,7 +264,7 @@ function pbList() {
       if (done.has(p.gid)) return;
       done.add(p.gid);
       const ids = groups.get(p.gid);
-      out.push(`<button type="button" class="pb-grp${gsel === p.gid ? ' on' : ''}" data-pbgrp="${esc(p.gid)}"><span>👥 ${esc(pbGroupLabel(p.gid))}</span><small>${ids.length} ${L('parça', 'parts')}</small></button>`);
+      out.push(`<button type="button" class="pb-grp${gsel === p.gid ? ' on' : ''}" data-pbgrp="${esc(p.gid)}"><span>👥 ${esc(pbGroupLabel(p.gid))}</span><small>${ids.length} ${L('parça', 'parts', 'أجزاء')}</small></button>`);
       for (const j of ids) out.push(item(j));
     } else out.push(item(i));
   });
@@ -272,15 +272,15 @@ function pbList() {
 }
 // seçili parçanın ışık ayarları: tür (yok / ampul / spot / şerit LED), parlaklık, renk sıcaklığı ya da özel renk, spot açısı
 function pbLightFields(p) {
-  const q = partLightP(p), opts = Object.assign({ '': ['Yok', 'None'] }, PB_LIGHTS);
-  let h = `<h4>💡 ${L('Işık', 'Light')}</h4><label class="f"><span>${L('Işık verir', 'Gives light')}</span><select data-pf="light">${Object.entries(opts).map(([k, x]) => `<option value="${k}"${k === (p.light || '') ? ' selected' : ''}>${L(...x)}</option>`).join('')}</select></label>`;
+  const q = partLightP(p), opts = Object.assign({ '': ['Yok', 'None', 'بدون'] }, PB_LIGHTS);
+  let h = `<h4>💡 ${L('Işık', 'Light', 'إضاءة')}</h4><label class="f"><span>${L('Işık verir', 'Gives light', 'يعطي إضاءة')}</span><select data-pf="light">${Object.entries(opts).map(([k, x]) => `<option value="${k}"${k === (p.light || '') ? ' selected' : ''}>${L(...x)}</option>`).join('')}</select></label>`;
   if (!q) return h;
   const tones = Object.fromEntries(Object.entries(LIGHT_TONES).map(([k, v]) => [k, L(...v) + ' · ' + k + ' K'])); if (!tones[q.k]) tones[q.k] = q.k + ' K';
-  h += `<label class="f"><span>${L('Parlaklık (lm)', 'Brightness (lm)')}</span><input type="number" data-pf="lm" value="${q.lm}" min="${LIGHT_LM_MIN}" max="${LIGHT_LM_MAX}" step="50"></label>`
-    + `<label class="f"><span>${L('Işık rengi', 'Light colour')}</span><select data-pf="lk">${Object.entries(tones).map(([k, x]) => `<option value="${k}"${+k === q.k && !q.custom ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`
-    + `<label class="f"><span>${L('Özel renk', 'Custom colour')}</span><input type="color" data-pf="lcol" value="${q.col}"></label>`
-    + (q.kind === 'spot' ? `<label class="f"><span>${L('Işık açısı (°)', 'Beam angle (°)')}</span><input type="number" data-pf="beam" value="${q.beam}" min="${LIGHT_BEAM_MIN}" max="${LIGHT_BEAM_MAX}" step="5"></label>` : '')
-    + `<p class="muted fs-tip">${q.strip ? L('Şerit boyunca ışık verir; rafın altına, dolabın içine ya da TV arkasına koyun.', 'Lights along its length: put it under a shelf, inside a cabinet or behind a TV.') : q.kind === 'spot' ? L('Aşağı doğru ışık verir (parçanın alt yüzünden).', 'Shines downward (from the bottom of the part).') : L('Her yöne ışık verir.', 'Shines in every direction.')} ${L('3B\'de eşyaya tıklayınca açılır / kapanır.', 'Click the item in 3D to switch it on / off.')}</p>`;
+  h += `<label class="f"><span>${L('Parlaklık (lm)', 'Brightness (lm)', 'السطوع (lm)')}</span><input type="number" data-pf="lm" value="${q.lm}" min="${LIGHT_LM_MIN}" max="${LIGHT_LM_MAX}" step="50"></label>`
+    + `<label class="f"><span>${L('Işık rengi', 'Light colour', 'لون الإضاءة')}</span><select data-pf="lk">${Object.entries(tones).map(([k, x]) => `<option value="${k}"${+k === q.k && !q.custom ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`
+    + `<label class="f"><span>${L('Özel renk', 'Custom colour', 'لون مخصّص')}</span><input type="color" data-pf="lcol" value="${q.col}"></label>`
+    + (q.kind === 'spot' ? `<label class="f"><span>${L('Işık açısı (°)', 'Beam angle (°)', 'زاوية الحزمة (°)')}</span><input type="number" data-pf="beam" value="${q.beam}" min="${LIGHT_BEAM_MIN}" max="${LIGHT_BEAM_MAX}" step="5"></label>` : '')
+    + `<p class="muted fs-tip">${q.strip ? L('Şerit boyunca ışık verir; rafın altına, dolabın içine ya da TV arkasına koyun.', 'Lights along its length: put it under a shelf, inside a cabinet or behind a TV.', 'يضيء على طوله: ضعه تحت رف أو داخل خزانة أو خلف تلفاز.') : q.kind === 'spot' ? L('Aşağı doğru ışık verir (parçanın alt yüzünden).', 'Shines downward (from the bottom of the part).', 'يضيء للأسفل (من أسفل الجزء).') : L('Her yöne ışık verir.', 'Shines in every direction.', 'يضيء في كل الاتجاهات.')} ${L('3B\'de eşyaya tıklayınca açılır / kapanır.', 'Click the item in 3D to switch it on / off.', 'انقر على العنصر في 3D لتشغيله / إطفائه.')}</p>`;
   return h;
 }
 function pbFields() {
@@ -289,41 +289,41 @@ function pbFields() {
     const g = ui.pb.gsel;
     const names = ids.slice(0, 8).map(i => D.parts[i].name || L(...PB_TYPES[D.parts[i].type])).join(', ');
     const lk = pbLookOf(p || D.parts[ids[0]]), same = ids.every(i => (D.parts[i].mat || null) === lk.mat);
-    return pbPaintBar() + `<div class="pb-group"><h4>👥 ${g ? esc(pbGroupLabel(g)) : L('Seçim', 'Selection')} · ${ids.length} ${L('parça', 'parts')}</h4>`
+    return pbPaintBar() + `<div class="pb-group"><h4>👥 ${g ? esc(pbGroupLabel(g)) : L('Seçim', 'Selection', 'التحديد')} · ${ids.length} ${L('parça', 'parts', 'أجزاء')}</h4>`
       + `<p class="muted">${esc(names)}${ids.length > 8 ? '…' : ''}</p>`
-      + `<p class="muted fs-tip">${L('Grup birlikte taşınır ve döner. Tek parçayı düzenlemek için Alt + tıkla.', 'The group moves and rotates together. Alt + click a part to edit it alone.')}</p>`
-      + `<div class="row">${g ? `<button type="button" class="btn sm" data-pbact="ungroup">🔓 ${L('Grubu çöz', 'Ungroup')}</button>` : `<button type="button" class="btn sm primary" data-pbact="group">👥 ${L('Grupla', 'Group')}</button>`}</div>`
-      + `<label class="f"><span>${L('Renk (hepsi)', 'Colour (all)')}</span><input type="color" data-pfall="color" value="${lk.color}"></label>`
-      + `<label class="f"><span>${L('Yüzey (hepsi)', 'Finish (all)')}</span><select data-pfall="mat">${same ? '' : `<option value="" selected>— ${L('karışık', 'mixed')} —</option>`}${Object.entries(pbMatOpts()).map(([kk, x]) => `<option value="${kk}"${same && kk === (lk.mat || 'matte') ? ' selected' : ''}>${L(...x)}</option>`).join('')}</select></label>`
+      + `<p class="muted fs-tip">${L('Grup birlikte taşınır ve döner. Tek parçayı düzenlemek için Alt + tıkla.', 'The group moves and rotates together. Alt + click a part to edit it alone.', 'تتحرك المجموعة وتدور معًا. Alt + نقر على جزء لتعديله وحده.')}</p>`
+      + `<div class="row">${g ? `<button type="button" class="btn sm" data-pbact="ungroup">🔓 ${L('Grubu çöz', 'Ungroup', 'فك التجميع')}</button>` : `<button type="button" class="btn sm primary" data-pbact="group">👥 ${L('Grupla', 'Group', 'مجموعة')}</button>`}</div>`
+      + `<label class="f"><span>${L('Renk (hepsi)', 'Colour (all)', 'اللون (الكل)')}</span><input type="color" data-pfall="color" value="${lk.color}"></label>`
+      + `<label class="f"><span>${L('Yüzey (hepsi)', 'Finish (all)', 'التشطيب (الكل)')}</span><select data-pfall="mat">${same ? '' : `<option value="" selected>— ${L('karışık', 'mixed', 'مختلط')} —</option>`}${Object.entries(pbMatOpts()).map(([kk, x]) => `<option value="${kk}"${same && kk === (lk.mat || 'matte') ? ' selected' : ''}>${L(...x)}</option>`).join('')}</select></label>`
       + pbLookBtns()
-      + `<div class="row"><button type="button" class="btn sm" data-pbact="dup">⧉ ${L('Çoğalt', 'Duplicate')}</button><button type="button" class="btn sm" data-pbact="mirror">⇋ ${L('Aynala kopyala', 'Mirror copy')}</button><button type="button" class="btn sm" data-pbact="del">🗑 ${L('Sil', 'Delete')}</button></div></div>`;
+      + `<div class="row"><button type="button" class="btn sm" data-pbact="dup">⧉ ${L('Çoğalt', 'Duplicate', 'تكرار')}</button><button type="button" class="btn sm" data-pbact="mirror">⇋ ${L('Aynala kopyala', 'Mirror copy', 'نسخة معكوسة')}</button><button type="button" class="btn sm" data-pbact="del">🗑 ${L('Sil', 'Delete', 'حذف')}</button></div></div>`;
   }
-  if (!p) return pbPaintBar() + `<p class="muted">${L('Bir parça seçin ya da soldan ekleyin.', 'Select a part, or add one from the left.')}</p>`;
+  if (!p) return pbPaintBar() + `<p class="muted">${L('Bir parça seçin ya da soldan ekleyin.', 'Select a part, or add one from the left.', 'حدّد جزءًا، أو أضف واحدًا من اليسار.')}</p>`;
   const num = (lbl, k, v, o = {}) => `<label class="f"><span>${lbl}</span><input type="number" data-pf="${k}" value="${partR(v || 0)}" step="${o.step || 1}"${o.min !== undefined ? ` min="${o.min}"` : ''}></label>`;
   const pick = (lbl, k, v, map) => `<label class="f"><span>${lbl}</span><select data-pf="${k}">${Object.entries(map).map(([kk, x]) => `<option value="${kk}"${kk === v ? ' selected' : ''}>${L(...x)}</option>`).join('')}</select></label>`;
   const types = p.type === 'extrude' ? PB_TYPES : { box: PB_TYPES.box, cyl: PB_TYPES.cyl, sphere: PB_TYPES.sphere };
   const mirrorTip = p.mat === 'mirror'
-    ? `<p class="muted fs-tip">${p.type === 'sphere' ? L('Küre ayna 3B\'de krom görünür; düzlem yansıma için kutu, silindir ya da profil kullanın.', 'Spherical mirrors render as chrome in 3D; use a box, cylinder or outline for planar reflections.') : L('3B görünümde ve render\'da odayı gerçek yansıtır. Renk, aynaya ton (bronz, füme, altın…) verir.', 'Reflects the room in 3D and renders. Colour tints the mirror (bronze, smoke, gold…).')}</p>`
+    ? `<p class="muted fs-tip">${p.type === 'sphere' ? L('Küre ayna 3B\'de krom görünür; düzlem yansıma için kutu, silindir ya da profil kullanın.', 'Spherical mirrors render as chrome in 3D; use a box, cylinder or outline for planar reflections.', 'المرايا الكروية تظهر ككروم في 3D؛ استخدم صندوقًا أو أسطوانة أو مخططًا للانعكاسات المستوية.') : L('3B görünümde ve render\'da odayı gerçek yansıtır. Renk, aynaya ton (bronz, füme, altın…) verir.', 'Reflects the room in 3D and renders. Colour tints the mirror (bronze, smoke, gold…).', 'تعكس الغرفة في 3D والرندر. اللون يصبغ المرآة (برونزي، دخاني، ذهبي…).')}</p>`
     : '';
-  return pbPaintBar() + `<label class="f"><span>${L('Ad', 'Name')}</span><input type="text" data-pf="name" maxlength="40" value="${esc(p.name || '')}" placeholder="${L('ör. ayak', 'e.g. leg')}"></label>`
-    + pick(L('Şekil', 'Shape'), 'type', p.type, types)
-    + (p.type === 'cyl' ? pick(L('Duruş', 'Direction'), 'axis', p.axis || 'z', PB_AXES) : '')
-    + `<label class="f"><span>${L('Renk', 'Colour')}</span><input type="color" data-pf="color" value="${hex6(p.color || D.color)}"></label>`
-    + pick(L('Yüzey', 'Finish'), 'mat', p.mat || 'matte', pbMatOpts())
+  return pbPaintBar() + `<label class="f"><span>${L('Ad', 'Name', 'الاسم')}</span><input type="text" data-pf="name" maxlength="40" value="${esc(p.name || '')}" placeholder="${L('ör. ayak', 'e.g. leg', 'مثلًا: رجل')}"></label>`
+    + pick(L('Şekil', 'Shape', 'الشكل'), 'type', p.type, types)
+    + (p.type === 'cyl' ? pick(L('Duruş', 'Direction', 'الاتجاه'), 'axis', p.axis || 'z', PB_AXES) : '')
+    + `<label class="f"><span>${L('Renk', 'Colour', 'اللون')}</span><input type="color" data-pf="color" value="${hex6(p.color || D.color)}"></label>`
+    + pick(L('Yüzey', 'Finish', 'التشطيب'), 'mat', p.mat || 'matte', pbMatOpts())
     + mirrorTip
     + pbLookBtns()
     + pbLightFields(p)
-    + `<h4>${L('Konum (cm)', 'Position (cm)')}</h4>` + num(L('Sağa / sola (X)', 'Left / right (X)'), 'x', p.x) + num(L('İleri / geri (Y)', 'Back / front (Y)'), 'y', p.y)
-    + num(L('Yerden yükseklik', 'Height above floor'), 'z', p.z, { min: 0 })
-    + `<div class="row"><button type="button" class="btn sm" data-pbact="ontop" title="${L('Altındaki en yüksek parçanın üstüne koyar', 'Puts it on the highest part under it')}">⬆ ${L('Üstüne oturt', 'Sit on top')}</button><button type="button" class="btn sm" data-pbact="floor">⤓ ${L('Yere indir', 'Put on floor')}</button></div>`
-    + `<div class="row"><button type="button" class="btn sm" data-pbact="cx" title="${L('Sağ-sol ortaya al', 'Centre left / right')}">↔ ${L('Ortala', 'Centre')}</button><button type="button" class="btn sm" data-pbact="mirror" title="${L('Karşı tarafa aynalı bir kopya ekler (ör. ikinci ayak)', 'Adds a mirrored copy on the other side (e.g. the second leg)')}">⇋ ${L('Aynala kopyala', 'Mirror copy')}</button></div>`
-    + `<h4>${L('Ölçü (cm)', 'Size (cm)')}</h4>`
-    + num(L('Genişlik', 'Width'), 'w', p.w, { min: 0.1 }) + num(L('Derinlik', 'Depth'), 'd', p.d, { min: 0.1 })
-    + num(L('Yükseklik', 'Height'), 'h', p.h, { min: 0.1 })
-    + `<h4>${L('Döndürme (°)', 'Rotation (°)')}</h4>` + num(L('Döndür — dikey eksen (Z)', 'Turn — upright axis (Z)'), 'rot', p.rot, { step: 15 })
-    + num(L('Öne / arkaya yatır (X)', 'Tilt forward / back (X)'), 'rx', p.rx, { step: 15 }) + num(L('Yana yatır (Y)', 'Tilt sideways (Y)'), 'ry', p.ry, { step: 15 })
-    + `<div class="row"><button type="button" class="btn sm" data-pbact="rx90" title="${L('X ekseninde 90° yatırır', 'Tilts 90° about X')}">⤾ X 90°</button><button type="button" class="btn sm" data-pbact="ry90" title="${L('Y ekseninde 90° yatırır', 'Tilts 90° about Y')}">⤿ Y 90°</button>${partTilted(p) ? `<button type="button" class="btn sm" data-pbact="upright" title="${L('Yatırmayı sıfırlar', 'Clears the tilt')}">↺ ${L('Dik', 'Upright')}</button>` : ''}</div>`
-    + `<div class="row"><button type="button" class="btn sm" data-pbact="dup">⧉ ${L('Çoğalt', 'Duplicate')}</button><button type="button" class="btn sm" data-pbact="del">🗑 ${L('Parçayı sil', 'Delete part')}</button></div>`;
+    + `<h4>${L('Konum (cm)', 'Position (cm)', 'الموضع (سم)')}</h4>` + num(L('Sağa / sola (X)', 'Left / right (X)', 'يسار / يمين (X)'), 'x', p.x) + num(L('İleri / geri (Y)', 'Back / front (Y)', 'خلف / أمام (Y)'), 'y', p.y)
+    + num(L('Yerden yükseklik', 'Height above floor', 'الارتفاع عن الأرضية'), 'z', p.z, { min: 0 })
+    + `<div class="row"><button type="button" class="btn sm" data-pbact="ontop" title="${L('Altındaki en yüksek parçanın üstüne koyar', 'Puts it on the highest part under it', 'يضعه فوق أعلى جزء تحته')}">⬆ ${L('Üstüne oturt', 'Sit on top', 'وضع فوقه')}</button><button type="button" class="btn sm" data-pbact="floor">⤓ ${L('Yere indir', 'Put on floor', 'وضع على الأرضية')}</button></div>`
+    + `<div class="row"><button type="button" class="btn sm" data-pbact="cx" title="${L('Sağ-sol ortaya al', 'Centre left / right', 'توسيط يسار / يمين')}">↔ ${L('Ortala', 'Centre', 'توسيط')}</button><button type="button" class="btn sm" data-pbact="mirror" title="${L('Karşı tarafa aynalı bir kopya ekler (ör. ikinci ayak)', 'Adds a mirrored copy on the other side (e.g. the second leg)', 'يضيف نسخة معكوسة على الجانب الآخر (مثل الرجل الثانية)')}">⇋ ${L('Aynala kopyala', 'Mirror copy', 'نسخة معكوسة')}</button></div>`
+    + `<h4>${L('Ölçü (cm)', 'Size (cm)', 'المقاس (سم)')}</h4>`
+    + num(L('Genişlik', 'Width', 'العرض'), 'w', p.w, { min: 0.1 }) + num(L('Derinlik', 'Depth', 'العمق'), 'd', p.d, { min: 0.1 })
+    + num(L('Yükseklik', 'Height', 'الارتفاع'), 'h', p.h, { min: 0.1 })
+    + `<h4>${L('Döndürme (°)', 'Rotation (°)', 'الدوران (°)')}</h4>` + num(L('Döndür — dikey eksen (Z)', 'Turn — upright axis (Z)', 'دوران — المحور الرأسي (Z)'), 'rot', p.rot, { step: 15 })
+    + num(L('Öne / arkaya yatır (X)', 'Tilt forward / back (X)', 'إمالة للأمام / للخلف (X)'), 'rx', p.rx, { step: 15 }) + num(L('Yana yatır (Y)', 'Tilt sideways (Y)', 'إمالة جانبية (Y)'), 'ry', p.ry, { step: 15 })
+    + `<div class="row"><button type="button" class="btn sm" data-pbact="rx90" title="${L('X ekseninde 90° yatırır', 'Tilts 90° about X', 'يميل 90° حول X')}">⤾ X 90°</button><button type="button" class="btn sm" data-pbact="ry90" title="${L('Y ekseninde 90° yatırır', 'Tilts 90° about Y', 'يميل 90° حول Y')}">⤿ Y 90°</button>${partTilted(p) ? `<button type="button" class="btn sm" data-pbact="upright" title="${L('Yatırmayı sıfırlar', 'Clears the tilt', 'يمسح الإمالة')}">↺ ${L('Dik', 'Upright', 'قائم')}</button>` : ''}</div>`
+    + `<div class="row"><button type="button" class="btn sm" data-pbact="dup">⧉ ${L('Çoğalt', 'Duplicate', 'تكرار')}</button><button type="button" class="btn sm" data-pbact="del">🗑 ${L('Parçayı sil', 'Delete part', 'حذف الجزء')}</button></div>`;
 }
 
 /* --- 2B görünüşler: üstten (x, y), önden (x, −z), yandan (−y, −z); SVG birimi = cm --- */
@@ -499,8 +499,8 @@ function fsStartDrag(e, svg, view) {
 // yeni parça: bir yapı taşından, verilen noktaya (yoksa ortaya) — altındaki en yüksek parçanın üstüne oturur
 function fsAddBlock(key, at) {
   const D = ui.pb.d, blk = fsBlock(key); if (!blk) return;
-  if (D.parts.length >= PARTS_MAX) { toast(L(`En çok ${PARTS_MAX} parça`, `At most ${PARTS_MAX} parts`)); return; }
-  const def = blk[4](D), q = cleanPart(Object.assign({ name: L(blk[2], blk[3]).toLowerCase(), color: D.color }, def));
+  if (D.parts.length >= PARTS_MAX) { toast(L(`En çok ${PARTS_MAX} parça`, `At most ${PARTS_MAX} parts`, `${PARTS_MAX} جزء كحد أقصى`)); return; }
+  const def = blk[5](D), q = cleanPart(Object.assign({ name: L(blk[2], blk[3], blk[4]).toLowerCase(), color: D.color }, def));
   if (at) for (const k of ['x', 'y', 'z']) if (at[k] !== undefined) q[k] = fsRound(at[k]);
   if ((!at || at.z === undefined) && def.z === undefined) fsSitOnTop(q, D.parts); // ayak / panel zeminden, tabla kutunun üstünden başlar
   D.parts.push(q); ui.pb.sel = D.parts.length - 1; fsPush(); pbRedraw();
@@ -514,14 +514,14 @@ function fsSitOnTop(p, parts, below = Infinity) {
 function fsDrop(view, svg, e, key) {
   const [u, v] = fsPt(svg, e), [ax, bx, sa, sb] = FS_AX[view], at = {};
   at[ax] = u * sa; at[bx] = v * sb;
-  if (at.z !== undefined) { const D = ui.pb.d, blk = fsBlock(key); const h = blk ? cleanPart(blk[4](D)).h : 10; at.z = Math.max(0, at.z - h / 2); }
+  if (at.z !== undefined) { const D = ui.pb.d, blk = fsBlock(key); const h = blk ? cleanPart(blk[5](D)).h : 10; at.z = Math.max(0, at.z - h / 2); }
   fsAddBlock(key, at);
 }
 
 /* --- 3B görünüş: yörünge, parçaya tıkla = seç, sürükle = yatay taşı (Shift = yukarı / aşağı) --- */
 function fs3DInit() {
   const host = document.getElementById('fs3d'); if (!host) return;
-  if (typeof THREE === 'undefined' || !THREE.OrbitControls) { host.innerHTML = `<p class="muted fs-no3d">${L('3B kitaplığı yüklenemedi; 2B görünüşleri kullanın.', '3D library unavailable; use the 2D views.')}</p>`; return; }
+  if (typeof THREE === 'undefined' || !THREE.OrbitControls) { host.innerHTML = `<p class="muted fs-no3d">${L('3B kitaplığı yüklenemedi; 2B görünüşleri kullanın.', '3D library unavailable; use the 2D views.', 'مكتبة 3D غير متاحة؛ استخدم عروض 2D.')}</p>`; return; }
   const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   r.outputEncoding = THREE.sRGBEncoding; host.appendChild(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 20000);
@@ -620,35 +620,35 @@ function openStudio() {
   document.getElementById('fstudio')?.remove();
   ui.modal = 'parts'; document.body.classList.add('fs-open');
   const D = ui.pb.d, isNew = !ui.pb.id;
-  const tplOpts = Object.entries(FURN_TEMPLATES).map(([k, t]) => `<option value="${k}">${t.icon} ${L(t.tr, t.en)}</option>`).join('');
-  const blocks = FS_BLOCKS.map(([k, ic, tr, en]) => `<button type="button" class="fs-blk" draggable="true" data-blk="${k}" title="${L('Sürükleyip bir görünüşe bırakın ya da tıklayın', 'Drag onto a view, or click')}"><span>${ic}</span>${L(tr, en)}</button>`).join('');
+  const tplOpts = Object.entries(FURN_TEMPLATES).map(([k, t]) => `<option value="${k}">${t.icon} ${L(t.tr, t.en, t.ar)}</option>`).join('');
+  const blocks = FS_BLOCKS.map(([k, ic, tr, en, ar]) => `<button type="button" class="fs-blk" draggable="true" data-blk="${k}" title="${L('Sürükleyip bir görünüşe bırakın ya da tıklayın', 'Drag onto a view, or click', 'اسحب إلى العرض، أو انقر')}"><span>${ic}</span>${L(tr, en, ar)}</button>`).join('');
   const bf = (lbl, k) => `<label class="f"><span>${lbl}</span><input type="number" data-pbox="${k}" value="${partR(D[k])}" min="1" step="1"></label>`;
   const view = (v, cap) => `<div class="fs-v" data-view="${v}"><div class="fs-cap">${cap}</div><svg id="fsv-${v}" preserveAspectRatio="xMidYMid meet"></svg></div>`;
   const root = document.createElement('div'); root.id = 'fstudio'; root.className = 'fs';
   root.innerHTML = `<header class="fs-top">
-      <b class="fs-title">🧩 ${L('Mobilya stüdyosu', 'Furniture studio')}</b>
-      <input id="fsName" maxlength="60" value="${esc(ui.pb.name)}" placeholder="${L('Mobilya adı', 'Furniture name')}">
-      <button type="button" class="btn sm" data-fs="undo" title="${L('Geri al (Ctrl+Z)', 'Undo (Ctrl+Z)')}">↶</button><button type="button" class="btn sm" data-fs="redo" title="${L('Yinele (Ctrl+Y)', 'Redo (Ctrl+Y)')}">↷</button>
-      <select id="fsTpl" title="${L('Hazır bir mobilyadan başla', 'Start from a ready-made piece')}"><option value="">📐 ${L('Şablondan başla…', 'Start from a template…')}</option><option value="__empty">▢ ${L('Boş', 'Empty')}</option>${tplOpts}</select>
-      <label class="chk-pill"><input type="checkbox" id="fsSnap"${ui.pb.snap ? ' checked' : ''}> ${L('Yakala', 'Snap')}</label>
+      <b class="fs-title">🧩 ${L('Mobilya stüdyosu', 'Furniture studio', 'استوديو الأثاث')}</b>
+      <input id="fsName" maxlength="60" value="${esc(ui.pb.name)}" placeholder="${L('Mobilya adı', 'Furniture name', 'اسم قطعة الأثاث')}">
+      <button type="button" class="btn sm" data-fs="undo" title="${L('Geri al (Ctrl+Z)', 'Undo (Ctrl+Z)', 'تراجع (Ctrl+Z)')}">↶</button><button type="button" class="btn sm" data-fs="redo" title="${L('Yinele (Ctrl+Y)', 'Redo (Ctrl+Y)', 'إعادة (Ctrl+Y)')}">↷</button>
+      <select id="fsTpl" title="${L('Hazır bir mobilyadan başla', 'Start from a ready-made piece', 'ابدأ من قطعة جاهزة')}"><option value="">📐 ${L('Şablondan başla…', 'Start from a template…', 'ابدأ من قالب…')}</option><option value="__empty">▢ ${L('Boş', 'Empty', 'فارغ')}</option>${tplOpts}</select>
+      <label class="chk-pill"><input type="checkbox" id="fsSnap"${ui.pb.snap ? ' checked' : ''}> ${L('Yakala', 'Snap', 'التقاط')}</label>
       <span class="spacer"></span>
-      <button type="button" class="btn sm" data-fs="cancel">${L('İptal', 'Cancel')}</button>
-      <button type="button" class="btn sm" data-fs="publish" title="${L('Uygular, ⬡ Kütüphanem’e ekler ve topluluk mağazasında paylaşır', 'Applies, adds it to ⬡ My Library and shares it in the community store')}">🌐 ${L('Yayınla', 'Publish')}</button>
-      <button type="button" class="btn sm" data-fs="savelib" title="${L('Uygular ve ⬡ Kütüphanem’e ekler', 'Applies and adds it to ⬡ My Library')}">💾 ${L('Kütüphaneye kaydet', 'Save to library')}</button>
-      <button type="button" class="btn sm primary" data-fs="apply">✓ ${isNew ? L('Plana yerleştir', 'Place in plan') : L('Uygula', 'Apply')}</button>
+      <button type="button" class="btn sm" data-fs="cancel">${L('İptal', 'Cancel', 'إلغاء')}</button>
+      <button type="button" class="btn sm" data-fs="publish" title="${L('Uygular, ⬡ Kütüphanem’e ekler ve topluluk mağazasında paylaşır', 'Applies, adds it to ⬡ My Library and shares it in the community store', 'يطبّق ويضيفه إلى ⬡ مكتبتي ويشاركه في متجر المجتمع')}">🌐 ${L('Yayınla', 'Publish', 'نشر')}</button>
+      <button type="button" class="btn sm" data-fs="savelib" title="${L('Uygular ve ⬡ Kütüphanem’e ekler', 'Applies and adds it to ⬡ My Library', 'يطبّق ويضيفه إلى ⬡ مكتبتي')}">💾 ${L('Kütüphaneye kaydet', 'Save to library', 'حفظ في المكتبة')}</button>
+      <button type="button" class="btn sm primary" data-fs="apply">✓ ${isNew ? L('Plana yerleştir', 'Place in plan', 'وضع في المخطط') : L('Uygula', 'Apply', 'تطبيق')}</button>
     </header>
-    <aside class="fs-pal"><h4>${L('Yapı taşları', 'Building blocks')}</h4>${blocks}
-      <p class="muted fs-tip">${L('Sürükle: parçayı taşı. Mavi noktalar: boyut / döndür. Kenarlar yakındaki parçalara yapışır. Ctrl / Shift + tık: çoklu seçim, Ctrl+G: grupla, Ctrl+Shift+G: çöz, Alt + tık: gruptaki tek parça. Ok tuşları: 1 cm (Shift 10). Del: sil. Ctrl+D: çoğalt.', 'Drag a part to move it. Blue dots resize / rotate. Edges stick to nearby parts. Ctrl / Shift + click: multi-select, Ctrl+G: group, Ctrl+Shift+G: ungroup, Alt + click: one part in a group. Arrow keys: 1 cm (Shift 10). Del: delete. Ctrl+D: duplicate.')}</p></aside>
+    <aside class="fs-pal"><h4>${L('Yapı taşları', 'Building blocks', 'كتل البناء')}</h4>${blocks}
+      <p class="muted fs-tip">${L('Sürükle: parçayı taşı. Mavi noktalar: boyut / döndür. Kenarlar yakındaki parçalara yapışır. Ctrl / Shift + tık: çoklu seçim, Ctrl+G: grupla, Ctrl+Shift+G: çöz, Alt + tık: gruptaki tek parça. Ok tuşları: 1 cm (Shift 10). Del: sil. Ctrl+D: çoğalt.', 'Drag a part to move it. Blue dots resize / rotate. Edges stick to nearby parts. Ctrl / Shift + click: multi-select, Ctrl+G: group, Ctrl+Shift+G: ungroup, Alt + click: one part in a group. Arrow keys: 1 cm (Shift 10). Del: delete. Ctrl+D: duplicate.', 'اسحب جزءًا لتحريكه. النقاط الزرقاء تغيّر الحجم / تدور. الحواف تلتصق بالأجزاء القريبة. Ctrl / Shift + نقر: تحديد متعدد، Ctrl+G: تجميع، Ctrl+Shift+G: فك التجميع، Alt + نقر: جزء واحد في مجموعة. الأسهم: 1 سم (Shift 10). Del: حذف. Ctrl+D: تكرار.')}</p></aside>
     <main class="fs-views">
-      <div class="fs-v fs-3dv" data-view="3d"><div class="fs-cap">3B · ${L('döndür: boşluğu sürükle · parçayı sürükle: taşı (Shift: yukarı)', 'orbit: drag empty space · drag a part to move it (Shift: up / down)')}</div><div id="fs3d"></div></div>
-      ${view('top', L('Üstten', 'Top'))}${view('front', L('Önden', 'Front'))}${view('side', L('Yandan (ön ◀ ▶ arka)', 'Side (front ◀ ▶ back)'))}
+      <div class="fs-v fs-3dv" data-view="3d"><div class="fs-cap">3B · ${L('döndür: boşluğu sürükle · parçayı sürükle: taşı (Shift: yukarı)', 'orbit: drag empty space · drag a part to move it (Shift: up / down)', 'دوران: اسحب المساحة الفارغة · اسحب جزءًا لتحريكه (Shift: للأعلى / للأسفل)')}</div><div id="fs3d"></div></div>
+      ${view('top', L('Üstten', 'Top', 'علوي'))}${view('front', L('Önden', 'Front', 'أمامي'))}${view('side', L('Yandan (ön ◀ ▶ arka)', 'Side (front ◀ ▶ back)', 'جانبي (أمام ◀ ▶ خلف)'))}
     </main>
     <aside class="fs-side">
-      <h4>📦 ${L('Öğe kutusu (cm)', 'Item box (cm)')}</h4>
-      ${bf(L('Genişlik', 'Width'), 'w')}${bf(L('Derinlik', 'Depth'), 'd')}${bf(L('Yükseklik', 'Height'), 'h')}
-      <div class="row"><button type="button" class="btn sm" data-pbact="fit" title="${L('Kutuyu tüm parçaları alacak kadar büyütür / küçültür', 'Grows or shrinks the box to hold every part')}">📦 ${L('Kutuyu parçalara uydur', 'Fit box to parts')}</button></div>
+      <h4>📦 ${L('Öğe kutusu (cm)', 'Item box (cm)', 'صندوق العنصر (سم)')}</h4>
+      ${bf(L('Genişlik', 'Width', 'العرض'), 'w')}${bf(L('Derinlik', 'Depth', 'العمق'), 'd')}${bf(L('Yükseklik', 'Height', 'الارتفاع'), 'h')}
+      <div class="row"><button type="button" class="btn sm" data-pbact="fit" title="${L('Kutuyu tüm parçaları alacak kadar büyütür / küçültür', 'Grows or shrinks the box to hold every part', 'يكبّر أو يصغّر الصندوق ليحتوي كل الأجزاء')}">📦 ${L('Kutuyu parçalara uydur', 'Fit box to parts', 'ملاءمة الصندوق للأجزاء')}</button></div>
       <div id="pbMsg"></div>
-      <h4>🧩 ${L('Parçalar', 'Parts')}</h4><div id="pbList" class="pb-list"></div>
+      <h4>🧩 ${L('Parçalar', 'Parts', 'الأجزاء')}</h4><div id="pbList" class="pb-list"></div>
       <div id="pbFields"></div>
     </aside>`;
   document.body.appendChild(root);
@@ -670,13 +670,13 @@ function fsClose() {
   fs3DDispose(); document.getElementById('fstudio')?.remove(); document.body.classList.remove('fs-open');
 }
 async function fsCancel() {
-  if (fsDirty() && (await askConfirm(L('Uygulanmamış değişiklikler silinsin mi?', 'Discard the changes you have not applied?'), { ok: L('Değişiklikleri at', 'Discard'), danger: true })) !== true) return;
+  if (fsDirty() && (await askConfirm(L('Uygulanmamış değişiklikler silinsin mi?', 'Discard the changes you have not applied?', 'تجاهل التغييرات التي لم تطبّقها؟'), { ok: L('Değişiklikleri at', 'Discard', 'تجاهل'), danger: true })) !== true) return;
   closeModal();
 }
 // taslağı plana yazar: var olan öğe güncellenir, yeni mobilya görünümün ortasına yerleşir; toLib = kütüphaneye de ekle
 function pbApply(toLib) {
   const D = ui.pb.d, name = (ui.pb.name || '').trim().slice(0, 60);
-  if (pbIssues().some(x => x.err)) { toast(L('Önce ⚠ işaretli sorunları düzeltin (ya da 📦 Kutuyu parçalara uydur)', 'Fix the ⚠ problems first (or 📦 Fit box to parts)')); return; }
+  if (pbIssues().some(x => x.err)) { toast(L('Önce ⚠ işaretli sorunları düzeltin (ya da 📦 Kutuyu parçalara uydur)', 'Fix the ⚠ problems first (or 📦 Fit box to parts)', 'أصلح مشاكل ⚠ أولًا (أو 📦 ملاءمة الصندوق للأجزاء)')); return; }
   let o;
   if (ui.pb.id) {
     const f = find(ui.pb.id); if (!f) { closeModal(); return; }
@@ -690,9 +690,9 @@ function pbApply(toLib) {
       if (of.z) { const e = partR(furnElev(o) + of.z); if (e) o.elev = e; else delete o.elev; }
     }
   } else {
-    if (!D.parts.length) { toast(L('Önce birkaç parça ekleyin', 'Add a few parts first')); return; }
+    if (!D.parts.length) { toast(L('Önce birkaç parça ekleyin', 'Add a few parts first', 'أضف بعض الأجزاء أولًا')); return; }
     const c = view2DCenter();
-    o = { id: uid(), type: 'custom', name: name || L('Mobilya', 'Furniture'), icon: '🧩', k: 'rect', w: D.w, d: D.d, h: D.h, color: D.color, x: Math.round(c.x), y: Math.round(c.y), rot: 0, label: '' };
+    o = { id: uid(), type: 'custom', name: name || L('Mobilya', 'Furniture', 'أثاث'), icon: '🧩', k: 'rect', w: D.w, d: D.d, h: D.h, color: D.color, x: Math.round(c.x), y: Math.round(c.y), rot: 0, label: '' };
     F().furn.push(o);
   }
   if (D.parts.length) { o.parts = D.parts.map(cleanPart); o.pbase = { w: D.w, d: D.d, h: D.h }; o.partsV = PARTS_V; }
@@ -700,8 +700,8 @@ function pbApply(toLib) {
   const isNew = !ui.pb.id;
   if (toLib || isNew) { P.lib.presets = P.lib.presets || []; P.lib.presets.push(presetFromObj('furn', o, name || o.name)); }
   closeModal(); sel = [o.id]; commit(); refresh(); buildLib(); if (ui.view3d && T3) schedBuild3D();
-  toast(isNew ? L('Plana yerleştirildi ve ⬡ Kütüphanem’e eklendi', 'Placed in the plan and added to ⬡ My Library')
-    : toLib ? L('Uygulandı ve ⬡ Kütüphanem’e eklendi', 'Applied and added to ⬡ My Library') : L('Parçalar uygulandı (Ctrl+Z geri alır)', 'Parts applied (Ctrl+Z undoes)'));
+  toast(isNew ? L('Plana yerleştirildi ve ⬡ Kütüphanem’e eklendi', 'Placed in the plan and added to ⬡ My Library', 'وُضع في المخطط وأُضيف إلى ⬡ مكتبتي')
+    : toLib ? L('Uygulandı ve ⬡ Kütüphanem’e eklendi', 'Applied and added to ⬡ My Library', 'طُبّق وأُضيف إلى ⬡ مكتبتي') : L('Parçalar uygulandı (Ctrl+Z geri alır)', 'Parts applied (Ctrl+Z undoes)', 'طُبّقت الأجزاء (Ctrl+Z للتراجع)'));
   return o;
 }
 function fsAct(act) {
@@ -718,7 +718,7 @@ function fsAct(act) {
   if (act === 'ungroup') { pbUngroup(); return; }
   if (!ids.length || !p) return;
   if (act === 'dup' || act === 'mirror') {
-    if (D.parts.length + (group ? ids.length : 1) > PARTS_MAX) { toast(L(`En çok ${PARTS_MAX} parça`, `At most ${PARTS_MAX} parts`)); return; }
+    if (D.parts.length + (group ? ids.length : 1) > PARTS_MAX) { toast(L(`En çok ${PARTS_MAX} parça`, `At most ${PARTS_MAX} parts`, `${PARTS_MAX} جزء كحد أقصى`)); return; }
     if (group) { // grubun kopyası yeni bir grup olur (aynı gid'i paylaşır)
       const used = new Set(D.parts.map(q => q.gid).filter(Boolean)); let g; do { g = 'g' + uid(); } while (used.has(g));
       const off = Math.min(10, Math.max(...ids.map(i => D.parts[i].w)));
@@ -797,11 +797,11 @@ function fsWire(root) {
         if (!ui.pb) return;
         const tp = FURN_TEMPLATES[k];
         ui.pb.d = tp ? { w: tp.w, d: tp.d, h: tp.h, color: tp.color, parts: tp.parts(tp.w, tp.d, tp.h).map(cleanPart) } : { w: ui.pb.d.w, d: ui.pb.d.d, h: ui.pb.d.h, color: ui.pb.d.color, parts: [] };
-        if (tp && !ui.pb.id && (!ui.pb.name || ui.pb.name === ui.pb.name0)) { ui.pb.name = ui.pb.name0 = L(tp.tr, tp.en); const n = root.querySelector('#fsName'); if (n) n.value = ui.pb.name; }
+        if (tp && !ui.pb.id && (!ui.pb.name || ui.pb.name === ui.pb.name0)) { ui.pb.name = ui.pb.name0 = L(tp.tr, tp.en, tp.ar); const n = root.querySelector('#fsName'); if (n) n.value = ui.pb.name; }
         ui.pb.sel = ui.pb.d.parts.length ? 0 : -1; fsPush(); pbRedraw();
       };
       if (!ui.pb.d.parts.length) { use(); return; }
-      askConfirm(L('Şablon, şu anki parçaların yerini alsın mı? (Geri al ile dönebilirsiniz)', 'Replace the current parts with this template? (Undo brings them back)'), { ok: L('Değiştir', 'Replace') }).then(ok => { if (ok === true) use(); });
+      askConfirm(L('Şablon, şu anki parçaların yerini alsın mı? (Geri al ile dönebilirsiniz)', 'Replace the current parts with this template? (Undo brings them back)', 'استبدال الأجزاء الحالية بهذا القالب؟ (التراجع يعيدها)'), { ok: L('Değiştir', 'Replace', 'استبدال') }).then(ok => { if (ok === true) use(); });
       return;
     }
     const D = ui.pb.d, p = D.parts[ui.pb.sel];
@@ -861,12 +861,12 @@ function syncExportTitles() {
   const b = $('#bPng');
   if (b) {
     b.title = ui.view3d
-      ? L('3B render al (yüksek kalite) — Shift: hızlı görünüm', 'Render the 3D view (high quality) — Shift: quick capture')
+      ? L('3B render al (yüksek kalite) — Shift: hızlı görünüm', 'Render the 3D view (high quality) — Shift: quick capture', 'رندر عرض 3D (جودة عالية) — Shift: التقاط سريع')
       : ui.viewElev
-        ? L('Görünüş / kesiti PNG olarak kaydet', 'Save the elevation / section as a PNG')
-        : L('2B planı PNG olarak kaydet', 'Save the 2D plan as a PNG');
+        ? L('Görünüş / kesiti PNG olarak kaydet', 'Save the elevation / section as a PNG', 'حفظ الواجهة / المقطع بصيغة PNG')
+        : L('2B planı PNG olarak kaydet', 'Save the 2D plan as a PNG', 'حفظ مخطط 2D بصيغة PNG');
   }
   const s = $('#b3dShot');
-  if (s) s.title = L('🎬 Render al (PNG) — Shift: hızlı görünüm', '🎬 Render (PNG) — Shift: quick capture');
+  if (s) s.title = L('🎬 Render al (PNG) — Shift: hızlı görünüm', '🎬 Render (PNG) — Shift: quick capture', '🎬 رندر (PNG) — Shift: التقاط سريع');
 }
 

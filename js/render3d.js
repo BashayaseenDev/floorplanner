@@ -277,7 +277,7 @@ function toggleLight3D(o) {
   }
   if (litOn(o)) o.lon = 0; else delete o.lon;
   commit(); refresh(); build3D(true);
-  toast(litOn(o) ? L('💡 Işık açıldı', '💡 Light on') : L('Işık kapandı', 'Light off'));
+  toast(litOn(o) ? L('💡 Işık açıldı', '💡 Light on', '💡 المصباح مضاء') : L('Işık kapandı', 'Light off', 'المصباح مطفأ'));
 }
 function shadowLights(scene) {
   const out = [];
@@ -591,7 +591,7 @@ function sharpenCanvas(ctx, w, h, amount) {
 }
 
 function export3DRender(quick, opts) {
-  if (!ui.view3d || !T3) return toast(L('Önce 3B görünüme geçin', 'Switch to the 3D view first'));
+  if (!ui.view3d || !T3) return toast(L('Önce 3B görünüme geçin', 'Switch to the 3D view first', 'انتقل إلى عرض 3D أولًا'));
   if (ui.shot) return;                                    // guard against a double click
   ui.shot = true; lod3D(true); // uzaktaki eşya da tam ayrıntıyla
   const fast = () => render3DDataUrl();
@@ -600,19 +600,19 @@ function export3DRender(quick, opts) {
       // the real render: many jittered samples + a high-res shadow map
       let url = quick ? fast() : await render3DHQ(opts);
       if (!url || url.length < 100) {
-        toast(L('Yüksek kalite desteklenmiyor — hızlı görüntü alınıyor', 'High quality unavailable — saving a plain capture'));
+        toast(L('Yüksek kalite desteklenmiyor — hızlı görüntü alınıyor', 'High quality unavailable — saving a plain capture', 'الجودة العالية غير متاحة — جارٍ حفظ لقطة عادية'));
         url = fast();
       }
-      if (!url || url.length < 100) return toast(L('Render alınamadı', 'Could not capture the render'));
+      if (!url || url.length < 100) return toast(L('Render alınamadı', 'Could not capture the render', 'تعذّر التقاط الرندر'));
       const jpg = !quick && opts && opts.format === 'jpeg' && /^data:image\/jpeg/.test(url);
       const styled = opts && opts.style && opts.style !== 'realistic';
       const suffix = quick ? '-3d-view.png' : !styled && !jpg ? '-3d-render.png' : (styled ? '-3d-' + opts.style : '-3d-render') + (jpg ? '.jpg' : '.png');
       download(fname('png').replace(/\.png$/, suffix), dataUrlBlob(url));
       toast(quick
-        ? L('📸 Görünüm kaydedildi', '📸 View saved')
-        : L('🎬 Render kaydedildi (yüksek kalite)', '🎬 Render saved (high quality)'));
+        ? L('📸 Görünüm kaydedildi', '📸 View saved', '📸 تم حفظ العرض')
+        : L('🎬 Render kaydedildi (yüksek kalite)', '🎬 Render saved (high quality)', '🎬 تم حفظ الرندر (جودة عالية)'));
     } catch (e) {
-      toast(L('Render alınamadı: ', 'Could not capture the render: ') + (e && e.message || e));
+      toast(L('Render alınamadı: ', 'Could not capture the render: ', 'تعذّر التقاط الرندر: ') + (e && e.message || e));
     } finally { ui.shot = false; if (ui.view3d && T3 && ui.cut3d) { T3.cutDirty = true; req3D(); } }
   })();
 }
@@ -620,8 +620,8 @@ function export3DRender(quick, opts) {
 /* ---------- Render stüdyosu (issue #34) ----------
    render3DHQ() üzerine stil, güneş ve çözünürlük seçenekleri: gerçekçi (mevcut stüdyo), teknik (beyaz yüzey +
    siyah kenar), eskiz (teknik + kurşun kalem son işlem), kil (tek renk mat malzeme). Hepsi tarayıcıda, ek kütüphane yok. */
-const RENDER_STYLES = { realistic: ['🌅 Gerçekçi', '🌅 Realistic'], technical: ['📐 Gölgeli teknik', '📐 Shaded technical'], sketch: ['✏️ Kurşun kalem eskiz', '✏️ Pencil sketch'], clay: ['🏺 Beyaz kil', '🏺 White clay'], maquette: ['🏛 Maket', '🏛 Maquette'], toon: ['🖍 Çizgi film (toon)', '🖍 Toon / cel'] };
-const RENDER_BACKDROPS = { studio: ['⬜ Stüdyo', '⬜ Studio'], sky: ['🌤 Gökyüzü', '🌤 Sky'] };
+const RENDER_STYLES = { realistic: ['🌅 Gerçekçi', '🌅 Realistic', '🌅 واقعي'], technical: ['📐 Gölgeli teknik', '📐 Shaded technical', '📐 تقني مظلّل'], sketch: ['✏️ Kurşun kalem eskiz', '✏️ Pencil sketch', '✏️ رسم قلم رصاص'], clay: ['🏺 Beyaz kil', '🏺 White clay', '🏺 طين أبيض'], maquette: ['🏛 Maket', '🏛 Maquette', '🏛 مجسّم'], toon: ['🖍 Çizgi film (toon)', '🖍 Toon / cel', '🖍 كرتوني'] };
+const RENDER_BACKDROPS = { studio: ['⬜ Stüdyo', '⬜ Studio', '⬜ استوديو'], sky: ['🌤 Gökyüzü', '🌤 Sky', '🌤 سماء'] };
 /* ---------- Gökyüzü arka planı (issue #45) ----------
    Yalnızca render ve önizlemede: kamerayı ortalayan büyük bir küre + satır içi ShaderMaterial (resim dosyası,
    ek betik, Three.js eklentisi yok). Renkler güneş yüksekliğinden: öğlen mavi, alçak güneşte sıcak ufuk + parıltı.
@@ -681,7 +681,7 @@ function makeSky(sv, cam, fit) {
   const near = d + sz * 0.8, far = Math.min(17000, near + Math.max(5000, sz * 6));
   return { mesh, fog: new THREE.Fog(c.hor.clone(), near, Math.max(near + 1000, far)), horizon: c.hor.clone() };
 }
-const SUN_PRESETS = { morning: [['Sabah', 'Morning'], 100, 20], noon: [['Öğle', 'Noon'], 180, 68], golden: [['Altın saat', 'Golden hour'], 255, 12], dusk: [['Alacakaranlık (dış)', 'Dusk exterior'], 280, -3], nightIn: [['Gece (iç)', 'Night interior'], 215, -12] };
+const SUN_PRESETS = { morning: [['Sabah', 'Morning'], 100, 20], noon: [['Öğle', 'Noon', 'ظهرًا'], 180, 68], golden: [['Altın saat', 'Golden hour', 'الساعة الذهبية'], 255, 12], dusk: [['Alacakaranlık (dış)', 'Dusk exterior', 'غسق خارجي'], 280, -3], nightIn: [['Gece (iç)', 'Night interior', 'ليل داخلي'], 215, -12] };
 const RENDER_RES = { view: ['Ekran ×2–3', 'Viewport ×2–3', 0], hd: ['1080p (1920 px)', '1080p (1920 px)', 1920], qhd: ['2K (2560 px)', '2K (2560 px)', 2560], uhd: ['4K (3840 px)', '4K (3840 px)', 3840] };
 ui.studio = { style: 'realistic', az: 215, alt: 42, res: 'view', format: 'png', backdrop: null, mood: 'day' }; // backdrop null = stile göre (#45)
 const studioBackdrop = () => ui.studio.backdrop || (ui.studio.style === 'realistic' ? 'sky' : 'studio');
@@ -708,7 +708,7 @@ function setDayLights(on) {
     if (ui.live3d) applyLive3D();
     else { syncFixVisuals(lightsActive3D()); syncFixPool(); if (T3.fix && T3.fix.pts[0].parent === T3.scene) assignFixLights(); markShadows(); markScene3D(); req3D(); }
   }
-  toast(ui.dayLights ? L('💡 Gündüz ışıkları açık', '💡 Daytime lights on') : L('Gündüz ışıkları kapalı', 'Daytime lights off'));
+  toast(ui.dayLights ? L('💡 Gündüz ışıkları açık', '💡 Daytime lights on', '💡 الإضاءة النهارية مفعّلة') : L('Gündüz ışıkları kapalı', 'Daytime lights off', 'الإضاءة النهارية مطفأة'));
 }
 // 🌙 (#122): gece ↔ gündüz. Gece canlı gerçekçi görünümde olur (CAD 3B nötr kalır); açık değilse açılır. Gündüze dönünce önceki güneş geri gelir.
 function setNight3D(on) {
@@ -720,7 +720,7 @@ function setNight3D(on) {
   if (T3 && ui.view3d) { if (on) ensureFixPool(); applyLive3D(); assignFixLights(); }
   if (!on) ui.flash = false;
   syncNightUI();
-  toast(on ? L('🌙 Gece · ışıklar yanıyor (🌙 tekrar: gündüz)', '🌙 Night · the lights are on (🌙 again: day)') : L('☀ Gündüz', '☀ Day'));
+  toast(on ? L('🌙 Gece · ışıklar yanıyor (🌙 tekrar: gündüz)', '🌙 Night · the lights are on (🌙 again: day)', '🌙 ليل · المصابيح مضاءة (🌙 مجددًا: نهار)') : L('☀ Gündüz', '☀ Day', '☀ نهار'));
 }
 // 3B lamba görünümü: gündüz varsayılan kapalıyken ampuller sönük mat plastiğe döner, haleler gizlenir; gece / 💡 açıkken parlar
 function syncFixVisuals(on, S = T3 && T3.scene) {
@@ -764,7 +764,7 @@ function ensureFixPool() {
 // el feneri (#122): yürürken F; havuzun ilk spotu kameraya bağlanır (ışık sayısı değişmez)
 function toggleFlashlight() {
   ui.flash = !ui.flash; if (ui.flash) ensureFixPool(); assignFixLights(); req3D();
-  toast(ui.flash ? L('🔦 El feneri açık (F: kapat)', '🔦 Flashlight on (F: off)') : L('El feneri kapalı', 'Flashlight off'));
+  toast(ui.flash ? L('🔦 El feneri açık (F: kapat)', '🔦 Flashlight on (F: off)', '🔦 المصباح اليدوي مفعّل (F: إطفاء)') : L('El feneri kapalı', 'Flashlight off', 'المصباح اليدوي مطفأ'));
 }
 // kurşun kalem son işlemi: gri ton + kontrast + kağıt dokusu + hafif tarama
 function sketchFilter(cnv) {
@@ -778,20 +778,20 @@ function sketchFilter(cnv) {
 }
 function studioHtml(preview) {
   const st = ui.studio, opt = (m, v) => Object.entries(m).map(([k, x]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${L(x[0], x[1])}</option>`).join('');
-  return `<h2>🎨 ${L('Render stüdyosu', 'Render studio')} <button class="btn sm" data-close>✕</button></h2>
+  return `<h2>🎨 ${L('Render stüdyosu', 'Render studio', 'استوديو الرندر')} <button class="btn sm" data-close>✕</button></h2>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px">${Object.entries(RENDER_STYLES).map(([k, v]) => `<button class="btn sm${k === st.style ? ' primary' : ''}" data-rs-style="${k}">${L(...v)}</button>`).join('')}</div>
-    <div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span>${L('Arka plan', 'Backdrop')}</span>${Object.entries(RENDER_BACKDROPS).map(([k, v]) => `<button class="btn sm${k === studioBackdrop() ? ' primary' : ''}" data-rs-bg="${k}">${L(...v)}</button>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span>${L('Arka plan', 'Backdrop', 'الخلفية')}</span>${Object.entries(RENDER_BACKDROPS).map(([k, v]) => `<button class="btn sm${k === studioBackdrop() ? ' primary' : ''}" data-rs-bg="${k}">${L(...v)}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-bottom:8px">
-      <span>☀ ${L('Güneş yönü', 'Sun azimuth')}</span><input type="range" min="0" max="360" step="5" value="${st.az}" data-rs="az"><b>${st.az}°</b>
-      <span>⛰ ${L('Güneş yüksekliği', 'Sun altitude')}</span><input type="range" min="${SUN_ALT_MIN}" max="85" step="1" value="${st.alt}" data-rs="alt"><b>${st.alt}°</b>
+      <span>☀ ${L('Güneş yönü', 'Sun azimuth', 'سمت الشمس')}</span><input type="range" min="0" max="360" step="5" value="${st.az}" data-rs="az"><b>${st.az}°</b>
+      <span>⛰ ${L('Güneş yüksekliği', 'Sun altitude', 'ارتفاع الشمس')}</span><input type="range" min="${SUN_ALT_MIN}" max="85" step="1" value="${st.alt}" data-rs="alt"><b>${st.alt}°</b>
     </div>
     <div class="row" style="gap:6px;margin-bottom:8px">${Object.entries(SUN_PRESETS).map(([k, v]) => `<button class="btn sm" data-rs-sun="${k}">${L(...v[0])}</button>`).join('')}</div>
     ${siteSunHtml()}
-    <div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center" title="${L('Gerçekçi ve Maket stillerinde ışık dengesi', 'Light balance for the Realistic and Maquette styles')}"><span>${L('Atmosfer', 'Atmosphere')}</span>${Object.entries(RENDER_MOODS).map(([k, v]) => `<button class="btn sm${k === (st.mood || 'day') ? ' primary' : ''}" data-rs-mood="${k}">${L(...v)}</button>`).join('')}</div>
-    ${st.alt >= 6 ? `<div class="row" style="gap:8px;margin:0 0 8px"><label class="chk-pill"><input type="checkbox" data-rs="dayLights" ${ui.dayLights ? 'checked' : ''}> 💡 ${L('Gündüz ışıkları açık', 'Daytime lights on')}</label></div>` : ''}
-    <div class="row" style="gap:10px;margin-bottom:10px;flex-wrap:wrap"><label>${L('Çözünürlük', 'Resolution')} <select data-rs="res">${opt(RENDER_RES, st.res)}</select></label><label>${L('Biçim', 'Format')} <select data-rs="format"><option value="png" ${st.format === 'png' ? 'selected' : ''}>PNG</option><option value="jpeg" ${st.format === 'jpeg' ? 'selected' : ''}>JPEG</option></select></label></div>
-    <div class="rs-prev" style="background:${studioBackdrop() === 'sky' ? '#d6e8f5' : '#fff'};border-radius:8px;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden">${preview ? `<img src="${preview}" style="max-width:100%;max-height:40vh;display:block">` : `<span class="muted" style="color:#64748b">${L('Önizleme için 👁 Önizle', 'Press 👁 Preview to see it')}</span>`}</div>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-rs-go="preview">👁 ${L('Önizle', 'Preview')}</button><button class="btn sm primary" data-rs-go="render">🎬 ${L('Render al ve indir', 'Render & download')}</button></div>`;
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center" title="${L('Gerçekçi ve Maket stillerinde ışık dengesi', 'Light balance for the Realistic and Maquette styles', 'توازن الإضاءة للنمطين الواقعي والمجسم')}"><span>${L('Atmosfer', 'Atmosphere', 'الغلاف الجوي')}</span>${Object.entries(RENDER_MOODS).map(([k, v]) => `<button class="btn sm${k === (st.mood || 'day') ? ' primary' : ''}" data-rs-mood="${k}">${L(...v)}</button>`).join('')}</div>
+    ${st.alt >= 6 ? `<div class="row" style="gap:8px;margin:0 0 8px"><label class="chk-pill"><input type="checkbox" data-rs="dayLights" ${ui.dayLights ? 'checked' : ''}> 💡 ${L('Gündüz ışıkları açık', 'Daytime lights on', 'إضاءة نهارية مفعّلة')}</label></div>` : ''}
+    <div class="row" style="gap:10px;margin-bottom:10px;flex-wrap:wrap"><label>${L('Çözünürlük', 'Resolution', 'الدقة')} <select data-rs="res">${opt(RENDER_RES, st.res)}</select></label><label>${L('Biçim', 'Format', 'الصيغة')} <select data-rs="format"><option value="png" ${st.format === 'png' ? 'selected' : ''}>PNG</option><option value="jpeg" ${st.format === 'jpeg' ? 'selected' : ''}>JPEG</option></select></label></div>
+    <div class="rs-prev" style="background:${studioBackdrop() === 'sky' ? '#d6e8f5' : '#fff'};border-radius:8px;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden">${preview ? `<img src="${preview}" style="max-width:100%;max-height:40vh;display:block">` : `<span class="muted" style="color:#64748b">${L('Önizleme için 👁 Önizle', 'Press 👁 Preview to see it', 'اضغط 👁 معاينة لرؤيتها')}</span>`}</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-rs-go="preview">👁 ${L('Önizle', 'Preview', 'معاينة')}</button><button class="btn sm primary" data-rs-go="render">🎬 ${L('Render al ve indir', 'Render & download', 'رندر وتنزيل')}</button></div>`;
 }
 /* Konum, tarih ve saate göre güneş (#205). Konum + plan kuzeyi projede (P.site, SITE-SUN bloğu), tarih ve saat
    görünüm durumu (ui.studio.date / hour). Saat ya da tarih değişince güneş yönü / yüksekliği hesaplanır ve kaydırıcılar
@@ -804,22 +804,22 @@ function siteSunHtml() {
   const s = siteP(P), st = ui.studio, city = Object.keys(SITE_CITIES).find(k => SITE_CITIES[k][2] === s.lat && SITE_CITIES[k][3] === s.lon) || '';
   const num = (k, v, step, w) => `<input type="number" data-site="${k}" value="${v}" step="${step}" style="width:${w}px">`;
   const hr = st.hour != null ? st.hour : 12;
-  return `<details class="rs-site" ${st.siteOpen ? 'open' : ''} style="margin:0 0 10px"><summary>📍 ${L('Konum, tarih ve saat', 'Location, date and time')}${s.has ? ` <span class="muted">· ${esc(city ? L(SITE_CITIES[city][0], SITE_CITIES[city][1]) : s.lat + '°, ' + s.lon + '°')}</span>` : ''}</summary>
+  return `<details class="rs-site" ${st.siteOpen ? 'open' : ''} style="margin:0 0 10px"><summary>📍 ${L('Konum, tarih ve saat', 'Location, date and time', 'الموقع والتاريخ والوقت')}${s.has ? ` <span class="muted">· ${esc(city ? L(SITE_CITIES[city][0], SITE_CITIES[city][1]) : s.lat + '°, ' + s.lon + '°')}</span>` : ''}</summary>
     <div class="row" style="flex-wrap:wrap;gap:6px 10px;margin:8px 0;align-items:center">
-      <label>${L('Şehir', 'City')} <select data-site="city"><option value="">${s.has ? L('Özel', 'Custom') : '—'}</option>${Object.entries(SITE_CITIES).map(([k, v]) => `<option value="${k}" ${k === city ? 'selected' : ''}>${L(v[0], v[1])}</option>`).join('')}</select></label>
-      <label>${L('Enlem', 'Lat')} ${num('lat', s.lat, 0.01, 74)}</label><label>${L('Boylam', 'Lon')} ${num('lon', s.lon, 0.01, 78)}</label>
-      <label title="${L('Standart saatin UTC farkı (yaz saati ayrıca eklenir)', 'UTC offset of standard time (daylight saving is added on top)')}">UTC ${num('tz', s.tz, 0.5, 52)}</label>
-      <label>${L('Yaz saati', 'Daylight saving')} <select data-site="dst">${dstOpts(s.dst)}</select></label>
-      <label title="${L('Gerçek kuzeyin plan yukarısından saat yönünde açısı', 'True north, degrees clockwise from the top of the plan')}">${L('Kuzey', 'North')} ${num('north', s.north, 1, 58)}°</label>
+      <label>${L('Şehir', 'City', 'المدينة')} <select data-site="city"><option value="">${s.has ? L('Özel', 'Custom', 'مخصّص') : '—'}</option>${Object.entries(SITE_CITIES).map(([k, v]) => `<option value="${k}" ${k === city ? 'selected' : ''}>${L(v[0], v[1])}</option>`).join('')}</select></label>
+      <label>${L('Enlem', 'Lat', 'خط العرض')} ${num('lat', s.lat, 0.01, 74)}</label><label>${L('Boylam', 'Lon', 'خط الطول')} ${num('lon', s.lon, 0.01, 78)}</label>
+      <label title="${L('Standart saatin UTC farkı (yaz saati ayrıca eklenir)', 'UTC offset of standard time (daylight saving is added on top)', 'فرق التوقيت UTC للوقت القياسي (يُضاف التوقيت الصيفي فوقه)')}">UTC ${num('tz', s.tz, 0.5, 52)}</label>
+      <label>${L('Yaz saati', 'Daylight saving', 'التوقيت الصيفي')} <select data-site="dst">${dstOpts(s.dst)}</select></label>
+      <label title="${L('Gerçek kuzeyin plan yukarısından saat yönünde açısı', 'True north, degrees clockwise from the top of the plan', 'الشمال الحقيقي، بالدرجات باتجاه عقارب الساعة من أعلى المخطط')}">${L('Kuzey', 'North', 'الشمال')} ${num('north', s.north, 1, 58)}°</label>
     </div>
     <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center">
-      <span>📅 ${L('Tarih', 'Date')}</span><input type="date" data-rs="date" value="${esc(st.date || todayStr())}"><span></span>
-      <span>🕒 ${L('Saat', 'Time')}</span><input type="range" min="0" max="24" step="0.25" value="${hr}" data-rs="hour"><b>${fmtHour(hr)}</b>
+      <span>📅 ${L('Tarih', 'Date', 'التاريخ')}</span><input type="date" data-rs="date" value="${esc(st.date || todayStr())}"><span></span>
+      <span>🕒 ${L('Saat', 'Time', 'الوقت')}</span><input type="range" min="0" max="24" step="0.25" value="${hr}" data-rs="hour"><b>${fmtHour(hr)}</b>
     </div>
     <div class="row" style="gap:8px;margin-top:6px;align-items:center"><button class="btn sm" data-rs-anim>${studioAnimLabel()}</button><span class="muted" id="rsSunInfo"></span></div>
   </details>`;
 }
-const studioAnimLabel = () => (ui.studio.anim ? '⏸ ' + L('Durdur', 'Stop') : '▶ ' + L('Gölge çalışması (gün boyu)', 'Shadow study (whole day)'));
+const studioAnimLabel = () => (ui.studio.anim ? '⏸ ' + L('Durdur', 'Stop', 'إيقاف') : '▶ ' + L('Gölge çalışması (gün boyu)', 'Shadow study (whole day)', 'دراسة الظلال (يوم كامل)'));
 // saat / tarih / konumdan güneşi kur; kaydırıcıları ve etiketleri eşitle. final = bırakıldı (tam kurulum + gece kipi)
 function studioSunFromTime(final) {
   const st = ui.studio;
@@ -828,7 +828,7 @@ function studioSunFromTime(final) {
   const p = siteSun(siteP(P), st.date, st.hour); if (!p) return;
   st.az = Math.round(p.az); st.alt = Math.round(clamp(p.alt, SUN_ALT_MIN, 85) * 10) / 10;
   for (const k of ['az', 'alt']) { const el = document.querySelector(`#modal [data-rs="${k}"]`); if (el) { el.value = st[k]; if (el.nextElementSibling) el.nextElementSibling.textContent = Math.round(st[k]) + '°'; } }
-  const info = $('#rsSunInfo'); if (info) info.textContent = p.alt < 0 ? L('Güneş ufkun altında', 'Sun below the horizon') : `☀ ${Math.round(p.trueAz)}° · ${Math.round(p.alt)}°${p.dst ? L(' · yaz saati', ' · daylight saving') : ''}`;
+  const info = $('#rsSunInfo'); if (info) info.textContent = p.alt < 0 ? L('Güneş ufkun altında', 'Sun below the horizon', 'الشمس تحت الأفق') : `☀ ${Math.round(p.trueAz)}° · ${Math.round(p.alt)}°${p.dst ? L(' · yaz saati', ' · daylight saving', ' · التوقيت الصيفي') : ''}`;
   if (!final) { liveSunSoon(); return; }
   if (st.alt < 1) { st.mood = 'night'; ensureFixPool(); } else if (st.mood === 'night') st.mood = 'day';
   syncNightUI(); liveSunDone(); assignFixLights();
@@ -870,69 +870,69 @@ const txTargets = () => ui.txStudio ? [] : selObjs().filter(x => x.kind === 'roo
 const txDefName = s => L(...TEXGEN_PATTERNS[s.pattern]) + ' ' + (s.pattern === 'hex' ? s.w : s.w + '×' + s.h);
 // önizleme kutusu ≈ 2+ tekrar gösterir; w / h cm → px
 const txBg = (url, w, h) => { const k = 300 / Math.max(240, 2.2 * w); return `url('${url}') 0 0 / ${(w * k).toFixed(2)}px ${(h * k).toFixed(2)}px repeat`; };
-const TX_C2 = { tile: ['Derz rengi', 'Grout colour'], brick: ['Harç rengi', 'Mortar colour'], plank: ['Derz rengi', 'Seam colour'], basket: ['Derz rengi', 'Seam colour'], hex: ['Derz rengi', 'Grout colour'], checker: ['İkinci renk', 'Second colour'], terrazzo: ['Taneler', 'Chips'], stripe: ['İkinci renk', 'Second colour'] };
+const TX_C2 = { tile: ['Derz rengi', 'Grout colour', 'لون الروبة'], brick: ['Harç rengi', 'Mortar colour', 'لون المونة'], plank: ['Derz rengi', 'Seam colour', 'لون الدرزة'], basket: ['Derz rengi', 'Seam colour', 'لون الدرزة'], hex: ['Derz rengi', 'Grout colour', 'لون الروبة'], checker: ['İkinci renk', 'Second colour', 'اللون الثاني'], terrazzo: ['Taneler', 'Chips'], stripe: ['İkinci renk', 'Second colour', 'اللون الثاني'] };
 function texDialogHtml() {
   const t = txState(), n = txTargets().length;
-  const tabs = [['gen', L('🎨 Desen oluştur', '🎨 Create pattern')], ['up', L('🖼 Görsel yükle', '🖼 Upload image')], ['ai', L('🤖 AI ile', '🤖 With AI')]].filter(x => !ui.txStudio || x[0] !== 'ai');
+  const tabs = [['gen', L('🎨 Desen oluştur', '🎨 Create pattern', '🎨 إنشاء نقشة')], ['up', L('🖼 Görsel yükle', '🖼 Upload image', '🖼 رفع صورة')], ['ai', L('🤖 AI ile', '🤖 With AI', '🤖 بالذكاء الاصطناعي')]].filter(x => !ui.txStudio || x[0] !== 'ai');
   const num = (attr, k, v, lbl, o = {}) => `<label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${lbl}<input type="number" ${attr}="${k}" value="${v}" min="${o.min ?? 1}" max="${o.max ?? 500}" step="${o.step ?? 1}" style="width:90px"></label>`;
-  let h = `<h2>${L('Doku ekle', 'Add texture')} <button class="btn sm" data-close>✕</button></h2>
+  let h = `<h2>${L('Doku ekle', 'Add texture', 'إضافة خامة')} <button class="btn sm" data-close>✕</button></h2>
     <div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">${tabs.map(([k, v]) => `<button class="btn sm${k === t.mode ? ' primary' : ''}" data-tx-mode="${k}">${v}</button>`).join('')}</div>`;
   const nP = ui.txStudio ? ui.txStudio.length : 0;
   const nW = ui.txWall ? selObjs().filter(x => x.kind === 'wall').length : 0;
-  const target = nW ? `<p class="muted" style="margin:8px 0 0">${L(`Seçili ${nW} duvarın ${ui.txWall}. yüzüne uygulanır.`, `Will be applied to face ${ui.txWall} of the ${nW} selected wall(s).`)}</p>` : nP ? `<p class="muted" style="margin:8px 0 0">${L(`Stüdyoda seçili ${nP} parçaya uygulanır.`, `Will be applied to the ${nP} selected part(s) in the studio.`)}</p>`
-    : n ? `<p class="muted" style="margin:8px 0 0">${L(`Seçili ${n} oda / döşemeye uygulanır.`, `Will be applied to the ${n} selected room(s) / slab(s).`)}</p>` : '';
+  const target = nW ? `<p class="muted" style="margin:8px 0 0">${L(`Seçili ${nW} duvarın ${ui.txWall}. yüzüne uygulanır.`, `Will be applied to face ${ui.txWall} of the ${nW} selected wall(s).`, `سيُطبّق على الوجه ${ui.txWall} من ${nW} جدار محدّد.`)}</p>` : nP ? `<p class="muted" style="margin:8px 0 0">${L(`Stüdyoda seçili ${nP} parçaya uygulanır.`, `Will be applied to the ${nP} selected part(s) in the studio.`, `سيُطبّق على ${nP} جزء محدّد في الاستوديو.`)}</p>`
+    : n ? `<p class="muted" style="margin:8px 0 0">${L(`Seçili ${n} oda / döşemeye uygulanır.`, `Will be applied to the ${n} selected room(s) / slab(s).`, `سيُطبّق على ${n} غرفة / بلاطة محدّدة.`)}</p>` : '';
   if (t.mode === 'gen') {
     const s = t.spec, g = texGen(s), joint = !['checker', 'terrazzo', 'stripe'].includes(s.pattern);
-    const wl = s.pattern === 'terrazzo' ? L('Tekrar genişliği (cm)', 'Repeat width (cm)') : s.pattern === 'hex' ? L('Karo genişliği (cm)', 'Tile width (cm)') : s.pattern === 'stripe' ? L('Tekrar genişliği (cm)', 'Repeat width (cm)') : L('Birim genişliği (cm)', 'Unit width (cm)');
-    const hl = s.pattern === 'terrazzo' ? L('Tekrar yüksekliği (cm)', 'Repeat height (cm)') : s.pattern === 'stripe' ? L('Şerit genişliği (cm)', 'Stripe width (cm)') : L('Birim yüksekliği (cm)', 'Unit height (cm)');
+    const wl = s.pattern === 'terrazzo' ? L('Tekrar genişliği (cm)', 'Repeat width (cm)', 'عرض التكرار (سم)') : s.pattern === 'hex' ? L('Karo genişliği (cm)', 'Tile width (cm)', 'عرض البلاطة (سم)') : s.pattern === 'stripe' ? L('Tekrar genişliği (cm)', 'Repeat width (cm)', 'عرض التكرار (سم)') : L('Birim genişliği (cm)', 'Unit width (cm)', 'عرض الوحدة (سم)');
+    const hl = s.pattern === 'terrazzo' ? L('Tekrar yüksekliği (cm)', 'Repeat height (cm)', 'ارتفاع التكرار (سم)') : s.pattern === 'stripe' ? L('Şerit genişliği (cm)', 'Stripe width (cm)', 'عرض الشريط (سم)') : L('Birim yüksekliği (cm)', 'Unit height (cm)', 'ارتفاع الوحدة (سم)');
     h += `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${Object.entries(TEXGEN_PATTERNS).map(([k, v]) => `<button class="btn sm${k === s.pattern ? ' primary' : ''}" data-tx-pat="${k}">${L(...v)}</button>`).join('')}</div>
       <div id="txPrev" style="height:170px;border-radius:8px;border:1px solid var(--line);margin-bottom:6px;background:${txBg(texGenUrl(g.svg), g.w, g.h)}"></div>
-      <p class="muted" id="txInfo" style="margin:0 0 10px">${L('Bir tekrar', 'One repeat')}: ${g.w} × ${g.h} cm</p>
+      <p class="muted" id="txInfo" style="margin:0 0 10px">${L('Bir tekrar', 'One repeat', 'تكرار واحد')}: ${g.w} × ${g.h} cm</p>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${L('Renk', 'Colour')}<input type="color" data-tx="color" value="${s.color}"></label>
+        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${L('Renk', 'Colour', 'اللون')}<input type="color" data-tx="color" value="${s.color}"></label>
         <label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${L(...TX_C2[s.pattern])}<input type="color" data-tx="color2" value="${s.color2}"></label>
         ${num('data-tx', 'w', s.w, wl)}${s.pattern === 'hex' ? '' : num('data-tx', 'h', s.h, hl)}
-        ${joint ? num('data-tx', 'joint', s.joint, L('Derz (cm)', 'Joint (cm)'), { min: 0, max: 10, step: 0.1 }) : ''}
-        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${L('Ton farkı', 'Shade variation')}<input type="range" data-tx="vary" min="0" max="0.6" step="0.02" value="${s.vary}"></label>
-        <button class="btn sm" data-tx-seed title="${L('Ton dağılımını değiştir', 'Shuffle the shade pattern')}">🎲 ${L('Karıştır', 'Shuffle')}</button>
+        ${joint ? num('data-tx', 'joint', s.joint, L('Derz (cm)', 'Joint (cm)', 'الفاصل (سم)'), { min: 0, max: 10, step: 0.1 }) : ''}
+        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px">${L('Ton farkı', 'Shade variation', 'تباين الدرجات')}<input type="range" data-tx="vary" min="0" max="0.6" step="0.02" value="${s.vary}"></label>
+        <button class="btn sm" data-tx-seed title="${L('Ton dağılımını değiştir', 'Shuffle the shade pattern', 'خلط نمط الدرجات')}">🎲 ${L('Karıştır', 'Shuffle', 'خلط')}</button>
       </div>
-      <label style="display:flex;flex-direction:column;gap:2px;font-size:12px;margin-top:10px">${L('Ad', 'Name')}<input type="text" data-tx="name" value="${esc(s.name)}" placeholder="${esc(txDefName(s))}" maxlength="60"></label>
-      ${target}<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-tx-go>${L('＋ Dokuyu ekle', '＋ Add texture')}</button></div>`;
+      <label style="display:flex;flex-direction:column;gap:2px;font-size:12px;margin-top:10px">${L('Ad', 'Name', 'الاسم')}<input type="text" data-tx="name" value="${esc(s.name)}" placeholder="${esc(txDefName(s))}" maxlength="60"></label>
+      ${target}<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-tx-go>${L('＋ Dokuyu ekle', '＋ Add texture', '＋ إضافة خامة')}</button></div>`;
   } else if (t.mode === 'up') {
     const u = t.up;
-    if (!u) h += `<div data-tx-file style="border:2px dashed var(--line-strong);border-radius:10px;padding:34px 16px;text-align:center;cursor:pointer">📂 ${L('Bir görsel seç ya da buraya bırak', 'Choose an image or drop it here')}<br><span class="muted" style="font-size:12px">${L('Karo, parke, taş, halı fotoğrafı… (en uzun kenar 1024 px’e küçültülür)', 'A tile, parquet, stone or carpet photo… (scaled to 1024 px on the long side)')}</span></div>`;
+    if (!u) h += `<div data-tx-file style="border:2px dashed var(--line-strong);border-radius:10px;padding:34px 16px;text-align:center;cursor:pointer">📂 ${L('Bir görsel seç ya da buraya bırak', 'Choose an image or drop it here', 'اختر صورة أو أسقطها هنا')}<br><span class="muted" style="font-size:12px">${L('Karo, parke, taş, halı fotoğrafı… (en uzun kenar 1024 px’e küçültülür)', 'A tile, parquet, stone or carpet photo… (scaled to 1024 px on the long side)', 'صورة بلاط أو باركيه أو حجر أو سجاد… (تُضبط إلى 1024 px على الضلع الأطول)')}</span></div>`;
     else h += `<div id="txPrev" style="height:170px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px;background:${txBg(u.data, u.w, u.h)}"></div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1;min-width:150px">${L('Ad', 'Name')}<input type="text" data-txu="name" value="${esc(u.name)}" maxlength="60"></label>
-        ${num('data-txu', 'w', u.w, L('Tekrar genişliği (cm)', 'Repeat width (cm)'), { max: 5000 })}${num('data-txu', 'h', u.h, L('Tekrar yüksekliği (cm)', 'Repeat height (cm)'), { max: 5000 })}
-        <button class="btn sm" data-tx-file>📂 ${L('Başka görsel', 'Other image')}</button>
-      </div><p class="muted" style="margin:6px 0 0;font-size:12px">${L('Tekrar ölçüsü = görselin gerçekte kapladığı alan (ör. 4 karoluk bir fotoğraf için 120 × 120).', 'Repeat size = the real area the image covers (e.g. 120 × 120 for a photo of four 60 cm tiles).')}</p>
-      ${target}<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-tx-go>${L('＋ Dokuyu ekle', '＋ Add texture')}</button></div>`;
+        <label style="display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1;min-width:150px">${L('Ad', 'Name', 'الاسم')}<input type="text" data-txu="name" value="${esc(u.name)}" maxlength="60"></label>
+        ${num('data-txu', 'w', u.w, L('Tekrar genişliği (cm)', 'Repeat width (cm)', 'عرض التكرار (سم)'), { max: 5000 })}${num('data-txu', 'h', u.h, L('Tekrar yüksekliği (cm)', 'Repeat height (cm)', 'ارتفاع التكرار (سم)'), { max: 5000 })}
+        <button class="btn sm" data-tx-file>📂 ${L('Başka görsel', 'Other image', 'صورة أخرى')}</button>
+      </div><p class="muted" style="margin:6px 0 0;font-size:12px">${L('Tekrar ölçüsü = görselin gerçekte kapladığı alan (ör. 4 karoluk bir fotoğraf için 120 × 120).', 'Repeat size = the real area the image covers (e.g. 120 × 120 for a photo of four 60 cm tiles).', 'مقاس التكرار = المساحة الحقيقية التي تغطيها الصورة (مثل 120 × 120 لصورة أربع بلاطات 60 سم).')}</p>
+      ${target}<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-tx-go>${L('＋ Dokuyu ekle', '＋ Add texture', '＋ إضافة خامة')}</button></div>`;
   } else {
     const on = typeof brgConnected !== 'undefined' && brgConnected;
-    h += `<p style="margin:0 0 8px">${L('Dokuyu tarif et; bağlı AI ajanın onu desen üreticisiyle ya da kendi çizdiği bir görselle oluşturup projeye ekler', 'Describe the texture; your connected AI agent creates it with the pattern generator or an image it makes, and adds it to the project')}${n ? L(' ve seçili odaya / döşemeye uygular.', ' and applies it to the selected room / slab.') : '.'}</p>
-      <textarea data-tx="ai" rows="3" style="width:100%;box-sizing:border-box" placeholder="${L('ör. sıcak meşe balıksırtı parke, 10 × 60 cm tahtalar', 'e.g. warm oak herringbone parquet, 10 × 60 cm boards')}">${esc(t.ai)}</textarea>
-      ${on ? `<div class="row" style="gap:8px;margin-top:10px;align-items:center"><button class="btn primary" data-tx-ai>🤖 ${L('Ajana gönder', 'Send to agent')}</button><span class="muted" id="txAiMsg">${esc(t.aiMsg)}</span></div>`
-        : `<p class="muted" style="margin:10px 0 6px">${L('Bağlı bir AI ajanı yok. Kurulum bir kez yapılır; o zamana kadar “Desen oluştur” sekmesi çevrimdışı çalışır.', 'No AI agent is connected. Setup is a one-time step; until then the “Create pattern” tab works offline.')}</p><button class="btn sm" data-tx-aisetup>🤖 ${L('AI kurulumu…', 'Set up AI…')}</button>`}`;
+    h += `<p style="margin:0 0 8px">${L('Dokuyu tarif et; bağlı AI ajanın onu desen üreticisiyle ya da kendi çizdiği bir görselle oluşturup projeye ekler', 'Describe the texture; your connected AI agent creates it with the pattern generator or an image it makes, and adds it to the project', 'صِف الخامة؛ ينشئها وكيل الذكاء الاصطناعي المتصل بمولّد النقشات أو بصورة يصنعها ويضيفها للمشروع')}${n ? L(' ve seçili odaya / döşemeye uygular.', ' and applies it to the selected room / slab.', ' ويطبّقها على الغرفة / البلاطة المحدّدة.') : '.'}</p>
+      <textarea data-tx="ai" rows="3" style="width:100%;box-sizing:border-box" placeholder="${L('ör. sıcak meşe balıksırtı parke, 10 × 60 cm tahtalar', 'e.g. warm oak herringbone parquet, 10 × 60 cm boards', 'مثلًا: باركيه بلوط دافئ بنقشة متعرجة، ألواح 10 × 60 سم')}">${esc(t.ai)}</textarea>
+      ${on ? `<div class="row" style="gap:8px;margin-top:10px;align-items:center"><button class="btn primary" data-tx-ai>🤖 ${L('Ajana gönder', 'Send to agent', 'إرسال للوكيل')}</button><span class="muted" id="txAiMsg">${esc(t.aiMsg)}</span></div>`
+        : `<p class="muted" style="margin:10px 0 6px">${L('Bağlı bir AI ajanı yok. Kurulum bir kez yapılır; o zamana kadar “Desen oluştur” sekmesi çevrimdışı çalışır.', 'No AI agent is connected. Setup is a one-time step; until then the “Create pattern” tab works offline.', 'لا يوجد وكيل ذكاء اصطناعي متصل. الإعداد خطوة لمرة واحدة؛ وحتى ذلك الحين يعمل تبويب «إنشاء نقشة» دون إنترنت.')}</p><button class="btn sm" data-tx-aisetup>🤖 ${L('AI kurulumu…', 'Set up AI…', 'إعداد الذكاء الاصطناعي…')}</button>`}`;
   }
   return `<div class="txdlg">${h}</div>`;
 }
 function txRefreshPreview() {
   const t = txState(), el = $('#txPrev'); if (!el) return;
-  if (t.mode === 'gen') { const g = texGen(t.spec); el.style.background = txBg(texGenUrl(g.svg), g.w, g.h); const i = $('#txInfo'); if (i) i.textContent = `${L('Bir tekrar', 'One repeat')}: ${g.w} × ${g.h} cm`; }
+  if (t.mode === 'gen') { const g = texGen(t.spec); el.style.background = txBg(texGenUrl(g.svg), g.w, g.h); const i = $('#txInfo'); if (i) i.textContent = `${L('Bir tekrar', 'One repeat', 'تكرار واحد')}: ${g.w} × ${g.h} cm`; }
   else if (t.mode === 'up' && t.up) el.style.background = txBg(t.up.data, t.up.w, t.up.h);
 }
 function txLoadFile(file) {
-  if (!file || !/^image\//.test(file.type)) return toast(L('Bir görsel dosyası seçin', 'Choose an image file'));
+  if (!file || !/^image\//.test(file.type)) return toast(L('Bir görsel dosyası seçin', 'Choose an image file', 'اختر ملف صورة'));
   const r = new FileReader();
   r.onload = async () => {
     try {
       const img = await downscaleImage(r.result, TEX_MAX, file.type === 'image/png' ? 'image/png' : 'image/jpeg');
       txState().up = { data: img.data, iw: img.w, ih: img.h, name: file.name.replace(/\.[^.]+$/, '').slice(0, 60), w: 60, h: Math.max(1, Math.round(60 * img.h / img.w)) };
       openTexDialog('up');
-    } catch (er) { toast(L('Doku eklenemedi: ', 'Could not add texture: ') + er.message); }
+    } catch (er) { toast(L('Doku eklenemedi: ', 'Could not add texture: ', 'تعذّرت إضافة الخامة: ') + er.message); }
   };
-  r.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ') + file.name);
+  r.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ', 'تعذّرت قراءة الملف: ') + file.name);
   r.readAsDataURL(file);
 }
 function txPickFile() {
@@ -948,7 +948,7 @@ async function txAdd() {
     addTexture(s.name || txDefName(s), g.w, g.h, data);
   } else if (t.mode === 'up' && t.up) {
     const u = t.up, w = clamp(+u.w || 60, 1, 5000), h = clamp(+u.h || w, 1, 5000);
-    addTexture((u.name || '').trim() || L('Doku', 'Texture'), w, h, u.data); t.up = null;
+    addTexture((u.name || '').trim() || L('Doku', 'Texture', 'خامة'), w, h, u.data); t.up = null;
   } else return;
   closeModal();
 }
@@ -960,9 +960,9 @@ async function txAskAi() {
   try {
     const res = await brgFetch('/__requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }, 5000);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    t.ai = ''; t.aiMsg = L('Gönderildi ✓ — ajan dokuyu ekleyince burada görünür', 'Sent ✓ — the texture appears here when the agent adds it');
+    t.ai = ''; t.aiMsg = L('Gönderildi ✓ — ajan dokuyu ekleyince burada görünür', 'Sent ✓ — the texture appears here when the agent adds it', 'تم الإرسال ✓ — تظهر الخامة هنا عندما يضيفها الوكيل');
     if (typeof brgRefreshPending === 'function') brgRefreshPending();
-  } catch (e) { t.aiMsg = L('Gönderilemedi — köprü kapalı', 'Could not send — bridge offline'); }
+  } catch (e) { t.aiMsg = L('Gönderilemedi — köprü kapalı', 'Could not send — bridge offline', 'تعذّر الإرسال — الجسر غير متصل'); }
   if (ui.modal === 'tex') openTexDialog();
 }
 $('#modal').addEventListener('input', e => {

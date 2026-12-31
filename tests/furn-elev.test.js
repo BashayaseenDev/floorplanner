@@ -122,7 +122,7 @@ test('(4) source wiring checks with loose regexes', () => {
   // panel field elev is shown for every item; stairs / ramps call it "Start level" (#137)
   assert.match(
     src,
-    /'Start level \(cm\)'\) : L\('Yerden yükseklik \(cm\)', 'Height above floor \(cm\)'\), 'furn', 'elev'/,
+    /'Start level \(cm\)', '[^']*'\) : L\('Yerden yükseklik \(cm\)', 'Height above floor \(cm\)', '[^']*'\), 'furn', 'elev'/,
     'panel field elev must be shown, labelled "Start level" for stairs and ramps'
   );
 

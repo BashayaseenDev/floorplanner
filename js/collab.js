@@ -168,14 +168,14 @@ function collabViewerToast() {
   const now = Date.now();
   if (now - collab.lastRoToastAt < 1800) return;
   collab.lastRoToastAt = now;
-  toast(L('👁 Salt okunur mod — değişiklik yapılamaz', '👁 View-only mode — editing is disabled'));
+  toast(L('👁 Salt okunur mod — değişiklik yapılamaz', '👁 View-only mode — editing is disabled', '👁 وضع العرض فقط — التعديل معطّل'));
 }
 
 function collabStopFollow(notify = true) {
   if (!collab.followId || collab.followApplying) return;
   collab.followId = '';
   if (ui.modal === 'collab') collabRefreshPeersDom();
-  if (notify) toast(L('Takip bırakıldı', 'Stopped following'));
+  if (notify) toast(L('Takip bırakıldı', 'Stopped following', 'توقفت المتابعة'));
 }
 
 function collabComputeFollow(peer, floors, curFi, minZoom, maxZoom) {
@@ -282,19 +282,19 @@ function collabRenderUI() {
   const n = collab.peers.size + (collab.room ? 1 : 0);
   if (!collab.room) {
     b.dataset.st = '';
-    b.textContent = L('👥 Canlı', '👥 Live');
-    b.title = L('Canlı birlikte düzenleme başlat veya katıl', 'Start or join live collaboration');
+    b.textContent = L('👥 Canlı', '👥 Live', '👥 مباشر');
+    b.title = L('Canlı birlikte düzenleme başlat veya katıl', 'Start or join live collaboration', 'بدء أو الانضمام لتعاون مباشر');
     return;
   }
   if (collab.role === 'viewer') {
     b.dataset.st = collab.status === 'warn' ? 'warn' : 'view';
-    b.textContent = L(`👁 Salt okunur (${n})`, `👁 View-only (${n})`);
-    b.title = L(`Salt okunur oturum — ${n} kişi bağlı`, `View-only session — ${n} people connected`);
+    b.textContent = L(`👁 Salt okunur (${n})`, `👁 View-only (${n})`, `👁 عرض فقط (${n})`);
+    b.title = L(`Salt okunur oturum — ${n} kişi bağlı`, `View-only session — ${n} people connected`, `جلسة عرض فقط — ${n} متصل`);
     return;
   }
   b.dataset.st = collab.status === 'warn' ? 'warn' : collab.status === 'busy' ? 'busy' : 'ok';
-  b.textContent = L(`👥 Canlı (${n})`, `👥 Live (${n})`);
-  b.title = L(`Canlı oturumda ${n} kişi bağlı`, `${n} people in live session`);
+  b.textContent = L(`👥 Canlı (${n})`, `👥 Live (${n})`, `👥 مباشر (${n})`);
+  b.title = L(`Canlı oturumda ${n} kişi bağlı`, `${n} people in live session`, `${n} أشخاص في الجلسة المباشرة`);
 }
 
 function collabSend(obj) {
@@ -322,7 +322,7 @@ function collabSendBgAsset(bg) {
   bg = bgInline(bg); if (!bg) return; // görsel henüz yüklenmedi
   const raw = JSON.stringify(bg);
   if (raw.length > COLLAB_MAX_ASSET) {
-    toast(L('Arka plan görseli canlı aktarım için çok büyük (> 400 KB)', 'Background image is too large to sync live (> 400 KB)'));
+    toast(L('Arka plan görseli canlı aktarım için çok büyük (> 400 KB)', 'Background image is too large to sync live (> 400 KB)', 'صورة الخلفية كبيرة جدًا للمزامنة المباشرة (> 400 KB)'));
     return;
   }
   collabSend({ type: 'asset', kind: 'bg', data: bg });
@@ -331,7 +331,7 @@ function collabSendBgAsset(bg) {
 function collabSendTexAsset(id, data) {
   if (!collab.room || collab.role !== 'editor' || !collab.ws || collab.ws.readyState !== 1) return;
   if (!data || data.length > COLLAB_MAX_ASSET) {
-    toast(L('Özel doku canlı aktarım için çok büyük (> 400 KB)', 'Custom texture is too large to sync live (> 400 KB)'));
+    toast(L('Özel doku canlı aktarım için çok büyük (> 400 KB)', 'Custom texture is too large to sync live (> 400 KB)', 'الخامة المخصّصة كبيرة جدًا للمزامنة المباشرة (> 400 KB)'));
     return;
   }
   if (collabSend({ type: 'asset', kind: 'tex', id, data })) collab.sentTexIds.add(id);
@@ -381,8 +381,8 @@ function collabSoftLockWarn(ids) {
   const now = Date.now();
   if (now - collab.lastWarnAt < 2500) return;
   collab.lastWarnAt = now;
-  const nm = hit.peer.name || L('Başka bir kullanıcı', 'Another user');
-  toast(L(`⚠ ${nm} şu an bu nesneyi düzenliyor`, `⚠ ${nm} is currently editing this object`));
+  const nm = hit.peer.name || L('Başka bir kullanıcı', 'Another user', 'مستخدم آخر');
+  toast(L(`⚠ ${nm} şu an bu nesneyi düzenliyor`, `⚠ ${nm} is currently editing this object`, `⚠ ${nm} يعدّل هذا العنصر حاليًا`));
 }
 
 function collabSendDrag(ids, dx = 0, dy = 0, force = false) {
@@ -631,12 +631,12 @@ function collabOverlaySvg(C, z) {
         }
       }
       if (lockedLabelAt) {
-        const nm = esc(peer.name || L('Misafir', 'Guest'));
+        const nm = esc(peer.name || L('Misafir', 'Guest', 'ضيف'));
         out += `<text x="${lockedLabelAt.x}" y="${lockedLabelAt.y}" font-size="${10 / z}" font-weight="600" fill="${col}" stroke="${C.halo}" stroke-width="${2.5 / z}" paint-order="stroke" pointer-events="none">🔒 ${nm}</text>`;
       }
       if (typeof peer.x === 'number' && typeof peer.y === 'number') {
         const x = peer.x, y = peer.y, s = 1 / z;
-        const label = esc(peer.name || L('Misafir', 'Guest'));
+        const label = esc(peer.name || L('Misafir', 'Guest', 'ضيف'));
         out += `<path d="M${x} ${y} l${12 * s} ${5 * s} l${-5 * s} ${2 * s} l${-2 * s} ${5 * s} Z" fill="${col}" stroke="${C.halo}" stroke-width="${1.5 * s}" stroke-linejoin="round" pointer-events="none"/>`;
         out += `<text x="${x + 13 * s}" y="${y + 15 * s}" font-size="${11 * s}" font-weight="600" fill="${col}" stroke="${C.halo}" stroke-width="${3 * s}" paint-order="stroke" pointer-events="none">${label}</text>`;
       }
@@ -646,7 +646,7 @@ function collabOverlaySvg(C, z) {
       const r = WALK.r, len = 110, sp = 0.45, a = wk.yaw, p = (t, d) => `${wk.x + Math.cos(t) * d} ${wk.y + Math.sin(t) * d}`;
       out += `<path d="M${wk.x} ${wk.y} L${p(a - sp, len)} L${p(a + sp, len)} Z" fill="${col}" fill-opacity=".16" stroke="none" pointer-events="none"/>`;
       out += `<circle cx="${wk.x}" cy="${wk.y}" r="${r}" fill="${col}" stroke="${C.halo}" stroke-width="${2 / z}" pointer-events="none"/>`;
-      out += `<text x="${wk.x + r + 4 / z}" y="${wk.y - r}" font-size="${11 / z}" font-weight="600" fill="${col}" stroke="${C.halo}" stroke-width="${3 / z}" paint-order="stroke" pointer-events="none">👁 ${esc(peer.name || L('Misafir', 'Guest'))}</text>`;
+      out += `<text x="${wk.x + r + 4 / z}" y="${wk.y - r}" font-size="${11 / z}" font-weight="600" fill="${col}" stroke="${C.halo}" stroke-width="${3 / z}" paint-order="stroke" pointer-events="none">👁 ${esc(peer.name || L('Misafir', 'Guest', 'ضيف'))}</text>`;
     }
   }
   return out;
@@ -689,7 +689,7 @@ function collabAvatarMesh(peer) {
   part(geo.sph, mats[2], 23, 26, 23, 0, 159, 0); // baş
   part(geo.box, mats[1], 8, 6, 16, 11, 162, 0); // yüzün baktığı yön (gözlük şeridi)
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
-  const cx = cv.getContext('2d'), nm = '👁 ' + (peer.name || L('Misafir', 'Guest'));
+  const cx = cv.getContext('2d'), nm = '👁 ' + (peer.name || L('Misafir', 'Guest', 'ضيف'));
   cx.font = '600 30px system-ui, sans-serif'; const tw = Math.min(244, cx.measureText(nm).width + 28);
   cx.fillStyle = col; cx.beginPath(); if (cx.roundRect) cx.roundRect((256 - tw) / 2, 8, tw, 48, 24); else cx.rect((256 - tw) / 2, 8, tw, 48); cx.fill();
   cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(nm, 128, 33, 230);
@@ -739,12 +739,12 @@ function collabStart() {
 
 function collabJoin(roomId, opts = {}) {
   const id = String(roomId || '').trim();
-  if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) { toast(L('Geçersiz oda kodu', 'Invalid room ID')); return; }
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) { toast(L('Geçersiz oda kodu', 'Invalid room ID', 'معرّف غرفة غير صالح')); return; }
   const vt = opts.viewToken || '';
   const ek = vt ? '' : (opts.editKey || (collab.room === id ? collab.editKey : '') || '');
   const url = collabEndpoint(id, PRESENCE_URL, location, vt, ek);
   if (!url || typeof WebSocket !== 'function') {
-    toast(L('Canlı düzenleme sunucusu bu adreste etkin değil', 'Live collaboration server is not configured for this address'));
+    toast(L('Canlı düzenleme sunucusu bu adreste etkin değil', 'Live collaboration server is not configured for this address', 'خادم التعاون المباشر غير مهيّأ لهذا العنوان'));
     return;
   }
   if (collab.room && collab.room !== id) collabLeave(true);
@@ -811,7 +811,7 @@ function collabConnect(url, opts = {}) {
         collab.editKey = msg.editKey; // reconnects must present the key, or the room would make us view-only
         collab.url = collabEndpoint(collab.room, PRESENCE_URL, location, '', collab.editKey) || collab.url;
       }
-      if (msg.needKey) toast(L('Bu link düzenleme anahtarı içermiyor: salt okunur katıldınız. Düzenlemek için güncel düzenleme linkini isteyin.', 'This link has no edit key, so you joined view-only. Ask for the current edit link to make changes.'));
+      if (msg.needKey) toast(L('Bu link düzenleme anahtarı içermiyor: salt okunur katıldınız. Düzenlemek için güncel düzenleme linkini isteyin.', 'This link has no edit key, so you joined view-only. Ask for the current edit link to make changes.', 'هذا الرابط بلا مفتاح تعديل، لذا انضممت للعرض فقط. اطلب رابط التعديل الحالي لإجراء تغييرات.'));
       const wasReconnecting = collab.reconnecting;
       collab.reconnecting = false;
       collab.rev = msg.rev || 0;
@@ -822,7 +822,7 @@ function collabConnect(url, opts = {}) {
         collabApplyRemoteState(msg.state, wasReconnecting);
         if (wasReconnecting) collabFlushPending();
         collabRequestMissingAssets(!!msg.hasBg);
-        if (!wasReconnecting && !collab.isHost) toast(L(`Canlı odaya katıldınız: ${P.name}`, `Joined live room: ${P.name}`));
+        if (!wasReconnecting && !collab.isHost) toast(L(`Canlı odaya katıldınız: ${P.name}`, `Joined live room: ${P.name}`, `انضممت إلى الغرفة المباشرة: ${P.name}`));
       } else if (collab.isHost && collab.role === 'editor') {
         collab.lastSnap = JSON.parse(JSON.stringify(P));
         collab.lastBgKey = collabBgKey(P.bg);
@@ -831,9 +831,9 @@ function collabConnect(url, opts = {}) {
         for (const t of P.textures || []) { const tx = TEX.get(t.id); if (tx && tx.data) collabSendTexAsset(t.id, tx.data); }
         collabFlushPending();
       } else if (collab.peers.size > 0) {
-        toast(L('Oda planı yükleniyor…', 'Loading room plan…'));
+        toast(L('Oda planı yükleniyor…', 'Loading room plan…', 'جارٍ تحميل مخطط الغرفة…'));
       } else {
-        toast(L('Bu canlı oda boş veya sona ermiş — ev sahibi ayrılmış olabilir', 'This live room is empty or has ended — the host may have left'));
+        toast(L('Bu canlı oda boş veya sona ermiş — ev sahibi ayrılmış olabilir', 'This live room is empty or has ended — the host may have left', 'هذه الغرفة المباشرة فارغة أو انتهت — ربما غادر المضيف'));
       }
       collabSendPresence(true);
       collabRenderUI();
@@ -857,7 +857,7 @@ function collabConnect(url, opts = {}) {
         collabApplyRemoteState(msg.state, hadSnap);
         collabFlushPending();
         collabRequestMissingAssets(!!msg.hasBg);
-        if (!hadSnap && !collab.isHost) toast(L(`Canlı odaya katıldınız: ${P.name}`, `Joined live room: ${P.name}`));
+        if (!hadSnap && !collab.isHost) toast(L(`Canlı odaya katıldınız: ${P.name}`, `Joined live room: ${P.name}`, `انضممت إلى الغرفة المباشرة: ${P.name}`));
       } else if (collab.role === 'editor' && (collab.isHost || hadSnap) && P) {
         collab.lastSnap = JSON.parse(JSON.stringify(P));
         collabSend({ type: 'seed', state: collabExportState(P), clientSeq: ++collab.cseq });
@@ -909,7 +909,7 @@ function collabConnect(url, opts = {}) {
       return;
     }
     if (msg.type === 'asset_rejected') {
-      toast(L('Görsel canlı oda limiti (400 KB) nedeniyle gönderilemedi', 'Image exceeds the 400 KB live sync limit'));
+      toast(L('Görsel canlı oda limiti (400 KB) nedeniyle gönderilemedi', 'Image exceeds the 400 KB live sync limit', 'تتجاوز الصورة حد المزامنة المباشرة (400 KB)'));
       return;
     }
     if (msg.type === 'persist') {
@@ -956,7 +956,7 @@ function collabConnect(url, opts = {}) {
     if (collab.closed || !collab.room) return;
     if (!collab.peerId && collab.status === 'busy' && !collab.connectErrShown) {
       collab.connectErrShown = true;
-      toast(L('Canlı odaya bağlanılamadı — sunucu yanıt vermiyor', 'Could not connect to live room — server unreachable'));
+      toast(L('Canlı odaya bağlanılamadı — sunucu yanıt vermiyor', 'Could not connect to live room — server unreachable', 'تعذّر الاتصال بالغرفة المباشرة — الخادم غير متاح'));
     }
     collab.reconnecting = true;
     collab.status = 'warn';
@@ -984,20 +984,20 @@ function collabLeave(silent = false) {
   collabRenderUI();
   if (!ui.view3d && P) drawPreview();
   if (ui.modal === 'collab') collabModal();
-  if (was && !silent) toast(L('Canlı oturumdan ayrıldınız', 'Left live session'));
+  if (was && !silent) toast(L('Canlı oturumdan ayrıldınız', 'Left live session', 'غادرت الجلسة المباشرة'));
 }
 
 function collabPeersHtml() {
   if (!collab.room) return '';
   const flMap = new Map((P.floors || []).map(f => [f.id, f.name]));
-  const meName = esc(collab.name || L('Sen', 'You'));
-  const selfPill = `<span class="collab-peer"><i style="background:${esc(collab.color)}"></i><b>${meName}</b> (${L('Sen', 'You')})</span>`;
+  const meName = esc(collab.name || L('Sen', 'You', 'أنت'));
+  const selfPill = `<span class="collab-peer"><i style="background:${esc(collab.color)}"></i><b>${meName}</b> (${L('Sen', 'You', 'أنت')})</span>`;
   const others = [...collab.peers.values()].map(p => {
-    const nm = esc(p.name || L('Misafir', 'Guest'));
+    const nm = esc(p.name || L('Misafir', 'Guest', 'ضيف'));
     const fl = p.floorId && flMap.get(p.floorId) ? ` · ${esc(flMap.get(p.floorId))}` : '';
     const roTag = p.role === 'viewer' ? ' 👁' : '';
     const flw = collab.followId === p.id;
-    return `<span class="collab-peer"><i style="background:${esc(p.color || '#2563eb')}"></i><span>${nm}${roTag}${fl}</span><button type="button" data-clfollow="${esc(p.id)}">${flw ? L('✕ Bırak', '✕ Following') : L('👁 Takip et', '👁 Follow')}</button></span>`;
+    return `<span class="collab-peer"><i style="background:${esc(p.color || '#2563eb')}"></i><span>${nm}${roTag}${fl}</span><button type="button" data-clfollow="${esc(p.id)}">${flw ? L('✕ Bırak', '✕ Following', '✕ متابع') : L('👁 Takip et', '👁 Follow', '👁 متابعة')}</button></span>`;
   }).join('');
   return `<div class="collab-peers" id="collabPeers">${selfPill}${others}</div>`;
 }
@@ -1022,29 +1022,29 @@ function collabParseJoinInput(val) {
 }
 
 function collabModal() {
-  const nameRow = `<div class="row" style="margin-bottom:10px"><label class="muted" for="collabName" style="min-width:90px">${L('Adınız', 'Your name')}</label><input id="collabName" class="collab-name" maxlength="40" placeholder="${L('İsteğe bağlı görünen ad', 'Optional display name')}" value="${esc(collab.name || '')}"></div>`;
+  const nameRow = `<div class="row" style="margin-bottom:10px"><label class="muted" for="collabName" style="min-width:90px">${L('Adınız', 'Your name', 'اسمك')}</label><input id="collabName" class="collab-name" maxlength="40" placeholder="${L('İsteğe bağlı görünen ad', 'Optional display name', 'اسم العرض (اختياري)')}" value="${esc(collab.name || '')}"></div>`;
   if (!collab.room) {
-    openModal(`<h2>👥 ${L('Canlı birlikte düzenleme', 'Live collaboration')} <button class="btn sm" data-close>✕</button></h2>
-      <p class="muted" style="margin-top:0">${L('Aynı planı gerçek zamanlı olarak birlikte düzenleyin. Odalar geçicidir: herkes çıktığında sunucudaki oturum verisi silinir.', 'Edit the same plan together in real time. Rooms are ephemeral: session data is cleared from memory when everyone leaves.')}</p>
+    openModal(`<h2>👥 ${L('Canlı birlikte düzenleme', 'Live collaboration', 'تعاون مباشر')} <button class="btn sm" data-close>✕</button></h2>
+      <p class="muted" style="margin-top:0">${L('Aynı planı gerçek zamanlı olarak birlikte düzenleyin. Odalar geçicidir: herkes çıktığında sunucudaki oturum verisi silinir.', 'Edit the same plan together in real time. Rooms are ephemeral: session data is cleared from memory when everyone leaves.', 'عدّل نفس المخطط معًا بالوقت الفعلي. الغرف مؤقتة: تُمسح بيانات الجلسة من الذاكرة عند مغادرة الجميع.')}</p>
       ${nameRow}
-      <div class="row" style="margin-bottom:12px"><button class="btn primary" data-cl="start">🚀 ${L('Canlı oturum başlat', 'Start live session')}</button></div>
-      <div class="row"><input id="collabJoinInp" class="collab-name" placeholder="${L('Oda linki veya kodu yapıştır…', 'Paste room link or ID…')}"><button class="btn" data-cl="join">${L('Katıl', 'Join')}</button></div>`, 'collab');
+      <div class="row" style="margin-bottom:12px"><button class="btn primary" data-cl="start">🚀 ${L('Canlı oturum başlat', 'Start live session', 'بدء جلسة مباشرة')}</button></div>
+      <div class="row"><input id="collabJoinInp" class="collab-name" placeholder="${L('Oda linki veya kodu yapıştır…', 'Paste room link or ID…', 'الصق رابط أو معرّف الغرفة…')}"><button class="btn" data-cl="join">${L('Katıl', 'Join', 'انضمام')}</button></div>`, 'collab');
     return;
   }
   const url = collabRoomUrl(collab.room, '', collab.editKey);
   const viewUrl = collab.role === 'editor' && collab.viewToken ? collabRoomUrl(collab.room, collab.viewToken) : '';
   const qr = url && url.length <= SHARE_QR_MAX ? qrSvg(url, 'M', 4) : '';
-  const stTxt = collab.status === 'warn' ? L('⚠ Bağlantı kesildi — yeniden bağlanılıyor', '⚠ Disconnected — reconnecting')
-    : collab.status === 'busy' ? L('⟳ Bağlanıyor…', '⟳ Connecting…')
-    : collab.role === 'viewer' ? L('👁 Salt okunur — plan anlık güncelleniyor', '👁 View-only — live updates active')
-    : L('● Bağlı — değişiklikler anlık eşitleniyor', '● Connected — edits sync live');
+  const stTxt = collab.status === 'warn' ? L('⚠ Bağlantı kesildi — yeniden bağlanılıyor', '⚠ Disconnected — reconnecting', '⚠ انقطع الاتصال — جارٍ إعادة الاتصال')
+    : collab.status === 'busy' ? L('⟳ Bağlanıyor…', '⟳ Connecting…', '⟳ جارٍ الاتصال…')
+    : collab.role === 'viewer' ? L('👁 Salt okunur — plan anlık güncelleniyor', '👁 View-only — live updates active', '👁 عرض فقط — التحديثات المباشرة نشطة')
+    : L('● Bağlı — değişiklikler anlık eşitleniyor', '● Connected — edits sync live', '● متصل — التعديلات تتزامن مباشرة');
   const editorLinks = collab.role === 'editor' ? `
-      <div class="row"><input id="clUrl" readonly value="${esc(url)}" style="flex:1;min-width:200px"><button class="btn sm primary" data-cl="copy">📋 ${L('Düzenleme linki', 'Copy edit link')}</button>${navigator.share ? `<button class="btn sm" data-cl="share">📤 ${L('Paylaş…', 'Share…')}</button>` : ''}</div>
-      ${viewUrl ? `<div class="row" style="margin-top:6px"><input id="clViewUrl" readonly value="${esc(viewUrl)}" style="flex:1;min-width:200px"><button class="btn sm" data-cl="copyview">👁 ${L('Salt okunur link', 'Copy view-only link')}</button></div>` : ''}
-      <label class="chk-pill" style="margin-top:8px"><input type="checkbox" id="clPersist" ${collab.persist ? 'checked' : ''}> <span>${L('Odayı kalıcı kaydet (herkes çıksa da kalsın)', 'Persist room (keep snapshot even after everyone leaves)')}</span></label>
-      <p class="muted" style="font-size:12px;margin-bottom:0">${L('Düzenleme linki olanlar planı değiştirebilir; salt okunur link yalnızca izlemeye ve takip etmeye izin verir.', 'Edit links allow changes; view-only links allow inspecting and following only.')}</p>`
-    : `<p class="muted" style="font-size:12px;margin:0">${L('Salt okunur moddasınız: katları değiştirebilir, 3B gezebilir ve diğer katılımcıları takip edebilirsiniz.', 'You are in view-only mode: you can switch floors, orbit in 3D, and follow other participants.')}</p>`;
-  openModal(`<h2>👥 ${L('Canlı birlikte düzenleme', 'Live collaboration')} <button class="btn sm" data-close>✕</button></h2>
+      <div class="row"><input id="clUrl" readonly value="${esc(url)}" style="flex:1;min-width:200px"><button class="btn sm primary" data-cl="copy">📋 ${L('Düzenleme linki', 'Copy edit link', 'نسخ رابط التعديل')}</button>${navigator.share ? `<button class="btn sm" data-cl="share">📤 ${L('Paylaş…', 'Share…', 'مشاركة…')}</button>` : ''}</div>
+      ${viewUrl ? `<div class="row" style="margin-top:6px"><input id="clViewUrl" readonly value="${esc(viewUrl)}" style="flex:1;min-width:200px"><button class="btn sm" data-cl="copyview">👁 ${L('Salt okunur link', 'Copy view-only link', 'نسخ رابط العرض فقط')}</button></div>` : ''}
+      <label class="chk-pill" style="margin-top:8px"><input type="checkbox" id="clPersist" ${collab.persist ? 'checked' : ''}> <span>${L('Odayı kalıcı kaydet (herkes çıksa da kalsın)', 'Persist room (keep snapshot even after everyone leaves)', 'إبقاء الغرفة (الاحتفاظ بلقطة حتى بعد مغادرة الجميع)')}</span></label>
+      <p class="muted" style="font-size:12px;margin-bottom:0">${L('Düzenleme linki olanlar planı değiştirebilir; salt okunur link yalnızca izlemeye ve takip etmeye izin verir.', 'Edit links allow changes; view-only links allow inspecting and following only.', 'روابط التعديل تسمح بالتغيير؛ وروابط العرض فقط تسمح بالمعاينة والمتابعة فقط.')}</p>`
+    : `<p class="muted" style="font-size:12px;margin:0">${L('Salt okunur moddasınız: katları değiştirebilir, 3B gezebilir ve diğer katılımcıları takip edebilirsiniz.', 'You are in view-only mode: you can switch floors, orbit in 3D, and follow other participants.', 'أنت في وضع العرض فقط: يمكنك تبديل الطوابق والدوران في 3D ومتابعة المشاركين الآخرين.')}</p>`;
+  openModal(`<h2>👥 ${L('Canlı birlikte düzenleme', 'Live collaboration', 'تعاون مباشر')} <button class="btn sm" data-close>✕</button></h2>
     <p style="margin:0 0 8px;font-size:12.5px"><b>${stTxt}</b></p>
     ${nameRow}
     ${collabPeersHtml()}
@@ -1052,7 +1052,7 @@ function collabModal() {
       ${collab.role === 'editor' && qr ? `<div class="sh-qr">${qr}</div>` : ''}
       ${editorLinks}
     </div>
-    <div class="row" style="margin-top:12px"><button class="btn" data-cl="leave">🚪 ${L('Oturumdan ayrıl', 'Leave session')}</button></div>`, 'collab');
+    <div class="row" style="margin-top:12px"><button class="btn" data-cl="leave">🚪 ${L('Oturumdan ayrıl', 'Leave session', 'مغادرة الجلسة')}</button></div>`, 'collab');
 }
 
 $('#modal').addEventListener('input', e => {
@@ -1088,12 +1088,12 @@ $('#modal').addEventListener('click', e => {
   if (a === 'start') collabStart();
   else if (a === 'join') {
     const parsed = collabParseJoinInput($('#collabJoinInp')?.value);
-    if (!parsed) { toast(L('Geçerli bir oda linki veya kodu girin', 'Enter a valid room link or ID')); return; }
+    if (!parsed) { toast(L('Geçerli bir oda linki veya kodu girin', 'Enter a valid room link or ID', 'أدخل رابط أو معرّف غرفة صالحًا')); return; }
     collabJoin(parsed.roomId, { viewToken: parsed.viewToken, editKey: parsed.editKey });
   } else if (a === 'copy') {
-    copyText($('#clUrl').value).then(ok => toast(ok ? L('Oda linki kopyalandı', 'Room link copied') : L('Kopyalanamadı', 'Could not copy')));
+    copyText($('#clUrl').value).then(ok => toast(ok ? L('Oda linki kopyalandı', 'Room link copied', 'تم نسخ رابط الغرفة') : L('Kopyalanamadı', 'Could not copy', 'تعذّر النسخ')));
   } else if (a === 'copyview') {
-    copyText($('#clViewUrl').value).then(ok => toast(ok ? L('Salt okunur link kopyalandı', 'View-only link copied') : L('Kopyalanamadı', 'Could not copy')));
+    copyText($('#clViewUrl').value).then(ok => toast(ok ? L('Salt okunur link kopyalandı', 'View-only link copied', 'تم نسخ رابط العرض فقط') : L('Kopyalanamadı', 'Could not copy', 'تعذّر النسخ')));
   } else if (a === 'share') {
     navigator.share({ title: P.name, url: $('#clUrl').value }).catch(() => { });
   } else if (a === 'leave') {

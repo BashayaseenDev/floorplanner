@@ -24,7 +24,7 @@ test('every automatic-slab consumer goes through slabPolys', () => {
 
 test('panel checkbox toggles noSlab with one commit and hides the material fields', () => {
   assert.match(src, /data-k="floor" data-p="slabOn" \$\{f\.noSlab \? '' : 'checked'\}/);
-  assert.match(src, /if \(f\.noSlab\) h \+=[^\n]*\n\s*else h \+= fld\(L\('Malzeme', 'Material'\), 'floor', 'slabFloor'/);
+  assert.match(src, /if \(f\.noSlab\) h \+=[^\n]*\n\s*else h \+= fld\(L\('Malzeme', 'Material', '[^']*'\), 'floor', 'slabFloor'/);
   assert.match(src, /p === 'slabOn'\) \{ if \(v\) delete F\(\)\.noSlab; else F\(\)\.noSlab = true;[^\n]*commit\(\)/);
 });
 

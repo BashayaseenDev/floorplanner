@@ -264,8 +264,8 @@ function vidPillMake(guided, totalDur) {
   btn.type = 'button';
   btn.className = 'btn sm';
   btn.style.cssText = 'background:var(--danger);color:#fff;border-color:var(--danger);border-radius:999px;padding:2px 10px';
-  btn.textContent = L('Durdur', 'Stop');
-  btn.setAttribute('aria-label', L('Kaydı durdur (Esc)', 'Stop recording (Esc)'));
+  btn.textContent = L('Durdur', 'Stop', 'إيقاف');
+  btn.setAttribute('aria-label', L('Kaydı durdur (Esc)', 'Stop recording (Esc)', 'إيقاف التسجيل (Esc)'));
   btn.onclick = () => vidStop(true);
   el.append(dot, tm, btn);
   const host = (typeof $ === 'function' ? $('#stage') : null) || document.body;
@@ -336,14 +336,14 @@ function vidFinish(st) {
   if (!st.save || st.failed) return;
   const blob = new Blob(st.chunks || [], { type: st.mime || 'video/webm' });
   if (!blob.size) {
-    toast(L('Video kaydedilemedi (boş kayıt)', 'Video could not be saved (empty recording)'));
+    toast(L('Video kaydedilemedi (boş kayıt)', 'Video could not be saved (empty recording)', 'تعذّر حفظ الفيديو (تسجيل فارغ)'));
     return;
   }
   const ext = vidExt(st.mime);
   const base = fname(ext).replace(new RegExp('\\.' + ext + '$'), '');
-  download(base + L('-tur', '-tour') + '.' + ext, blob);
+  download(base + L('-tur', '-tour', '-جولة') + '.' + ext, blob);
   const mb = (blob.size / (1024 * 1024)).toFixed(1);
-  toast(L(`🎥 Video indirildi (${mb} MB)`, `🎥 Video downloaded (${mb} MB)`));
+  toast(L(`🎥 Video indirildi (${mb} MB)`, `🎥 Video downloaded (${mb} MB)`, `🎥 تم تنزيل الفيديو (${mb} MB)`));
 }
 
 function vidStop(save = true) {
@@ -363,15 +363,15 @@ function vidStop(save = true) {
 }
 
 function vidRecord(kind) {
-  if (vid) { toast(L('Zaten bir video kaydı devam ediyor', 'A video recording is already in progress')); return; }
+  if (vid) { toast(L('Zaten bir video kaydı devam ediyor', 'A video recording is already in progress', 'هناك تسجيل فيديو قيد التقدم بالفعل')); return; }
   const mime = vidMime();
   const hasCap = typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
   const cv = typeof T3 !== 'undefined' && T3 && T3.r && T3.r.domElement;
   if (!mime || !hasCap || !cv || typeof cv.captureStream !== 'function') {
-    toast(L('Bu tarayıcıda video kaydı desteklenmiyor', 'Video recording is not supported in this browser'));
+    toast(L('Bu tarayıcıda video kaydı desteklenmiyor', 'Video recording is not supported in this browser', 'تسجيل الفيديو غير مدعوم في هذا المتصفح'));
     return;
   }
-  if (!ui.view3d) { toast(L('Video kaydı için 3B görünüm gerekli', '3D view is required to record video')); return; }
+  if (!ui.view3d) { toast(L('Video kaydı için 3B görünüm gerekli', '3D view is required to record video', 'يلزم عرض 3D لتسجيل الفيديو')); return; }
   if (kind !== 'orbit' && kind !== 'rooms' && kind !== 'free') return;
 
   const guided = kind === 'orbit' || kind === 'rooms';
@@ -431,7 +431,7 @@ function vidRecord(kind) {
     r.onerror = () => {
       if (st.rec !== r) return;
       st.failed = true;
-      toast(L('Video kaydı başarısız oldu', 'Video recording failed'));
+      toast(L('Video kaydı başarısız oldu', 'Video recording failed', 'فشل تسجيل الفيديو'));
       vidStop(false);
     };
     r.onstop = () => { if (st.rec === r) vidFinish(st); };
@@ -443,7 +443,7 @@ function vidRecord(kind) {
   } catch (_) {
     if (stream && typeof stream.getTracks === 'function') for (const tr of stream.getTracks()) try { tr.stop(); } catch (_) {}
     vidCleanup(st);
-    toast(L('Video kaydı başlatılamadı', 'Could not start video recording'));
+    toast(L('Video kaydı başlatılamadı', 'Could not start video recording', 'تعذّر بدء تسجيل الفيديو'));
     return;
   }
   st.stream = stream;
@@ -496,7 +496,7 @@ function vidRecord(kind) {
   } catch (_) {
     if (stream && typeof stream.getTracks === 'function') for (const tr of stream.getTracks()) try { tr.stop(); } catch (_) {}
     vidCleanup(st);
-    toast(L('Video kaydı başlatılamadı', 'Could not start video recording'));
+    toast(L('Video kaydı başlatılamadı', 'Could not start video recording', 'تعذّر بدء تسجيل الفيديو'));
     return;
   }
 
@@ -543,17 +543,17 @@ function vidModal() {
   const dur = 5 + n * 4.5, durTxt = dur % 1 ? dur.toFixed(1) : String(dur);
   const cardCss = 'text-align:left;display:flex;flex-direction:column;gap:4px';
   const roomsDesc = n
-    ? L(`${n} oda · ${durTxt} sn`, `${n} ${n === 1 ? 'room' : 'rooms'} · ${durTxt} s`)
-    : L('En az 3 m² oda yok', 'No rooms of at least 3 m²');
+    ? L(`${n} oda · ${durTxt} sn`, `${n} ${n === 1 ? 'room' : 'rooms'} · ${durTxt} s`, `${n} ${n === 1 ? 'غرفة' : 'غرف'} · ${durTxt} ث`)
+    : L('En az 3 m² oda yok', 'No rooms of at least 3 m²', 'لا توجد غرف بمساحة 3 m² على الأقل');
   openModal(
-    `<h2>🎥 ${L('3B gezinti videosu', '3D tour video')} <button class="btn sm" data-close>✕</button></h2>` +
+    `<h2>🎥 ${L('3B gezinti videosu', '3D tour video', 'فيديو جولة 3D')} <button class="btn sm" data-close>✕</button></h2>` +
     `<div class="cards">` +
-    `<button type="button" class="card" data-vid="orbit" style="${cardCss}"><span style="font-size:24px;line-height:1.1" aria-hidden="true">🔄</span><b>${L('Çevresinde dön', 'Turn around the building')}</b><span class="muted">${L('360° dış tur · 14 sn', '360° exterior turn · 14 s')}</span></button>` +
-    `<button type="button" class="card" data-vid="rooms" style="${cardCss}${n ? '' : ';opacity:.45;cursor:not-allowed'}"${n ? '' : ' disabled'}><span style="font-size:24px;line-height:1.1" aria-hidden="true">🚪</span><b>${L('Oda oda gez', 'Room by room')}</b><span class="muted">${roomsDesc}</span></button>` +
-    `<button type="button" class="card" data-vid="free" style="${cardCss}"><span style="font-size:24px;line-height:1.1" aria-hidden="true">🎥</span><b>${L('Ben gezerken kaydet', 'Record while I move')}</b><span class="muted">${L('Kamerayı siz yönlendirin', 'Move the camera yourself')}</span></button>` +
+    `<button type="button" class="card" data-vid="orbit" style="${cardCss}"><span style="font-size:24px;line-height:1.1" aria-hidden="true">🔄</span><b>${L('Çevresinde dön', 'Turn around the building', 'دوران حول المبنى')}</b><span class="muted">${L('360° dış tur · 14 sn', '360° exterior turn · 14 s', 'دوران خارجي 360° · 14 ث')}</span></button>` +
+    `<button type="button" class="card" data-vid="rooms" style="${cardCss}${n ? '' : ';opacity:.45;cursor:not-allowed'}"${n ? '' : ' disabled'}><span style="font-size:24px;line-height:1.1" aria-hidden="true">🚪</span><b>${L('Oda oda gez', 'Room by room', 'غرفة بغرفة')}</b><span class="muted">${roomsDesc}</span></button>` +
+    `<button type="button" class="card" data-vid="free" style="${cardCss}"><span style="font-size:24px;line-height:1.1" aria-hidden="true">🎥</span><b>${L('Ben gezerken kaydet', 'Record while I move', 'تسجيل أثناء حركتي')}</b><span class="muted">${L('Kamerayı siz yönlendirin', 'Move the camera yourself', 'حرّك الكاميرا بنفسك')}</span></button>` +
     `</div>` +
-    `<label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;cursor:pointer"><input type="checkbox" id="vidLiveChk" checked> <span>${L('Kayıt için canlı gerçekçi görünümü (🌤) aç', 'Turn on live realistic view (🌤) for the recording')}</span></label>` +
-    `<p class="muted" style="margin:8px 0 0;font-size:11px">${L('Video bu tarayıcıda oluşturulur, hiçbir yere yüklenmez; en güzel sonuç için canlı gerçekçi görünüm (🌤) önerilir.', 'The video is created in this browser and nothing is uploaded; live realistic view (🌤) gives the nicest result.')}</p>`,
+    `<label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;cursor:pointer"><input type="checkbox" id="vidLiveChk" checked> <span>${L('Kayıt için canlı gerçekçi görünümü (🌤) aç', 'Turn on live realistic view (🌤) for the recording', 'تفعيل العرض الواقعي المباشر (🌤) للتسجيل')}</span></label>` +
+    `<p class="muted" style="margin:8px 0 0;font-size:11px">${L('Video bu tarayıcıda oluşturulur, hiçbir yere yüklenmez; en güzel sonuç için canlı gerçekçi görünüm (🌤) önerilir.', 'The video is created in this browser and nothing is uploaded; live realistic view (🌤) gives the nicest result.', 'يُنشأ الفيديو في هذا المتصفح ولا يُرفع شيء؛ ويعطي العرض الواقعي المباشر (🌤) أفضل نتيجة.')}</p>`,
     'video'
   );
   $('#modal').querySelectorAll('[data-vid]').forEach(b => b.onclick = () => {

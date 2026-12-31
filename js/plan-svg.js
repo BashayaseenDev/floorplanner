@@ -17,7 +17,7 @@ function applyView() {
   const gl = $('#gridlbl');
   if (gl) {
     const G = gridScale();
-    setTextIf(gl, (P.gridType || 'square') === 'none' ? '' : L('Izgara', 'Grid') + ' ' + gridStepLabel(G.minor || G.major));
+    setTextIf(gl, (P.gridType || 'square') === 'none' ? '' : L('Izgara', 'Grid', 'الشبكة') + ' ' + gridStepLabel(G.minor || G.major));
   }
   if (typeof collab !== 'undefined' && collab.room && collab.peers.size && !collab.followApplying && typeof collabSendPresence === 'function') collabSendPresence(false);
 }
@@ -27,7 +27,7 @@ function zoomAt(f, sx, sy) {
   const nz = clamp(view.z * f, MIN_ZOOM, MAX_ZOOM), wx = (sx - view.x) / view.z, wy = (sy - view.y) / view.z;
   if (nz === view.z && f !== 1 && Date.now() - zoomLimT > 2500) { // sınırda tekerlek boşa dönmesin: ne olduğunu söyle
     zoomLimT = Date.now();
-    toast(f > 1 ? L('En yakın yakınlaştırma (1 mm = 4 px) · 0: sığdır', 'Maximum zoom (1 mm = 4 px) · 0: fit') : L('En uzak görünüm · 0: sığdır', 'Minimum zoom · 0: fit'));
+    toast(f > 1 ? L('En yakın yakınlaştırma (1 mm = 4 px) · 0: sığdır', 'Maximum zoom (1 mm = 4 px) · 0: fit', 'أقصى تكبير (1 mm = 4 px) · 0: ملاءمة') : L('En uzak görünüm · 0: sığdır', 'Minimum zoom · 0: fit', 'أدنى تصغير · 0: ملاءمة'));
   }
   view.z = nz; view.x = sx - wx * nz; view.y = sy - wy * nz; zoomPreview();
 }
@@ -242,7 +242,7 @@ function roomSvg(r, live) {
     const curIdx = clamp(r.vIdx ?? 0, 0, r.vars.length - 1), cur = r.vars[curIdx];
     const bfs = clamp(11.5 / view.z, 9, 20);
     const btxt = r.vars.length >= 2
-      ? `👆 ${cur.label} (${curIdx + 1}/${r.vars.length}) • ${L('Tıkla', 'Click me')}`
+      ? `👆 ${cur.label} (${curIdx + 1}/${r.vars.length}) • ${L('Tıkla', 'Click me', 'انقر هنا')}`
       : `🔄 ${cur.label} (1/1)`;
     const bbw = Math.max(btxt.length * bfs * 0.56 + bfs * 1.1, bfs * 4.5), bbh = bfs * 1.65;
     const by = c.y + fs * 1.95;
@@ -461,7 +461,7 @@ function wallFaceName(w, i, f = F()) {
   const len = wLen(w) || 1, ux = (w.b.x - w.a.x) / len, uy = (w.b.y - w.a.y) / len, sg = i === 1 ? 1 : -1, nx = -uy * sg, ny = ux * sg;
   const q = { x: (w.a.x + w.b.x) / 2 + nx * (w.t / 2 + 15), y: (w.a.y + w.b.y) / 2 + ny * (w.t / 2 + 15) };
   const r = (f.rooms || []).find(r => r.pts && r.pts.length > 2 && pointInPoly(q, r.pts));
-  if (r && r.name) return L(`${r.name} tarafı`, `${r.name} side`);
+  if (r && r.name) return L(`${r.name} tarafı`, `${r.name} side`, `جانب ${r.name}`);
   const k = Math.round(((Math.atan2(nx, -ny) * 180 / Math.PI + 360) % 360) / 45) % 8;
   return L(['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'][k] + ' yüzü', ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'][k] + ' face');
 }
@@ -639,8 +639,8 @@ function opSvg(op, live, f) {
    ridgeDir: 'w' (mahya genişlik boyunca) | 'd', hip (kırma ucu, yarı genişliğin oranı; yoksa eşit eğim), over (saçak cm), th (kalınlık cm),
    rmat (kaplama), pts?: [{x, y}, …] }. w × d = duvar hattındaki ayak izi; saçak bunun dışına taşar ve eğimle aşağı iner. z = 0 öğenin tabanı (elev = duvar üstü)
    = çatının alt yüzü duvar hattında. Yüzler yerel cm (merkez 0,0), dışa bakar; IFC çatılarının faces / fbase alanlarına dokunulmaz. */
-const ROOF_TYPES = { flat: ['Düz', 'Flat'], gable: ['Beşik', 'Gable'], hip: ['Kırma', 'Hip'], shed: ['Tek eğimli', 'Shed'] };
-const ROOF_MATS = { tile: ['Kiremit', 'Clay tile'], shingle: ['Şıngıl', 'Shingle'], metal: ['Kenet metal', 'Standing-seam metal'], slate: ['Arduvaz', 'Slate'], concrete: ['Beton / teras', 'Concrete / terrace'], none: ['Düz renk', 'Plain colour'] };
+const ROOF_TYPES = { flat: ['Düz', 'Flat', 'مسطح'], gable: ['Beşik', 'Gable', 'جملوني'], hip: ['Kırma', 'Hip', 'رباعي الميل'], shed: ['Tek eğimli', 'Shed', 'أحادي الميل'] };
+const ROOF_MATS = { tile: ['Kiremit', 'Clay tile'], shingle: ['Şıngıl', 'Shingle', 'قرميد خشبي'], metal: ['Kenet metal', 'Standing-seam metal', 'معدن بدرزات قائمة'], slate: ['Arduvaz', 'Slate'], concrete: ['Beton / teras', 'Concrete / terrace', 'خرسانة / تراس'], none: ['Düz renk', 'Plain colour', 'لون سادة'] };
 const ROOF_PITCH_MAX = 75, ROOF_OVER_MAX = 300;
 const isParamRoof = o => !!o && o.k === 'roof' && Object.prototype.hasOwnProperty.call(ROOF_TYPES, o.roofType);
 const hasRoofPts = o => !!o && Array.isArray(o.pts) && o.pts.length >= 3;
@@ -1292,7 +1292,7 @@ function lightSvg(f) {
    Alanlar (hepsi isteğe bağlı, eski merdivenler varsayılanla açılır): stepN (rıht sayısı), stairType
    ('straight' | 'l' | 'u' | 'spiral'), railing ('none' | 'left' | 'right' | 'both', varsayılan 'right').
    Yerel düzlem koordinatları (merkez 0,0; y aşağı); çıkış yönü düz merdivende −y (2B ok ile aynı). */
-const STAIR_TYPES = { straight: ['Düz', 'Straight'], l: ['L (sahanlıklı)', 'L-shaped (landing)'], lw: ['L (dönel basamaklı)', 'L-shaped (winders)'], u: ['U (sahanlıklı)', 'U-shaped (landing)'], uw: ['U (dönel basamaklı)', 'U-shaped (winders)'], spiral: ['Döner (orta direkli)', 'Spiral (centre pole)'], curve: ['Eğrisel (yarım daire)', 'Curved (half turn)'] };
+const STAIR_TYPES = { straight: ['Düz', 'Straight', 'مستقيم'], l: ['L (sahanlıklı)', 'L-shaped (landing)', 'حرف L (بسطة)'], lw: ['L (dönel basamaklı)', 'L-shaped (winders)', 'حرف L (درجات مروحة)'], u: ['U (sahanlıklı)', 'U-shaped (landing)', 'حرف U (بسطة)'], uw: ['U (dönel basamaklı)', 'U-shaped (winders)', 'حرف U (درجات مروحة)'], spiral: ['Döner (orta direkli)', 'Spiral (centre pole)', 'حلزوني (عمود وسطي)'], curve: ['Eğrisel (yarım daire)', 'Curved (half turn)', 'منحنٍ (نصف دورة)'] };
 // açık basamaklı türler (3B'de ince basamak, altı boş)
 const STAIR_OPEN = new Set(['spiral', 'curve']);
 /* Dönel basamak / kama basamak çokgeni: dışbükey çokgen p ∩ P merkezli, a0 → a1 (a1 > a0, < 180°) açılı kama (Sutherland–Hodgman) */
@@ -1317,7 +1317,7 @@ function stairSector(C, r0, R, a0, da) {
   for (let j = k; j >= 0; j--) { const a = a0 + da * j / k; out.push({ x: C.x + Math.cos(a) * r0, y: C.y + Math.sin(a) * r0 }); }
   return out.map(q => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
 }
-const STAIR_RAILS = { none: ['Yok', 'None'], left: ['Sol', 'Left'], right: ['Sağ', 'Right'], both: ['İki yan', 'Both sides'] };
+const STAIR_RAILS = { none: ['Yok', 'None', 'بدون'], left: ['Sol', 'Left'], right: ['Sağ', 'Right', 'يمين'], both: ['İki yan', 'Both sides', 'الجهتان'] };
 const stairN = o => clamp(Math.round(+o.stepN || o.h / 17.5) || 2, 2, 60);
 // → { n, riser, tread, steps: [{ x, y, w, d, a, z, dx, dy, across, run, flight, landing }] }
 function stairSteps(o) {
@@ -1382,7 +1382,7 @@ const blondel = (riser, tread) => { const v = 2 * riser + tread; return { v, ok:
    k: 'ramp'; w = genişlik, d = yatay uzunluk, h = kot farkı (yükselme). Yerel düzlemde merdiven gibi −y yönüne çıkar:
    alt uç y = +d/2 (kot 0), üst uç y = −d/2 (kot h). Alanlar isteğe bağlı: rampType ('accessible' | 'vehicle' | 'landscape'),
    railing ('none' | 'left' | 'right' | 'both'; varsayılan engelli rampasında 'both', araç rampasında 'none'). */
-const RAMP_TYPES = { accessible: ['Engelli rampası', 'Accessible ramp'], vehicle: ['Araç / otopark rampası', 'Vehicle / garage ramp'], landscape: ['Yaya / peyzaj rampası', 'Pedestrian / landscape ramp'] };
+const RAMP_TYPES = { accessible: ['Engelli rampası', 'Accessible ramp', 'منحدر ذوي احتياجات'], vehicle: ['Araç / otopark rampası', 'Vehicle / garage ramp', 'منحدر سيارات / مرآب'], landscape: ['Yaya / peyzaj rampası', 'Pedestrian / landscape ramp', 'منحدر مشاة / تنسيق موقع'] };
 const rampType = o => (RAMP_TYPES[o.rampType] ? o.rampType : 'accessible');
 const rampRail = o => (STAIR_RAILS[o.railing] ? o.railing : rampType(o) === 'vehicle' ? 'none' : 'both');
 const rampRailSides = o => { const r = rampRail(o); return r === 'none' ? [] : r === 'both' ? [-1, 1] : [r === 'left' ? -1 : 1]; };

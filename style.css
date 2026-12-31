@@ -2427,3 +2427,13 @@ body.intro-enter #stage { animation: enterStage 0.8s cubic-bezier(0.2, 0.8, 0.2,
   .skel-wrap { animation: none; }
   .skel::after { display: none; }
 }
+
+/* ---------- Arabic (RTL) ---------- */
+[dir="rtl"] body { font-family: 'Segoe UI', Tahoma, var(--font-sans); }
+[dir="rtl"] #tools, [dir="rtl"] #lib { border-right: none; border-left: 1px solid var(--line); }
+[dir="rtl"] #props { border-left: none; border-right: 1px solid var(--line); }
+[dir="rtl"] #stage, [dir="rtl"] #cv, [dir="rtl"] #v3d { direction: ltr; }
+[dir="rtl"] input[type="number"], [dir="rtl"] input[type="color"] { direction: ltr; text-align: left; }
+[dir="rtl"] #props .pbar { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .skel::after { animation-direction: reverse; }
+[dir="rtl"] #tools .tool small { font-size: 9px; line-height: 1.15; }

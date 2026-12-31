@@ -171,8 +171,8 @@ test('(4) app.js and mcp/server.js wiring for site zones', () => {
   assert.match(fnSrcOf(src, 'revitExport'), /out\.site\s*=/);
   assert.match(markerBlock(src, 'IFC-EXPORT'), /IFCGEOGRAPHICELEMENT\([^\n]*\.USERDEFINED\./);
 
-  assert.match(src, /\['zone',\s*'[^']+',\s*'[^']+',\s*'',\s*'Site zone'\]/);
-  assert.match(src, /\['terrain',\s*'[^']+',\s*'[^']+',\s*'',\s*'Terrain'\]/);
+  assert.match(src, /\['zone',\s*'[^']+',\s*'[^']+',\s*'',\s*'Site zone',\s*'[^']*'\]/);
+  assert.match(src, /\['terrain',\s*'[^']+',\s*'[^']+',\s*'',\s*'Terrain',\s*'[^']*'\]/);
   assert.match(fnSrcOf(src, 'buildTools'), /t\[3\]\s*\?\s*`\s*\(\$\{t\[3\]\}\)`\s*:\s*''/);
 
   assert.match(fnSrcOf(src, 'setCursor'), /\[[^\]]*'zone'[^\]]*\]\.includes\(tool\)/);

@@ -24,7 +24,7 @@ function askDialog(o) {
     bg.innerHTML = `<div id="ask" role="${o.input ? 'dialog' : 'alertdialog'}" aria-modal="true" aria-labelledby="askT"${o.msg ? ' aria-describedby="askM"' : ''}>
       <h3 id="askT">${esc(o.title)}</h3>${o.msg ? `<p id="askM">${esc(o.msg)}</p>` : ''}
       ${o.input ? `<input id="askI" type="text" autocomplete="off" spellcheck="false" value="${esc(o.def == null ? '' : o.def)}"${o.list ? ' list="askL"' : ''}${o.inputmode ? ` inputmode="${o.inputmode}"` : ''} aria-labelledby="askT"${o.msg ? ' aria-describedby="askM askE"' : ' aria-describedby="askE"'}>${o.list ? `<datalist id="askL">${o.list.map(v => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}<p id="askE" class="ask-err" role="alert"></p>` : ''}
-      <div class="ask-btns"><button type="button" class="btn" data-ask="no">${esc(o.cancel || L('İptal', 'Cancel'))}</button><button type="button" class="btn ${o.danger ? 'danger' : 'primary'}" data-ask="ok">${esc(o.ok || L('Tamam', 'OK'))}</button></div>
+      <div class="ask-btns"><button type="button" class="btn" data-ask="no">${esc(o.cancel || L('İptal', 'Cancel', 'إلغاء'))}</button><button type="button" class="btn ${o.danger ? 'danger' : 'primary'}" data-ask="ok">${esc(o.ok || L('Tamam', 'OK', 'موافق'))}</button></div>
     </div>`;
     bg.style.display = 'flex';
     const box = bg.firstElementChild, inp = box.querySelector('#askI');
@@ -58,8 +58,8 @@ function askDialog(o) {
 // metin sorar: onaylanınca metin, vazgeçilince null. opts: { msg, ok, validate(v) → hata metni | '', list, inputmode }
 const askText = (title, def = '', opts = {}) => askDialog({ ...opts, title, def, input: true });
 // onay sorar: true = onay düğmesi, false = İptal / ikinci seçenek, null = Esc / arka plan. opts: { title, ok, cancel, danger }
-const askConfirm = (msg, opts = {}) => askDialog({ ...opts, title: opts.title || L('Emin misiniz?', 'Are you sure?'), msg });
-const askNumber = (title, def, opts = {}) => askText(title, def, { inputmode: 'decimal', validate: v => (parseFloat(String(v).replace(',', '.')) > 0 ? '' : L('Sıfırdan büyük bir sayı girin', 'Enter a number greater than zero')), ...opts });
+const askConfirm = (msg, opts = {}) => askDialog({ ...opts, title: opts.title || L('Emin misiniz?', 'Are you sure?', 'هل أنت متأكد؟'), msg });
+const askNumber = (title, def, opts = {}) => askText(title, def, { inputmode: 'decimal', validate: v => (parseFloat(String(v).replace(',', '.')) > 0 ? '' : L('Sıfırdan büyük bir sayı girin', 'Enter a number greater than zero', 'أدخل رقمًا أكبر من صفر')), ...opts });
 /* #195: #modal bir iletişim penceresidir (role, aria-modal, başlığıyla adlandırılır). Açılınca odak içine girer, Tab
    pencerede döner, Esc kapatır (bir giriş alanındayken de), kapanınca odak pencereyi açan düğmeye döner. Yeniden
    çizimde (aynı pencere yeni içerikle) açan düğme korunur. */
@@ -71,7 +71,7 @@ function openModal(html, kind = null) {
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.tabIndex = -1;
   const h = m.querySelector('h2, h3');
   if (h) { if (!h.id) h.id = 'modalT'; m.setAttribute('aria-labelledby', h.id); } else m.removeAttribute('aria-labelledby');
-  m.querySelectorAll('[data-close]:not([aria-label])').forEach(b => b.setAttribute('aria-label', L('Kapat', 'Close')));
+  m.querySelectorAll('[data-close]:not([aria-label])').forEach(b => b.setAttribute('aria-label', L('Kapat', 'Close', 'إغلاق')));
   a11yLabels(m);
   if (!m.contains(document.activeElement)) m.focus({ preventScroll: true });
 }
@@ -113,8 +113,7 @@ function copyText(text) {
   return Promise.resolve(fallback());
 }
 function aiSetupPrompt() {
-  return isEN()
-    ? 'Set up live editing for my floor planner so you can change my plan directly:\n1. In the project folder, run the bridge in the background and keep it running — do not close it. If you are OpenCode, start it with wake enabled so requests I type in the app start a turn for you: "FP_WAKE=1 node mcp/bridge.js" (Windows PowerShell: "$env:FP_WAKE=\'1\'; node mcp/bridge.js"). Any other agent runs plain "node mcp/bridge.js" — then I will ask you to check the queue.\n2. Tell me when it is running; my floor planner page (https://mewego.github.io/floorplanner/ or the local copy) connects to it automatically.\n3. Then call pull_from_browser to read my current plan. Apply every change with push_to_browser — it appears in my open tab and is saved automatically. Read anything I type in the app panel with get_user_requests (ack them with ack_user_requests).'
+  return lang !== 'tr' ? 'Set up live editing for my floor planner so you can change my plan directly:\n1. In the project folder, run the bridge in the background and keep it running — do not close it. If you are OpenCode, start it with wake enabled so requests I type in the app start a turn for you: "FP_WAKE=1 node mcp/bridge.js" (Windows PowerShell: "$env:FP_WAKE=\'1\'; node mcp/bridge.js"). Any other agent runs plain "node mcp/bridge.js" — then I will ask you to check the queue.\n2. Tell me when it is running; my floor planner page (https://mewego.github.io/floorplanner/ or the local copy) connects to it automatically.\n3. Then call pull_from_browser to read my current plan. Apply every change with push_to_browser — it appears in my open tab and is saved automatically. Read anything I type in the app panel with get_user_requests (ack them with ack_user_requests).'
     : 'Kat planımı doğrudan düzenleyebilmen için canlı köprüyü kur:\n1. Proje klasöründe köprüyü arka planda çalıştır ve açık bırak — kapatma. OpenCode kullanıyorsan uyandırma açık başlat, böylece uygulamaya yazdığım istekler senin için bir tur başlatır: "FP_WAKE=1 node mcp/bridge.js" (Windows PowerShell: "$env:FP_WAKE=\'1\'; node mcp/bridge.js"). Başka bir ajan kullanıyorsan "node mcp/bridge.js" yeterli — o zaman kuyruğu kontrol etmeni ben söylerim.\n2. Çalıştığını bana söyle; kat planı sayfam (https://mewego.github.io/floorplanner/ veya yerel kopya) ona kendiliğinden bağlanır.\n3. Sonra pull_from_browser ile güncel planımı oku. Her değişikliği push_to_browser ile uygula — açık sekmemde görünür ve otomatik kaydedilir. Uygulama panelinde yazdıklarımı get_user_requests ile oku (işleyince ack_user_requests ile kapat).';
 }
 /* ---------- İlk açılış turu (#197) ----------
@@ -123,11 +122,11 @@ function aiSetupPrompt() {
    "Atla" turu kapatır ve bir daha kendiliğinden açmaz (localStorage['fp_tour'] = skip | done), Yardım'daki düğme yeniden
    başlatır. Kutucuk modal değildir: çizim, klavye ve dokunmatik çalışmaya devam eder. Hiçbir şey P'ye yazılmaz. */
 const TOUR_STEPS = [
-  { t: ['Duvar çizin', 'Draw walls'], d: ['🧱 Duvar aracını seçin, köşeleri tıklayarak duvar çizin. Bitirmek için Esc ya da çift tık.', 'Pick the 🧱 Wall tool and click to place the corners. Press Esc or double-click to finish.'], at: ['#tools [data-tool="wall"]'], n: f => f.walls.length },
-  { t: ['Oda yapın', 'Make a room'], d: ['🏠 Oda algıla aracını seçin ve duvarların içine tıklayın: alanı ve adı olan bir oda oluşur.', 'Pick 🏠 Auto Room and click inside the walls: you get a room with its area and name.'], at: ['#tools [data-tool="room"]'], n: f => f.rooms.length },
-  { t: ['Kapı ekleyin', 'Add a door'], d: ['🚪 Kapı aracını seçin ve bir duvarın üstüne tıklayın.', 'Pick the 🚪 Door tool and click on a wall.'], at: ['#tools [data-tool="door"]'], n: f => f.ops.length },
-  { t: ['Mobilya koyun', 'Place furniture'], d: ['Kütüphaneden bir eşya seçip plana tıklayın (R döndürür).', 'Pick an item in the library and click in the plan (R turns it).'], at: ['#lib', '#bLib', '#tools [data-tool="furn"]'], n: f => f.furn.length },
-  { t: ['3B olarak görün', 'See it in 3D'], d: ['3B düğmesine basın; sürükleyerek döndürün, 👁 ile içinde gezin.', 'Press 3D; drag to orbit, use 👁 to walk inside.'], at: ['#b3d'], v3d: true },
+  { t: ['Duvar çizin', 'Draw walls', 'ارسم الجدران'], d: ['🧱 Duvar aracını seçin, köşeleri tıklayarak duvar çizin. Bitirmek için Esc ya da çift tık.', 'Pick the 🧱 Wall tool and click to place the corners. Press Esc or double-click to finish.', 'اختر أداة 🧱 الجدار وانقر لوضع الزوايا. اضغط Esc أو انقر مرتين للإنهاء.'], at: ['#tools [data-tool="wall"]'], n: f => f.walls.length },
+  { t: ['Oda yapın', 'Make a room', 'اعمل غرفة'], d: ['🏠 Oda algıla aracını seçin ve duvarların içine tıklayın: alanı ve adı olan bir oda oluşur.', 'Pick 🏠 Auto Room and click inside the walls: you get a room with its area and name.', 'اختر 🏠 غرفة تلقائية وانقر داخل الجدران: تحصل على غرفة بمساحتها واسمها.'], at: ['#tools [data-tool="room"]'], n: f => f.rooms.length },
+  { t: ['Kapı ekleyin', 'Add a door', 'أضف بابًا'], d: ['🚪 Kapı aracını seçin ve bir duvarın üstüne tıklayın.', 'Pick the 🚪 Door tool and click on a wall.', 'اختر أداة 🚪 الباب وانقر على جدار.'], at: ['#tools [data-tool="door"]'], n: f => f.ops.length },
+  { t: ['Mobilya koyun', 'Place furniture', 'ضع الأثاث'], d: ['Kütüphaneden bir eşya seçip plana tıklayın (R döndürür).', 'Pick an item in the library and click in the plan (R turns it).', 'اختر قطعة من المكتبة وانقر في المخطط (R يديرها).'], at: ['#lib', '#bLib', '#tools [data-tool="furn"]'], n: f => f.furn.length },
+  { t: ['3B olarak görün', 'See it in 3D', 'شاهده ثلاثي الأبعاد'], d: ['3B düğmesine basın; sürükleyerek döndürün, 👁 ile içinde gezin.', 'Press 3D; drag to orbit, use 👁 to walk inside.', 'اضغط 3D؛ اسحب للدوران، واستخدم 👁 للمشي بالداخل.'], at: ['#b3d'], v3d: true },
 ];
 const TOUR_OFF = /[?&]tour=off\b/.test(location.search); // test tarayıcısı: tur kendiliğinden açılmaz
 const tourSeen = () => TOUR_OFF || !!localStorage.getItem('fp_tour');
@@ -156,14 +155,14 @@ function tourStep(i) {
     document.body.appendChild(box);
     box.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; if (b.dataset.tour === 'skip') endTour('skip'); else if (b.dataset.tour === 'next') tourStep(tour.i + 1); else endTour('done'); });
   }
-  box.innerHTML = `<div class="tour-n">${L('Adım', 'Step')} ${i + 1} / ${TOUR_STEPS.length}</div><h4 id="tourT">${L(...st.t)}</h4><p>${L(...st.d)}</p>
-    <div class="tour-btns"><button type="button" class="btn sm" data-tour="skip">${L('Turu atla', 'Skip tour')}</button><button type="button" class="btn sm" data-tour="next">${L('Sonraki ›', 'Next ›')}</button></div>`;
+  box.innerHTML = `<div class="tour-n">${L('Adım', 'Step', 'الخطوة')} ${i + 1} / ${TOUR_STEPS.length}</div><h4 id="tourT">${L(...st.t)}</h4><p>${L(...st.d)}</p>
+    <div class="tour-btns"><button type="button" class="btn sm" data-tour="skip">${L('Turu atla', 'Skip tour', 'تخطي الجولة')}</button><button type="button" class="btn sm" data-tour="next">${L('Sonraki ›', 'Next ›', 'التالي ›')}</button></div>`;
   tourPlace();
 }
 function tourDone() {
   const box = $('#tourBox'); if (!box) return;
   $('#tourRing')?.remove();
-  box.innerHTML = `<h4 id="tourT">🎉 ${L('Hazırsınız', 'You are all set')}</h4><p>${L('Kalanı ❓ Yardım’da: kısayollar, dışa aktarma ve daha fazlası. Turu oradan yeniden açabilirsiniz.', 'The rest is in ❓ Help: shortcuts, exports and more. You can restart the tour from there.')}</p><div class="tour-btns"><button type="button" class="btn sm primary" data-tour="end">${L('Tamam', 'OK')}</button></div>`;
+  box.innerHTML = `<h4 id="tourT">🎉 ${L('Hazırsınız', 'You are all set', 'أنت جاهز الآن')}</h4><p>${L('Kalanı ❓ Yardım’da: kısayollar, dışa aktarma ve daha fazlası. Turu oradan yeniden açabilirsiniz.', 'The rest is in ❓ Help: shortcuts, exports and more. You can restart the tour from there.', 'الباقي في ❓ مساعدة: الاختصارات والتصدير والمزيد. يمكنك إعادة تشغيل الجولة من هناك.')}</p><div class="tour-btns"><button type="button" class="btn sm primary" data-tour="end">${L('Tamam', 'OK', 'موافق')}</button></div>`;
   box.style.left = Math.max(16, (innerWidth - box.offsetWidth) / 2) + 'px'; box.style.top = Math.max(16, innerHeight / 2 - box.offsetHeight / 2) + 'px';
   localStorage.setItem('fp_tour', 'done');
 }
@@ -188,7 +187,7 @@ function tourCheck() {
 }
 $('#modal').addEventListener('click', e => { if (e.target.closest('#helpTour')) { closeModal(); startTour(true); } }); // #197: Yardım'dan turu yeniden başlat
 function helpModal() {
-  const rows = isEN() ? [
+  const rows = lang !== 'tr' ? [
     [':', 'Command line: run any tool or action by name (English or Turkish), shortcut keys shown'],
     ['J', 'Toggle 2D Outline / CAD wireframe view (hollow walls, unfilled furniture CAD blocks)'],
     ['V / H', 'Select / Pan (hold Space for temporary pan)'],
@@ -315,37 +314,37 @@ function helpModal() {
     ['Odayı sürükle', 'Oda + içindeki mobilya ve metinler birlikte taşınır (tek oda)'],
     ['Ctrl+G / Ctrl+Shift+G', 'Seçili nesneleri grupla / çöz'],
   ];
-  const aiBlock = `<h3 style="margin:0 0 6px">${L('🤖 AI ile düzenleme', '🤖 Edit with AI')}</h3>
+  const aiBlock = `<h3 style="margin:0 0 6px">${L('🤖 AI ile düzenleme', '🤖 Edit with AI', '🤖 التعديل بالذكاء الاصطناعي')}</h3>
   <p class="muted" style="margin:0 0 8px">${L(
     'Yapay zekâ aracınız (OpenCode, Claude Desktop, Cursor…) planı doğrudan düzenleyebilir. Aşağıdaki istemi yapıştırın — köprüyü kendisi başlatır, bu sayfa da ona otomatik bağlanır. Sonra soldaki <b>AI</b> düğmesinden istek yazmanız yeterli.',
     'Your AI agent (OpenCode, Claude Desktop, Cursor…) can edit the plan directly. Paste the prompt below — it starts the bridge and this page connects to it automatically. After that, just type requests in the <b>AI</b> panel (bottom-left).'
-  )}</p>
+  , 'وكيل الذكاء الاصطناعي عندك (OpenCode، Claude Desktop، Cursor…) يستطيع تعديل المخطط مباشرة. الصق النص أدناه — يشغّل الجسر وتتصل هذه الصفحة به تلقائيًا. بعدها اكتب طلباتك في لوحة <b>AI</b> (أسفل اليسار).')}</p>
   <pre id="aiPromptText" style="margin:0 0 8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;font:11.5px/1.55 var(--font-mono);white-space:pre-wrap;user-select:text">${esc(aiSetupPrompt())}</pre>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px">
-    <button class="btn sm" data-ai-prompt>${L('📋 Ajan istemini kopyala', '📋 Copy agent prompt')}</button>
+    <button class="btn sm" data-ai-prompt>${L('📋 Ajan istemini kopyala', '📋 Copy agent prompt', '📋 نسخ أمر الوكيل')}</button>
     <span class="muted" id="aiPromptState"></span>
   </div>
   <p class="muted" style="margin:0 0 14px;opacity:.75">${L(
     'Bu yol ajan tarafında Node.js ve proje klasörünü gerektirir; planınız yine bu sekmede (kendi depolama alanınızda) kalır.',
     'This needs Node.js and the project folder on the agent side; your plan still stays in this tab (in your own storage).'
-  )}</p>`;
-  openModal(`<h2>${L('Kısayollar & İpuçları', 'Shortcuts & Tips')} <button class="btn sm" data-close>✕</button></h2>
-  <div class="row" style="margin:0 0 12px"><button class="btn sm primary" data-act="tour" id="helpTour">▶ ${L('Rehberli turu başlat', 'Start the guided tour')}</button></div>
+  , 'هذا يحتاج Node.js ومجلد المشروع عند الوكيل؛ مخططك يبقى في هذا التبويب (في تخزينك الخاص).')}</p>`;
+  openModal(`<h2>${L('Kısayollar & İpuçları', 'Shortcuts & Tips', 'الاختصارات والنصائح')} <button class="btn sm" data-close>✕</button></h2>
+  <div class="row" style="margin:0 0 12px"><button class="btn sm primary" data-act="tour" id="helpTour">▶ ${L('Rehberli turu başlat', 'Start the guided tour', 'بدء الجولة التعريفية')}</button></div>
   ${aiBlock}
-  <h3 style="margin:22px 0 8px">${L('Klavye kısayolları', 'Keyboard shortcuts')}</h3>
+  <h3 style="margin:22px 0 8px">${L('Klavye kısayolları', 'Keyboard shortcuts', 'اختصارات لوحة المفاتيح')}</h3>
   <table class="kb">${rows.map(r => `<tr><td><kbd>${r[0]}</kbd></td><td>${r[1]}</td></tr>`).join('')}</table>
   <p class="muted">${L(
     'İpucu: Hızlı başlamak için <b>R</b> ile bir oda çiz, <b>D</b>/<b>N</b> ile kapı pencere ekle, <b>F</b> ile mobilyaları yerleştir. Mobilyalar duvara yaklaşınca otomatik yapışır ve döner. Üstteki <b>3B</b> düğmesi planı üç boyutlu gösterir.',
     'Tip: Press <b>R</b> to draw a rectangular room, <b>D</b>/<b>N</b> to add doors and windows, and <b>F</b> to place furniture. Furniture automatically snaps and aligns to nearby walls. Click <b>3D</b> in the top bar for an interactive 3D preview.'
-  )}</p>`, 'help');
+  , 'نصيحة: اضغط <b>R</b> لرسم غرفة مستطيلة، و<b>D</b>/<b>N</b> لإضافة أبواب وشبابيك، و<b>F</b> لوضع الأثاث. الأثاث يلتصق ويتحاذى مع الجدران القريبة تلقائيًا. اضغط <b>3D</b> في الشريط العلوي لمعاينة ثلاثية تفاعلية.')}</p>`, 'help');
   const aiBtn = document.querySelector('#modal [data-ai-prompt]');
   if (aiBtn) aiBtn.onclick = async () => {
     if (!BRIDGE_OFF && !brgEs) { brgWant(); brgProbe(); } // #192: istem kopyalandı, köprü gelince bağlan
     const ok = await copyText(aiSetupPrompt());
     const st = document.getElementById('aiPromptState');
     if (st) st.textContent = ok
-      ? L('Kopyalandı — aracınıza yapıştırın ✓', 'Copied — paste it into your agent ✓')
-      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text and copy it manually');
+      ? L('Kopyalandı — aracınıza yapıştırın ✓', 'Copied — paste it into your agent ✓', 'تم النسخ — الصقه في وكيلك ✓')
+      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text and copy it manually', 'فشل النسخ — حدّد النص وانسخه يدويًا');
   };
 }
 /* ---------- AI: photo/chat import prompt + dry-run check + live editing (mcp/bridge.js) ---------- */
@@ -405,7 +404,7 @@ function aiPlanPrompt() {
     JSON.stringify(example, null, 2),
     '```',
     '',
-    `Label rooms and the project name in ${L('Turkish', 'English')}.`,
+    `Label rooms and the project name in ${L('Turkish', 'English', 'الإنجليزية')}.`,
   ].join('\n');
 }
 // Yapay zekâdan gelen asgari JSON planını 2B ve 3B çizim için eksik alanlarla tamamlar
@@ -416,7 +415,7 @@ function hydrateAiPlan(plan) {
   plan.wallH = +plan.wallH > 0 ? +plan.wallH : 270;
   plan.floors.forEach((f, idx) => {
     if (!f.id) f.id = uid();
-    if (!f.name) f.name = L('Kat ', 'Floor ') + (idx + 1);
+    if (!f.name) f.name = L('Kat ', 'Floor ', 'طابق ') + (idx + 1);
     for (const k in KINDS) f[k] = Array.isArray(f[k]) ? f[k] : [];
     const fh = +f.wallH > 0 ? +f.wallH : plan.wallH;
     for (const w of f.walls) {
@@ -440,7 +439,7 @@ function hydrateAiPlan(plan) {
     }
     f.rooms.forEach((r, ri) => {
       if (!r.id) r.id = uid();
-      if (!r.name) r.name = L('Oda ', 'Room ') + (ri + 1);
+      if (!r.name) r.name = L('Oda ', 'Room ', 'غرفة ') + (ri + 1);
       if (!r.color) r.color = ROOMCOL[ri % ROOMCOL.length];
       if (!r.floor) r.floor = 'none';
     });
@@ -453,7 +452,7 @@ function hydrateAiPlan(plan) {
         return base;
       }
       if (!o.id) o.id = uid();
-      if (!o.name) o.name = o.type || L('Kutu', 'Box');
+      if (!o.name) o.name = o.type || L('Kutu', 'Box', 'صندوق');
       if (o.icon == null) o.icon = '';
       if (!o.k) o.k = 'rect';
       if (!(o.w > 0)) o.w = 60;
@@ -472,57 +471,57 @@ function renderAiCheckResult(box, res) {
   const ec = res.errors.length, wc = res.warnings.length;
   const sumCls = ec ? 'err' : wc ? 'warn' : 'ok';
   const sumTxt = !ec && !wc
-    ? L('✓ 0 hata, 0 uyarı — içe aktarmaya hazır.', '✓ 0 errors, 0 warnings — ready to import.')
-    : L(`${ec} hata, ${wc} uyarı`, `${ec} error(s), ${wc} warning(s)`);
+    ? L('✓ 0 hata, 0 uyarı — içe aktarmaya hazır.', '✓ 0 errors, 0 warnings — ready to import.', '✓ 0 أخطاء، 0 تحذيرات — جاهز للاستيراد.')
+    : L(`${ec} hata, ${wc} uyarı`, `${ec} error(s), ${wc} warning(s)`, `${ec} خطأ، ${wc} تحذير`);
   const row = (cls, it) => `<li class="${cls}"><code class="ai-check-path">${esc(it.path || '(root)')}</code>${esc(it.msg)}</li>`;
   const MAX_ROWS = 50;
   const all = res.errors.map(it => ['ai-check-err', it]).concat(res.warnings.map(it => ['ai-check-warn', it]));
   let rows = all.slice(0, MAX_ROWS).map(([cls, it]) => row(cls, it)).join('');
   const more = all.length - MAX_ROWS;
-  if (more > 0) rows += `<li class="ai-check-more muted">${esc(L(`+${more} daha`, `+${more} more`))}</li>`;
+  if (more > 0) rows += `<li class="ai-check-more muted">${esc(L(`+${more} daha`, `+${more} more`, `+${more} المزيد`))}</li>`;
   box.innerHTML = `<p class="ai-check-sum ${sumCls}">${esc(sumTxt)}</p>${rows ? `<ul class="ai-check-list">${rows}</ul>` : ''}`;
 }
 function aiModal() {
-  openModal(`<h2>${L('🤖 AI ile düzenle', '🤖 Edit with AI')} <button class="btn sm" data-close>✕</button></h2>
+  openModal(`<h2>${L('🤖 AI ile düzenle', '🤖 Edit with AI', '🤖 التعديل بالذكاء الاصطناعي')} <button class="btn sm" data-close>✕</button></h2>
   <section class="ai-sec">
-    <h3>${L('📷 Herhangi bir yapay zekâ sohbetiyle fotoğraftan plan', '📷 Plan from a photo with any AI chatbot')}</h3>
+    <h3>${L('📷 Herhangi bir yapay zekâ sohbetiyle fotoğraftan plan', '📷 Plan from a photo with any AI chatbot', '📷 مخطط من صورة عبر أي شات ذكاء اصطناعي')}</h3>
     <p class="muted" style="margin:0 0 8px">${L(
       'ChatGPT, Gemini, Claude gibi bir sohbete kat planı fotoğrafı veya PDF ekleyip istemi yapıştırın; gelen JSON yanıtını aşağıya yapıştırıp denetleyin (API anahtarı veya bağlantı gerekmez).',
       'Attach a floor plan photo or PDF in any AI chat (ChatGPT, Gemini, Claude…), paste the prompt, then paste the JSON reply below to check and import (no API key or network needed).'
-    )}</p>
+    , 'أرفق صورة مخطط أو PDF في أي محادثة ذكاء اصطناعي (ChatGPT، Gemini، Claude…)، الصق النص، ثم الصق رد JSON أدناه للفحص والاستيراد (بلا مفتاح API ولا شبكة).')}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">
-      <button type="button" class="btn" id="aiPlanCopy">${L('📋 Yapay zekâ istemini kopyala', '📋 Copy AI prompt')}</button>
+      <button type="button" class="btn" id="aiPlanCopy">${L('📋 Yapay zekâ istemini kopyala', '📋 Copy AI prompt', '📋 نسخ أمر الذكاء الاصطناعي')}</button>
       <span class="muted" id="aiPlanCopyState"></span>
     </div>
     <pre id="aiPlanPromptText" style="display:none;margin:0 0 8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;font:11.5px/1.55 var(--font-mono);white-space:pre-wrap;max-height:140px;overflow:auto">${esc(aiPlanPrompt())}</pre>
-    <textarea id="aiPlanInput" class="ai-plan-ta" rows="6" spellcheck="false" aria-label="${esc(L('Yapay zekâ yanıtını buraya yapıştırın', 'Paste the AI answer here'))}" placeholder="${esc(L('Yapay zekâ yanıtını buraya yapıştırın', 'Paste the AI answer here'))}"></textarea>
+    <textarea id="aiPlanInput" class="ai-plan-ta" rows="6" spellcheck="false" aria-label="${esc(L('Yapay zekâ yanıtını buraya yapıştırın', 'Paste the AI answer here', 'الصق إجابة الذكاء الاصطناعي هنا'))}" placeholder="${esc(L('Yapay zekâ yanıtını buraya yapıştırın', 'Paste the AI answer here', 'الصق إجابة الذكاء الاصطناعي هنا'))}"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button type="button" class="btn" id="aiPlanCheck">${L('Denetle', 'Check')}</button>
-      <button type="button" class="btn primary" id="aiPlanImport" disabled>${L('Yeni sekme olarak içe aktar', 'Import as new tab')}</button>
+      <button type="button" class="btn" id="aiPlanCheck">${L('Denetle', 'Check', 'فحص')}</button>
+      <button type="button" class="btn primary" id="aiPlanImport" disabled>${L('Yeni sekme olarak içe aktar', 'Import as new tab', 'استيراد في تبويب جديد')}</button>
     </div>
     <div id="aiPlanResult" class="ai-check-res" aria-live="polite"></div>
   </section>
   <section class="ai-sec">
-    <h3>${L('🔌 Yapay zekâ ajanıyla canlı düzenleme (MCP)', '🔌 Live editing with an AI agent (MCP)')}</h3>
+    <h3>${L('🔌 Yapay zekâ ajanıyla canlı düzenleme (MCP)', '🔌 Live editing with an AI agent (MCP)', '🔌 تعديل مباشر مع وكيل ذكاء اصطناعي (MCP)')}</h3>
     <p class="muted" id="aiLiveState" style="margin:0 0 10px"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-      <button class="btn" id="aiLivePrompt">${L('📋 Ajan istemini kopyala', '📋 Copy agent prompt')}</button>
-      <button class="btn" id="aiLiveRetry">${L('🔌 Bağlanmayı dene', '🔌 Try to connect')}</button>
+      <button class="btn" id="aiLivePrompt">${L('📋 Ajan istemini kopyala', '📋 Copy agent prompt', '📋 نسخ أمر الوكيل')}</button>
+      <button class="btn" id="aiLiveRetry">${L('🔌 Bağlanmayı dene', '🔌 Try to connect', '🔌 محاولة الاتصال')}</button>
       <span class="muted" id="aiLiveState2"></span>
     </div>
     <pre id="aiLivePromptText" style="display:none;margin:0 0 12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;font:11.5px/1.55 var(--font-mono);white-space:pre-wrap;max-height:160px;overflow:auto">${esc(aiSetupPrompt())}</pre>
     <p class="muted" style="margin:0 0 8px">${L(
       'İstemi yapay zekâ aracınıza yapıştırın; köprüyü kendisi başlatır ve bu sayfa ona otomatik bağlanır. Sonra soldaki AI düğmesinden istek yazabilir veya doğrudan sohbette söyleyebilirsiniz — değişiklikler bu planda anında görünür ve otomatik kaydedilir.',
       'Paste the prompt into your AI agent; it starts the bridge and this page connects automatically. After that, type requests in the AI panel (bottom-left) or just tell the agent in chat — changes appear in this plan immediately and are saved automatically.'
-    )}</p>
+    , 'الصق النص عند وكيلك؛ يشغّل الجسر وتتصل الصفحة تلقائيًا. بعدها اكتب طلباتك في لوحة AI (أسفل اليسار) أو قلها للوكيل في المحادثة — التغييرات تظهر في المخطط فورًا وتُحفظ تلقائيًا.')}</p>
     <p class="muted" style="margin:0 0 8px">${L(
       'İstekler bir kuyruğa girer. Köprü FP_WAKE=1 ile başlatıldıysa ajanınız kendiliğinden uyanır; AI düğmesindeki turuncu sayaç kalıcıysa ajanınıza “uygulamadaki istekleri kontrol et” deyin.',
       'Requests go into a queue. If the bridge was started with FP_WAKE=1 your agent is woken automatically; if the orange counter stays, tell your agent “check the app requests”.'
-    )}</p>
+    , 'الطلبات تدخل قائمة انتظار. إذا شُغّل الجسر مع FP_WAKE=1 يُوقَظ وكيلك تلقائيًا؛ وإذا بقي العدّاد البرتقالي، قل لوكيلك «افحص طلبات التطبيق».')}</p>
     <p class="muted" style="margin:0">${L(
       'Canlı bağlantı Node.js ve proje klasörünü gerektirir (ajan tarafında). Planınız bu sekmede kalır; köprü yalnızca JSON alışverişi yapar.',
       'Live editing needs Node.js and the project folder on the agent side. Your plan stays in this tab; the bridge only exchanges JSON.'
-    )}</p>
+    , 'التعديل المباشر يحتاج Node.js ومجلد المشروع عند الوكيل. مخططك يبقى في هذا التبويب؛ الجسر يتبادل JSON فقط.')}</p>
   </section>`, 'ai');
 
   const setState = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
@@ -532,10 +531,10 @@ function aiModal() {
     const ok = await copyText(aiPlanPrompt());
     const pre = $('#aiPlanPromptText');
     if (pre) pre.style.display = ok ? 'none' : 'block';
-    if (ok) toast(L('Yapay zekâ istemi kopyalandı', 'AI prompt copied'));
+    if (ok) toast(L('Yapay zekâ istemi kopyalandı', 'AI prompt copied', 'تم نسخ أمر الذكاء الاصطناعي'));
     setState('aiPlanCopyState', ok
-      ? L('Kopyalandı ✓', 'Copied ✓')
-      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text below'));
+      ? L('Kopyalandı ✓', 'Copied ✓', 'تم النسخ ✓')
+      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text below', 'فشل النسخ — حدّد النص أدناه'));
   };
   $('#aiPlanInput').oninput = () => {
     lastChecked = null;
@@ -550,7 +549,7 @@ function aiModal() {
   $('#aiPlanImport').onclick = () => {
     if (!lastChecked || !lastChecked.plan || lastChecked.errors.length) return;
     const clean = hydrateAiPlan(sanitizePlan(lastChecked.plan));
-    openPlanInNewTab(clean, L('Yapay zekâ planı içe aktarıldı', 'AI plan imported'));
+    openPlanInNewTab(clean, L('Yapay zekâ planı içe aktarıldı', 'AI plan imported', 'تم استيراد مخطط الذكاء الاصطناعي'));
   };
 
   $('#aiLivePrompt').onclick = async () => {
@@ -558,8 +557,8 @@ function aiModal() {
     const pre = $('#aiLivePromptText');
     if (pre) pre.style.display = ok ? 'none' : 'block';
     setState('aiLiveState2', ok
-      ? L('Kopyalandı ✓ — ajanınıza yapıştırın', 'Copied ✓ — paste it into your agent')
-      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text below'));
+      ? L('Kopyalandı ✓ — ajanınıza yapıştırın', 'Copied ✓ — paste it into your agent', 'تم النسخ ✓ — الصقه في وكيلك')
+      : L('Kopyalanamadı — metni seçip elle kopyalayın', 'Copy failed — select the text below', 'فشل النسخ — حدّد النص أدناه'));
   };
   $('#aiLiveRetry').onclick = async () => {
     $('#aiLiveRetry').disabled = true;
@@ -567,7 +566,7 @@ function aiModal() {
     const ok = await brgConnect();
     if (!ok) brgStartProbe();
     $('#aiLiveRetry').disabled = false;
-    if (!ok) setState('aiLiveState2', L('Bağlanamadı — köprü çalışmıyor ya da tarayıcı izin istedi.', 'Could not connect — bridge not running, or the browser needs permission.'));
+    if (!ok) setState('aiLiveState2', L('Bağlanamadı — köprü çalışmıyor ya da tarayıcı izin istedi.', 'Could not connect — bridge not running, or the browser needs permission.', 'تعذّر الاتصال — الجسر غير يعمل، أو المتصفح يحتاج إذنًا.'));
     else { setState('aiLiveState2', ''); brgInitialSync(); }
     aiSyncLiveRow();
   };
@@ -635,8 +634,8 @@ function brgApply(remotePlan, newRev, kind) {
   if (ui.view3d && typeof schedBuild3D === 'function') schedBuild3D();
   setTimeout(() => { brgApplying = false; }, 700);
   toast(kind === 'restore'
-    ? L('↩ Kayıtlı sürüm geri yüklendi', '↩ Saved version restored')
-    : L('🤖 AI planı uygulandı', '🤖 AI plan applied'));
+    ? L('↩ Kayıtlı sürüm geri yüklendi', '↩ Saved version restored', '↩ تمت استعادة النسخة المحفوظة')
+    : L('🤖 AI planı uygulandı', '🤖 AI plan applied', '🤖 تم تطبيق مخطط الذكاء الاصطناعي'));
   if (brgPanelOpen() && typeof aiRefreshSnapshots === 'function') aiRefreshSnapshots();
   brgTick();
 }
@@ -788,24 +787,24 @@ function aiBridgeBuild() {
   panel.style.cssText = 'display:none;position:absolute;left:0;bottom:calc(100% + 8px);width:320px;max-height:min(70vh,520px);overflow:auto;border-radius:12px;padding:10px;box-shadow:0 12px 34px rgba(0,0,0,.34)';
   panel.innerHTML = `
     <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-      <b>${L('AI köprüsü', 'AI bridge')}</b>
+      <b>${L('AI köprüsü', 'AI bridge', 'جسر الذكاء الاصطناعي')}</b>
       <button type="button" data-ai-close style="margin-left:auto;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;opacity:.6">✕</button>
     </div>
     <div data-ai-status style="font-weight:600;margin-bottom:2px"></div>
     <div data-ai-detail style="font-size:11px;opacity:.75;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-    <div style="font-weight:600;font-size:11px;margin:0 0 4px">${L('Bekleyen istekler', 'Pending requests')}</div>
+    <div style="font-weight:600;font-size:11px;margin:0 0 4px">${L('Bekleyen istekler', 'Pending requests', 'طلبات معلّقة')}</div>
     <div data-ai-reqs style="max-height:110px;overflow:auto;margin-bottom:8px;font-size:11.5px"></div>
     <div style="font-weight:600;font-size:11px;margin:0 0 4px;display:flex;align-items:center;gap:6px">
-      ${L('Son kayıtlar', 'Recent saves')}
+      ${L('Son kayıtlar', 'Recent saves', 'عمليات الحفظ الأخيرة')}
       <span data-ai-snapinfo style="margin-left:auto;font-weight:400;font-size:10px;opacity:.55"></span>
     </div>
     <div data-ai-snaps style="max-height:96px;overflow:auto;margin-bottom:8px;font-size:11.5px"></div>
     <div style="display:flex;gap:6px">
-      <input data-ai-input placeholder="${L('AI isteği yazın…', 'Ask the AI…')}" maxlength="2000"
+      <input data-ai-input placeholder="${L('AI isteği yazın…', 'Ask the AI…', 'اسأل الذكاء الاصطناعي…')}" maxlength="2000"
         style="flex:1;min-width:0;border-radius:8px;padding:6px 8px;font:inherit;outline:none">
-      <button type="button" data-ai-send style="border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700">${L('Gönder', 'Send')}</button>
+      <button type="button" data-ai-send style="border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700">${L('Gönder', 'Send', 'إرسال')}</button>
     </div>
-    <div data-ai-sendstate style="font-size:10.5px;opacity:.65;margin-top:6px">${L('Aracı: get_user_requests', 'Agent tool: get_user_requests')}</div>`;
+    <div data-ai-sendstate style="font-size:10.5px;opacity:.65;margin-top:6px">${L('Aracı: get_user_requests', 'Agent tool: get_user_requests', 'أداة الوكيل: get_user_requests')}</div>`;
   host.appendChild(panel);
 
   const pill = document.createElement('button');
@@ -908,8 +907,8 @@ async function brgRefreshPending() {
 }
 
 function aiPendingTitle() {
-  if (!brgConnected) return L('AI köprüsü kapalı', 'AI bridge offline');
-  if (!brgPending) return L('AI köprüsü bağlı — tıklayarak istek gönderin', 'AI bridge connected — click to send a request');
+  if (!brgConnected) return L('AI köprüsü kapalı', 'AI bridge offline', 'جسر الذكاء الاصطناعي غير متصل');
+  if (!brgPending) return L('AI köprüsü bağlı — tıklayarak istek gönderin', 'AI bridge connected — click to send a request', 'جسر الذكاء الاصطناعي متصل — انقر لإرسال طلب');
   return brgWake
     ? L('AI köprüsü bağlı — ' + brgPending + ' istek, ajan uyandırılıyor', 'AI bridge connected — waking your agent for ' + brgPending + ' request(s)')
     : L('AI köprüsü bağlı — ' + brgPending + ' istek ajanınızı bekliyor', 'AI bridge connected — ' + brgPending + ' request(s) waiting for your agent');
@@ -936,7 +935,7 @@ function aiSyncSendState() {
   const st = panel.querySelector('[data-ai-sendstate]');
   if (!st) return;
   if (!brgConnected) {
-    st.textContent = L('Köprü kapalı — ajanınız mcp/bridge.js çalıştırsın', 'Bridge offline — have your agent start mcp/bridge.js');
+    st.textContent = L('Köprü kapalı — ajanınız mcp/bridge.js çalıştırsın', 'Bridge offline — have your agent start mcp/bridge.js', 'الجسر غير متصل — اطلب من وكيلك تشغيل mcp/bridge.js');
   } else if (brgPending) {
     st.textContent = brgWake
       ? L('⏳ ' + brgPending + ' istek — ajanınız uyandırılıyor…', '⏳ ' + brgPending + ' request(s) — waking your agent…')
@@ -945,9 +944,9 @@ function aiSyncSendState() {
         '⏳ ' + brgPending + ' request(s) waiting — tell your agent "check the app requests"'
       );
   } else if (brgAckAt && Date.now() - brgAckAt < 8000) {
-    st.textContent = L('✓ Ajanınız isteği aldı — planda göreceksiniz', '✓ Your agent picked it up — watch the plan');
+    st.textContent = L('✓ Ajanınız isteği aldı — planda göreceksiniz', '✓ Your agent picked it up — watch the plan', '✓ استلم وكيلك الطلب — راقب المخطط');
   } else {
-    st.textContent = L('Aracı: get_user_requests', 'Agent tool: get_user_requests');
+    st.textContent = L('Aracı: get_user_requests', 'Agent tool: get_user_requests', 'أداة الوكيل: get_user_requests');
   }
 }
 
@@ -957,8 +956,8 @@ function aiSyncStatusText() {
   const st = panel.querySelector('[data-ai-status]');
   if (!st) return;
   st.textContent = brgConnected
-    ? L('Bağlı — AI planı canlı düzenleyebilir', 'Connected — the AI can edit live')
-    : L('Bağlı değil — aracınız köprüyü başlatsın', 'Not connected — have your agent start the bridge');
+    ? L('Bağlı — AI planı canlı düzenleyebilir', 'Connected — the AI can edit live', 'متصل — يمكن للذكاء الاصطناعي التعديل مباشرة')
+    : L('Bağlı değil — aracınız köprüyü başlatsın', 'Not connected — have your agent start the bridge', 'غير متصل — اطلب من وكيلك تشغيل الجسر');
 }
 
 async function aiRefreshDetail() {
@@ -969,7 +968,7 @@ async function aiRefreshDetail() {
   try {
     const j = await (await brgFetch('/health', null, 2000)).json();
     det.textContent = (j.planName ? '"' + j.planName + '" · ' : '')
-      + L('rev', 'rev') + ' ' + j.rev + ' · ' + j.clients + L(' sekme', ' tab(s)');
+      + L('rev', 'rev', 'مراجعة') + ' ' + j.rev + ' · ' + j.clients + L(' sekme', ' tab(s)', ' تبويب');
   } catch (e) { det.textContent = BRIDGE_BASE; }
 }
 
@@ -983,7 +982,7 @@ async function aiRefreshRequests() {
   const c = aiPal();
   box.innerHTML = '';
   if (!list.length) {
-    box.innerHTML = '<div style="padding:6px 2px;opacity:.65">' + L('Bekleyen istek yok', 'No pending requests') + '</div>';
+    box.innerHTML = '<div style="padding:6px 2px;opacity:.65">' + L('Bekleyen istek yok', 'No pending requests', 'لا توجد طلبات معلّقة') + '</div>';
     return;
   }
   for (const r of list) {
@@ -1014,10 +1013,10 @@ async function aiRefreshSnapshots() {
   try { list = (await (await brgFetch('/__snapshots', null, 2500)).json()).snapshots || []; } catch (e) { }
   const c = aiPal();
   box.innerHTML = '';
-  if (info) info.textContent = list.length ? list.length + L(' sürüm', ' saved') : '';
+  if (info) info.textContent = list.length ? list.length + L(' sürüm', ' saved', ' محفوظ') : '';
   if (!list.length) {
     box.innerHTML = '<div style="padding:6px 2px;opacity:.65">'
-      + L('Kayıt yok — her AI düzenlemesinde otomatik alınır', 'No saves yet — one is taken on every AI edit') + '</div>';
+      + L('Kayıt yok — her AI düzenlemesinde otomatik alınır', 'No saves yet — one is taken on every AI edit', 'لا توجد نسخ محفوظة بعد — تُحفظ نسخة عند كل تعديل بالذكاء الاصطناعي') + '</div>';
     return;
   }
   for (const s of list.slice(0, 8)) {
@@ -1025,9 +1024,9 @@ async function aiRefreshSnapshots() {
     row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px dashed ' + c.bd;
     const d = new Date(s.at);
     const when = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    const kind = s.reason === 'before-ai' ? L('AI öncesi', 'before AI')
-      : s.reason === 'after-ai' ? L('AI sonrası', 'after AI')
-        : s.reason === 'before-restore' ? L('geri alış öncesi', 'before restore') : s.reason;
+    const kind = s.reason === 'before-ai' ? L('AI öncesi', 'before AI', 'قبل الذكاء الاصطناعي')
+      : s.reason === 'after-ai' ? L('AI sonrası', 'after AI', 'بعد الذكاء الاصطناعي')
+        : s.reason === 'before-restore' ? L('geri alış öncesi', 'before restore', 'قبل الاستعادة') : s.reason;
     const txt = document.createElement('span');
     txt.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     txt.textContent = when + ' · ' + (s.label || kind) + ' · ' + s.walls + 'w ' + s.furn + 'f ' + s.rooms + 'r';
@@ -1036,7 +1035,7 @@ async function aiRefreshSnapshots() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = '↩';
-    btn.title = L('Bu sürüme dön', 'Restore this version');
+    btn.title = L('Bu sürüme dön', 'Restore this version', 'استعادة هذه النسخة');
     btn.style.cssText = 'border:1px solid ' + c.bd + ';background:transparent;color:inherit;border-radius:6px;padding:1px 6px;cursor:pointer;font:inherit';
     btn.onclick = () => aiRestoreSnapshot(s.id);
     row.append(txt, btn);
@@ -1045,7 +1044,7 @@ async function aiRefreshSnapshots() {
 }
 
 async function aiRestoreSnapshot(id) {
-  if ((await askConfirm(L('Bu kayıtlı sürüme geri dönülsün mü?', 'Restore this saved version?'), { ok: L('Geri dön', 'Restore') })) !== true) return;
+  if ((await askConfirm(L('Bu kayıtlı sürüme geri dönülsün mü?', 'Restore this saved version?', 'استعادة هذه النسخة المحفوظة؟'), { ok: L('Geri dön', 'Restore', 'استعادة') })) !== true) return;
   try {
     const res = await brgFetch('/__snapshots/restore', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
@@ -1056,7 +1055,7 @@ async function aiRestoreSnapshot(id) {
     if (j && j.plan && j.rev > brgRev) brgApply(j.plan, j.rev, 'restore');
     aiRefreshSnapshots();
   } catch (e) {
-    toast(L('Geri yüklenemedi', 'Could not restore'));
+    toast(L('Geri yüklenemedi', 'Could not restore', 'تعذّرت الاستعادة'));
   }
 }
 
@@ -1075,10 +1074,10 @@ async function aiSendRequest() {
     inp.value = '';
     await brgRefreshPending();
     if (!brgPending) st.textContent = L('Gönderildi ✓ — aracınıza "uygulamadaki istekleri kontrol et" deyin',
-      'Sent ✓ — ask your agent to check the app requests');
+      'Sent ✓ — ask your agent to check the app requests', 'تم الإرسال ✓ — اطلب من وكيلك التحقق من طلبات التطبيق');
     aiRefreshRequests();
   } catch (e) {
-    st.textContent = L('Gönderilemedi — köprü kapalı', 'Could not send — bridge offline');
+    st.textContent = L('Gönderilemedi — köprü kapalı', 'Could not send — bridge offline', 'تعذّر الإرسال — الجسر غير متصل');
   }
 }
 
@@ -1091,11 +1090,11 @@ function aiSyncLiveRow() {
   if (!el) return;
   el.textContent = brgConnected
     ? L('Bağlı ✓ — ajanınız planı doğrudan düzenleyebilir (değişiklikler otomatik kaydedilir).',
-      'Connected ✓ — your agent can edit the plan directly (changes save automatically).')
+      'Connected ✓ — your agent can edit the plan directly (changes save automatically).', 'متصل ✓ — يمكن لوكيلك تعديل المخطط مباشرة (تُحفظ التغييرات تلقائيًا).')
     : L('Bağlı değil. Ajanınıza aşağıdaki istemi verin; köprüyü başlattığında bu sayfa kendiliğinden bağlanır.',
-      'Not connected. Give your agent the prompt below; once it starts the bridge this page connects by itself.')
+      'Not connected. Give your agent the prompt below; once it starts the bridge this page connects by itself.', 'غير متصل. أعطِ وكيلك الأمر أدناه؛ وبمجرد تشغيل الجسر تتصل هذه الصفحة تلقائيًا.')
       + (location.protocol === 'file:' ? ' ' + L('Bu sayfa file:// üzerinden açık: köprü güvenlik için bunu reddeder. Köprü çalışırken http://127.0.0.1:8787/ adresini açın (ya da köprüyü FP_ALLOW_FILE=1 ile başlatın).',
-        'This page is opened from file://, which the bridge refuses for safety. With the bridge running, open http://127.0.0.1:8787/ instead (or start the bridge with FP_ALLOW_FILE=1).') : '');
+        'This page is opened from file://, which the bridge refuses for safety. With the bridge running, open http://127.0.0.1:8787/ instead (or start the bridge with FP_ALLOW_FILE=1).', 'هذه الصفحة مفتوحة من file://، وهو ما يرفضه الجسر للأمان. عند تشغيل الجسر، افتح http://127.0.0.1:8787/ بدلًا من ذلك (أو شغّل الجسر بـ FP_ALLOW_FILE=1).') : '');
   const btn = document.getElementById('aiLiveRetry');
   if (btn) btn.style.display = brgConnected ? 'none' : '';
 }
@@ -1113,25 +1112,25 @@ function projectThumbSvg(proj) {
 }
 async function saveBrowser() {
   try {
-    const defName = L('Yeni Proje', 'New Project');
+    const defName = L('Yeni Proje', 'New Project', 'مشروع جديد');
     const name = (P.name || defName).trim() || defName;
     P.name = name; $('#pname').value = name;
     await dbPut('projects', { name, updatedAt: Date.now(), project: JSON.parse(JSON.stringify(P)) });
-    const msg = isEN() ? `“${name}” saved to browser (IndexedDB)` : `“${name}” tarayıcıya (IndexedDB) kaydedildi`;
+    const msg = L(`“${name}” tarayıcıya (IndexedDB) kaydedildi`, `“${name}” saved to browser (IndexedDB)`, `حُفظ «${name}» في المتصفح (IndexedDB)`);
     saveDriveStep(msg);
-  } catch (e) { toast(L('Kaydedilemedi: ', 'Save failed: ') + e.message); }
+  } catch (e) { toast(L('Kaydedilemedi: ', 'Save failed: ', 'فشل الحفظ: ') + e.message); }
 }
 /* Kaydet + Google Drive: bağlıysa hemen eşitler; oturum süresi dolduysa bildirimde "yeniden bağlan" düğmesi;
    hiç bağlanmamışsa (ve bu adreste Drive kullanılabiliyorsa) oturum başına bir kez "Drive'a da kaydet" önerir. */
 function saveDriveStep(msg) {
-  if (gd.token && !gdWanted(P.id)) { toast(msg, { label: L('☁ Bu projeyi Drive ile eşitle', '☁ Sync this project with Drive'), fn: () => { gdPick(P.id, true); gdSync(true); } }); return; }
-  if (gd.token) { gdSync(true); toast(msg + L(' · Google Drive ile eşitleniyor…', ' · syncing with Google Drive…')); return; }
+  if (gd.token && !gdWanted(P.id)) { toast(msg, { label: L('☁ Bu projeyi Drive ile eşitle', '☁ Sync this project with Drive', '☁ مزامنة هذا المشروع مع Drive'), fn: () => { gdPick(P.id, true); gdSync(true); } }); return; }
+  if (gd.token) { gdSync(true); toast(msg + L(' · Google Drive ile eşitleniyor…', ' · syncing with Google Drive…', ' · جارٍ المزامنة مع Google Drive…')); return; }
   if (!gdUsable()) { toast(msg); return; }
-  if (gdCfg().on) { toast(msg, { label: L("☁ Drive'a yeniden bağlan", "☁ Reconnect Google Drive"), fn: gdConnect }); return; }
+  if (gdCfg().on) { toast(msg, { label: L("☁ Drive'a yeniden bağlan", "☁ Reconnect Google Drive", '☁ إعادة الاتصال بـ Google Drive'), fn: gdConnect }); return; }
   if (ui.saveDriveHint) { toast(msg); return; }
   ui.saveDriveHint = true;
-  toast(msg, { label: L("☁ Google Drive'a da kaydet", "☁ Also save to Google Drive"), fn: syncModal });
+  toast(msg, { label: L("☁ Google Drive'a da kaydet", "☁ Also save to Google Drive", '☁ احفظ أيضًا على Google Drive'), fn: syncModal });
 }
-function download(name, blob) { if (!blob) { toast(L('Dosya oluşturulamadı', 'Could not create the file')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function download(name, blob) { if (!blob) { toast(L('Dosya oluşturulamadı', 'Could not create the file', 'تعذّر إنشاء الملف')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 const fname = ext => (P.name || 'plan').replace(/[^\w\-çğıöşüÇĞİÖŞÜ ]+/g, '_') + '.' + ext;
 function downloadJson(proj = P) { download(fname('json'), new Blob([JSON.stringify(bundleTextures(proj), null, 2)], { type: 'application/json' })); }

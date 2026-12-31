@@ -8,132 +8,142 @@ const DEFAULT_MAP_TR_EN = {
   'Açık Ofis': 'Open Office', 'Toplantı': 'Meeting Room', 'Dinlenme': 'Lounge'
 };
 const DEFAULT_MAP_EN_TR = Object.fromEntries(Object.entries(DEFAULT_MAP_TR_EN).map(([k, v]) => [v, k]));
+const DEFAULT_MAP_AR = { 'Yeni Proje': 'مشروع جديد', 'New Project': 'مشروع جديد', 'Stüdyo 1+0': 'استوديو 1+0', 'Studio 1+0': 'استوديو 1+0', 'Daire 2+1': 'شقة 2+1', 'Apartment 2+1': 'شقة 2+1', 'Ofis': 'مكتب', 'Office': 'مكتب', 'Zemin Kat': 'الطابق الأرضي', 'Ground Floor': 'الطابق الأرضي', 'Yaşam & Yatak': 'معيشة ونوم', 'Living & Bed': 'معيشة ونوم', 'Banyo': 'حمّام', 'Bathroom': 'حمّام', 'Yatak Odası 1': 'غرفة نوم 1', 'Bedroom 1': 'غرفة نوم 1', 'Yatak Odası 2': 'غرفة نوم 2', 'Bedroom 2': 'غرفة نوم 2', 'Salon & Mutfak': 'صالة ومطبخ', 'Living & Kitchen': 'صالة ومطبخ', 'Açık Ofis': 'مكتب مفتوح', 'Open Office': 'مكتب مفتوح', 'Toplantı': 'اجتماعات', 'Meeting Room': 'غرفة اجتماعات', 'Dinlenme': 'استراحة', 'Lounge': 'استراحة' };
+const DEFAULT_MAP_AR_EN = Object.fromEntries(Object.entries(DEFAULT_MAP_AR).filter(([k]) => /[A-Za-z]/.test(k)).map(([k, v]) => [v, k]));
+const DEFAULT_MAP_AR_TR = Object.fromEntries(Object.entries(DEFAULT_MAP_AR).filter(([k]) => !/[A-Za-z]/.test(k) || /[çğışöüÇĞİŞÖÜ]/.test(k)).map(([k, v]) => [v, k]));
 function translateDefaultNames() {
   if (!P) return;
-  const map = isEN() ? DEFAULT_MAP_TR_EN : DEFAULT_MAP_EN_TR;
+  const map = isAR() ? DEFAULT_MAP_AR : isEN() ? { ...DEFAULT_MAP_TR_EN, ...DEFAULT_MAP_AR_EN } : { ...DEFAULT_MAP_EN_TR, ...DEFAULT_MAP_AR_TR };
   if (map[P.name]) { P.name = map[P.name]; $('#pname').value = P.name; }
   (P.floors || []).forEach(f => {
     if (map[f.name]) f.name = map[f.name];
+    else if (isAR() && /^(Kat|Floor) (\d+)$/.test(f.name)) f.name = f.name.replace(/^(Kat|Floor) /, 'طابق ');
     else if (isEN() && /^Kat (\d+)$/.test(f.name)) f.name = f.name.replace(/^Kat /, 'Floor ');
-    else if (!isEN() && /^Floor (\d+)$/.test(f.name)) f.name = f.name.replace(/^Floor /, 'Kat ');
+    else if (isEN() && /^طابق (\d+)$/.test(f.name)) f.name = f.name.replace(/^طابق /, 'Floor ');
+    else if (!isEN() && !isAR() && /^Floor (\d+)$/.test(f.name)) f.name = f.name.replace(/^Floor /, 'Kat ');
+    else if (!isEN() && !isAR() && /^طابق (\d+)$/.test(f.name)) f.name = f.name.replace(/^طابق /, 'Kat ');
     (f.rooms || []).forEach(r => {
       if (map[r.name]) r.name = map[r.name];
+      else if (isAR() && /^(Oda|Room) (\d+)$/.test(r.name)) r.name = r.name.replace(/^(Oda|Room) /, 'غرفة ');
       else if (isEN() && /^Oda (\d+)$/.test(r.name)) r.name = r.name.replace(/^Oda /, 'Room ');
-      else if (!isEN() && /^Room (\d+)$/.test(r.name)) r.name = r.name.replace(/^Room /, 'Oda ');
+      else if (isEN() && /^غرفة (\d+)$/.test(r.name)) r.name = r.name.replace(/^غرفة /, 'Room ');
+      else if (!isEN() && !isAR() && /^Room (\d+)$/.test(r.name)) r.name = r.name.replace(/^Room /, 'Oda ');
+      else if (!isEN() && !isAR() && /^غرفة (\d+)$/.test(r.name)) r.name = r.name.replace(/^غرفة /, 'Oda ');
     });
   });
 }
 function applyLangUI() {
   document.documentElement.lang = lang;
-  document.title = L('Kat Planı Çizici', 'Floor Planner');
-  $('#logoTxt').textContent = L('📐 Kat Planı', '📐 Floor Plan');
-  $('#pname').title = L('Proje adı', 'Project name');
-  $('#bNew').textContent = L('📄 Yeni', '📄 New');
+  document.documentElement.dir = isAR() ? 'rtl' : 'ltr';
+  document.title = L('Kat Planı Çizici', 'Floor Planner', 'Floor Planner');
+  $('#logoTxt').textContent = L('📐 Kat Planı', '📐 Floor Plan', '📐 مخطط الطابق');
+  $('#pname').title = L('Proje adı', 'Project name', 'اسم المشروع');
+  $('#bNew').textContent = L('📄 Yeni', '📄 New', '📄 جديد');
   if (P) renderTabs();
-  $('#bProjects').textContent = L('📁 Projelerim', '📁 My Projects');
-  $('#bSync').textContent = L('☁ Eşitle', '☁ Sync'); gdUI();
+  $('#bProjects').textContent = L('📁 Projelerim', '📁 My Projects', '📁 مشاريعي');
+  $('#bSync').textContent = L('☁ Eşitle', '☁ Sync', '☁ مزامنة'); gdUI();
   if (typeof collabRenderUI === 'function') collabRenderUI();
-  $('#bSave').textContent = L('💾 Kaydet', '💾 Save');
-  $('#bSave').title = L('Tarayıcıya kaydet (Ctrl+S)', 'Save to browser (Ctrl+S)');
-  $('#bJson').title = L('JSON dosyası olarak indir', 'Download as JSON file');
-  $('#bDxf').title = L('DXF olarak dışa aktar (AutoCAD, BricsCAD, LibreCAD, DraftSight): etkin kat, cm, katmanlı', 'Export as DXF (AutoCAD, BricsCAD, LibreCAD, DraftSight): active floor, cm, on layers');
-  $('#bGlb').title = L('3B modeli GLB olarak indir (Blender, Unity, Sketchfab, Windows 3B Görüntüleyici)', 'Download the 3D model as GLB (Blender, Unity, Sketchfab, Windows 3D Viewer)');
-  $('#bIfc').title = L('IFC4 olarak dışa aktar (Revit, ArchiCAD, BIM görüntüleyiciler): duvar, kapı / pencere, döşeme, oda, mobilya', 'Export as IFC4 (Revit, ArchiCAD, BIM viewers): walls, doors / windows, slabs, rooms, furniture');
-  $('#bRevit').title = L('Revit için dışa aktar: duvar, kapı / pencere, döşeme, oda, mobilya — Revit\'te pyRevit + revit/ eklentisiyle açılır (eklentisiz: IFC)', 'Export for Revit: walls, doors / windows, floors, rooms, furniture — opened in Revit with pyRevit + the revit/ add-in (no add-in: use IFC)');
-  $('#bOpen').textContent = L('📂 Aç', '📂 Open');
-  $('#bOpen').title = L('Dosya aç: JSON, IFC (Revit, ArchiCAD…) ya da DXF (AutoCAD…) — dosyayı tuvale sürükleyip de bırakabilirsiniz', 'Open file: JSON, IFC (Revit, ArchiCAD…) or DXF (AutoCAD…) — you can also drag the file onto the canvas');
-  $('#bUndo').title = L('Geri al (Ctrl+Z)', 'Undo (Ctrl+Z)');
-  $('#bRedo').title = L('Yinele (Ctrl+Y)', 'Redo (Ctrl+Y)');
-  if ($('#bHist')) $('#bHist').title = L('Değişiklik geçmişi – bir adıma tıklayıp oraya dönün', 'Changes history – click a step to go back to it');
-  $('#bPrint').textContent = L('🖨 PDF / Yazdır', '🖨 PDF / Print');
-  $('#bDl').textContent = L('⬇ İndir ▾', '⬇ Download ▾'); $('#bDl').title = L('İndir: görüntü (PNG, SVG, PDF) ya da dosya (JSON, DXF, IFC, Revit)', 'Download: an image (PNG, SVG, PDF) or a file (JSON, DXF, IFC, Revit)');
-  $('#zIn').title = L('Yakınlaştır', 'Zoom in'); $('#zOut').title = L('Uzaklaştır', 'Zoom out'); $('#zFit').title = L('Sığdır (0)', 'Zoom to fit (0)');
-  $('#dlHImg').textContent = L('Görüntü', 'Image'); $('#dlHFile').textContent = L('Dosya', 'File');
-  $('#bQty').textContent = '📋 ' + L('Metraj / CSV', 'Quantities / CSV'); $('#bQty').title = L('Oda alanları, duvarlar, kapı / pencere ve mobilya adetleri; birim fiyat ve CSV', 'Room areas, walls, door / window and furniture counts; unit prices and CSV');
-  $('#b2d').textContent = L('2B', '2D');
-  $('#b2d').title = L('2B Katı Görünüm', '2D Solid View');
+  $('#bSave').textContent = L('💾 Kaydet', '💾 Save', '💾 حفظ');
+  $('#bSave').title = L('Tarayıcıya kaydet (Ctrl+S)', 'Save to browser (Ctrl+S)', 'حفظ في المتصفح (Ctrl+S)');
+  $('#bJson').title = L('JSON dosyası olarak indir', 'Download as JSON file', 'تنزيل كملف JSON');
+  $('#bDxf').title = L('DXF olarak dışa aktar (AutoCAD, BricsCAD, LibreCAD, DraftSight): etkin kat, cm, katmanlı', 'Export as DXF (AutoCAD, BricsCAD, LibreCAD, DraftSight): active floor, cm, on layers', 'تصدير بصيغة DXF (AutoCAD وBricsCAD وLibreCAD وDraftSight): الطابق النشط، سم، على طبقات');
+  $('#bGlb').title = L('3B modeli GLB olarak indir (Blender, Unity, Sketchfab, Windows 3B Görüntüleyici)', 'Download the 3D model as GLB (Blender, Unity, Sketchfab, Windows 3D Viewer)', 'تنزيل نموذج 3D بصيغة GLB (Blender وUnity وSketchfab وWindows 3D Viewer)');
+  $('#bIfc').title = L('IFC4 olarak dışa aktar (Revit, ArchiCAD, BIM görüntüleyiciler): duvar, kapı / pencere, döşeme, oda, mobilya', 'Export as IFC4 (Revit, ArchiCAD, BIM viewers): walls, doors / windows, slabs, rooms, furniture', 'تصدير بصيغة IFC4 (Revit وArchiCAD وعارضات BIM): جدران، أبواب / شبابيك، بلاطات، غرف، أثاث');
+  $('#bRevit').title = L('Revit için dışa aktar: duvar, kapı / pencere, döşeme, oda, mobilya — Revit\'te pyRevit + revit/ eklentisiyle açılır (eklentisiz: IFC)', 'Export for Revit: walls, doors / windows, floors, rooms, furniture — opened in Revit with pyRevit + the revit/ add-in (no add-in: use IFC)', 'تصدير لـ Revit: جدران، أبواب / شبابيك، أرضيات، غرف، أثاث — يفتح في Revit عبر pyRevit + إضافة revit/ (بدون إضافة: استخدم IFC)');
+  $('#bOpen').textContent = L('📂 Aç', '📂 Open', '📂 فتح');
+  $('#bOpen').title = L('Dosya aç: JSON, IFC (Revit, ArchiCAD…) ya da DXF (AutoCAD…) — dosyayı tuvale sürükleyip de bırakabilirsiniz', 'Open file: JSON, IFC (Revit, ArchiCAD…) or DXF (AutoCAD…) — you can also drag the file onto the canvas', 'فتح ملف: JSON أو IFC (Revit وArchiCAD…) أو DXF (AutoCAD…) — يمكنك أيضًا سحب الملف وإفلاته على اللوحة');
+  $('#bUndo').title = L('Geri al (Ctrl+Z)', 'Undo (Ctrl+Z)', 'تراجع (Ctrl+Z)');
+  $('#bRedo').title = L('Yinele (Ctrl+Y)', 'Redo (Ctrl+Y)', 'إعادة (Ctrl+Y)');
+  if ($('#bHist')) $('#bHist').title = L('Değişiklik geçmişi – bir adıma tıklayıp oraya dönün', 'Changes history – click a step to go back to it', 'سجل التغييرات – انقر على خطوة للعودة إليها');
+  $('#bPrint').textContent = L('🖨 PDF / Yazdır', '🖨 PDF / Print', '🖨 PDF / طباعة');
+  $('#bDl').textContent = L('⬇ İndir ▾', '⬇ Download ▾', '⬇ تنزيل ▾'); $('#bDl').title = L('İndir: görüntü (PNG, SVG, PDF) ya da dosya (JSON, DXF, IFC, Revit)', 'Download: an image (PNG, SVG, PDF) or a file (JSON, DXF, IFC, Revit)', 'تنزيل: صورة (PNG وSVG وPDF) أو ملف (JSON وDXF وIFC وRevit)');
+  $('#zIn').title = L('Yakınlaştır', 'Zoom in', 'تكبير'); $('#zOut').title = L('Uzaklaştır', 'Zoom out', 'تصغير'); $('#zFit').title = L('Sığdır (0)', 'Zoom to fit (0)', 'ملاءمة الشاشة (0)');
+  $('#dlHImg').textContent = L('Görüntü', 'Image', 'صورة'); $('#dlHFile').textContent = L('Dosya', 'File', 'ملف');
+  $('#bQty').textContent = '📋 ' + L('Metraj / CSV', 'Quantities / CSV', 'الكميات / CSV'); $('#bQty').title = L('Oda alanları, duvarlar, kapı / pencere ve mobilya adetleri; birim fiyat ve CSV', 'Room areas, walls, door / window and furniture counts; unit prices and CSV', 'مساحات الغرف، الجدران، عدد الأبواب / الشبابيك والأثاث؛ أسعار الوحدات وCSV');
+  $('#b2d').textContent = L('2B', '2D', '2D');
+  $('#b2d').title = L('2B Katı Görünüm', '2D Solid View', 'عرض 2D مصمت');
   if ($('#bCad')) {
     $('#bCad').textContent = 'CAD';
-    $('#bCad').title = L('2B Çizgisel (CAD) Görünüm (J)', '2D Outline (CAD) View (J)');
+    $('#bCad').title = L('2B Çizgisel (CAD) Görünüm (J)', '2D Outline (CAD) View (J)', 'عرض 2D مخطط (CAD) (J)');
   }
-  $('#b3d').textContent = L('3B', '3D');
+  $('#b3d').textContent = L('3B', '3D', '3D');
   if ($('#bElev')) {
-    $('#bElev').textContent = L('📐 Görünüş', '📐 Elevation');
-    $('#bElev').title = L('Ana tuvalde 2B / CAD görünüş ve kesit düzenleyici', 'Interactive 2D / CAD elevation & section view on main canvas');
+    $('#bElev').textContent = L('📐 Görünüş', '📐 Elevation', '📐 واجهة');
+    $('#bElev').title = L('Ana tuvalde 2B / CAD görünüş ve kesit düzenleyici', 'Interactive 2D / CAD elevation & section view on main canvas', 'عرض واجهة ومقطع 2D / CAD تفاعلي على اللوحة الرئيسية');
   }
-  if ($('#bElevSel')) { $('#bElevSel').textContent = L('↖ Seç', '↖ Select'); $('#bElevSel').title = L('Seç ve düzenle (V)', 'Select & edit (V)'); }
-  if ($('#bElevPlace')) { $('#bElevPlace').textContent = L('＋ Yerleştir', '＋ Place'); $('#bElevPlace').title = L('Duvar yüzüne kapı / pencere yerleştir', 'Place door / window onto a wall face'); }
-  if ($('#bElevFurn')) $('#bElevFurn').title = L('Mobilyaları göster / gizle', 'Show / hide furniture');
-  if ($('#bElevFit')) $('#bElevFit').title = L('Sığdır (0)', 'Fit to view (0)');
-  if ($('#bElevClose')) $('#bElevClose').title = L('2B plana dön (Esc)', 'Back to 2D plan (Esc)');
+  if ($('#bElevSel')) { $('#bElevSel').textContent = L('↖ Seç', '↖ Select', '↖ تحديد'); $('#bElevSel').title = L('Seç ve düzenle (V)', 'Select & edit (V)', 'تحديد وتعديل (V)'); }
+  if ($('#bElevPlace')) { $('#bElevPlace').textContent = L('＋ Yerleştir', '＋ Place', '＋ وضع'); $('#bElevPlace').title = L('Duvar yüzüne kapı / pencere yerleştir', 'Place door / window onto a wall face', 'وضع باب / شباك على وجه جدار'); }
+  if ($('#bElevFurn')) $('#bElevFurn').title = L('Mobilyaları göster / gizle', 'Show / hide furniture', 'إظهار / إخفاء الأثاث');
+  if ($('#bElevFit')) $('#bElevFit').title = L('Sığdır (0)', 'Fit to view (0)', 'ملاءمة العرض (0)');
+  if ($('#bElevClose')) $('#bElevClose').title = L('2B plana dön (Esc)', 'Back to 2D plan (Esc)', 'العودة لمخطط 2D (Esc)');
   if (typeof elevBuildTabs === 'function' && P) { elevBuildTabs(true); if (ui.viewElev) elevSyncBar(); }
-  $('#bLang').textContent = isEN() ? '🌐 EN' : '🌐 TR';
-  $('#bLang').title = L('Switch to English', 'Türkçe diline geç');
-  $('#bTheme').title = L('Tema (Açık / Koyu)', 'Theme (Light / Dark)');
-  $('#bHelp').textContent = L('❓ Yardım', '❓ Help');
-  $('#bAi').title = L('AI ile düzenle (ajanınız planı canlı düzenler)', 'Edit with AI (your agent edits the plan live)');
-  $('#search').placeholder = L('🔍 Mobilya ara...', '🔍 Search furniture...');
-  $('#zFit').title = L('Sığdır (0)', 'Fit to view (0)');
-  if ($('#bInspect')) $('#bInspect').title = L('Özellikler paneli', 'Properties panel');
-  $('#lblSnap').textContent = L('Yakala (G)', 'Snap (G)');
-  $('#lblDims').textContent = L('Duvar ölçüleri', 'Wall dimensions');
-  if ($('#lblOutline')) $('#lblOutline').textContent = L('Çizgisel', 'Outline');
-  if ($('#cOutline') && $('#cOutline').parentElement) $('#cOutline').parentElement.title = L('2B çizgisel / AutoCAD görünümü (J)', '2D outline / AutoCAD view (J)');
-  $('#lblConn').textContent = L('Bitişik duvarlar', 'Connected walls');
-  $('#cConn').title = L('Sürüklerken bitişik duvar uçları birlikte gelir (Alt basılıysa tersine döner)', 'Adjacent wall ends follow the drag (hold Alt to invert)');
-  $('#lblBoxSel').textContent = L('Kutu Seçim', 'Box Select');
+  $('#bLang').textContent = isAR() ? '🌐 عربي' : isEN() ? '🌐 EN' : '🌐 TR';
+  $('#bLang').title = isAR() ? 'Türkçe diline geç' : isEN() ? 'التبديل إلى العربية' : 'Switch to English';
+  $('#bTheme').title = L('Tema (Açık / Koyu)', 'Theme (Light / Dark)', 'المظهر (فاتح / داكن)');
+  $('#bHelp').textContent = L('❓ Yardım', '❓ Help', '❓ مساعدة');
+  $('#bAi').title = L('AI ile düzenle (ajanınız planı canlı düzenler)', 'Edit with AI (your agent edits the plan live)', 'التعديل بالذكاء الاصطناعي (وكيلك يعدّل المخطط مباشرة)');
+  $('#search').placeholder = L('🔍 Mobilya ara...', '🔍 Search furniture...', '🔍 بحث عن أثاث...');
+  $('#zFit').title = L('Sığdır (0)', 'Fit to view (0)', 'ملاءمة العرض (0)');
+  if ($('#bInspect')) $('#bInspect').title = L('Özellikler paneli', 'Properties panel', 'لوحة الخصائص');
+  $('#lblSnap').textContent = L('Yakala (G)', 'Snap (G)', 'التقاط (G)');
+  $('#lblDims').textContent = L('Duvar ölçüleri', 'Wall dimensions', 'أبعاد الجدران');
+  if ($('#lblOutline')) $('#lblOutline').textContent = L('Çizgisel', 'Outline', 'مخطط خطي');
+  if ($('#cOutline') && $('#cOutline').parentElement) $('#cOutline').parentElement.title = L('2B çizgisel / AutoCAD görünümü (J)', '2D outline / AutoCAD view (J)', 'عرض 2D خطي / AutoCAD (J)');
+  $('#lblConn').textContent = L('Bitişik duvarlar', 'Connected walls', 'الجدران المتصلة');
+  $('#cConn').title = L('Sürüklerken bitişik duvar uçları birlikte gelir (Alt basılıysa tersine döner)', 'Adjacent wall ends follow the drag (hold Alt to invert)', 'أطراف الجدران المجاورة تتبع السحب (اضغط Alt للعكس)');
+  $('#lblBoxSel').textContent = L('Kutu Seçim', 'Box Select', 'تحديد بالمربع');
   const bsOpts = $('#sBoxSel') && $('#sBoxSel').options;
   if (bsOpts && bsOpts.length >= 3) {
-    bsOpts[0].textContent = L('Tümü', 'All');
-    bsOpts[1].textContent = L('Duvarlar', 'Walls');
-    bsOpts[2].textContent = L('Mobilya', 'Furniture');
+    bsOpts[0].textContent = L('Tümü', 'All', 'الكل');
+    bsOpts[1].textContent = L('Duvarlar', 'Walls', 'جدران');
+    bsOpts[2].textContent = L('Mobilya', 'Furniture', 'أثاث');
   }
-  $('#lblGridType').textContent = L('Izgara Tipi', 'Grid Type');
+  $('#lblGridType').textContent = L('Izgara Tipi', 'Grid Type', 'نوع الشبكة');
   const gtOpts = $('#sGridType').options;
   if (gtOpts.length >= 4) {
-    gtOpts[0].textContent = L('⊞ Kare', '⊞ Square');
-    gtOpts[1].textContent = L('△ Üçgen (60°)', '△ Triangle (60°)');
-    gtOpts[2].textContent = L('⁙ Noktalı', '⁙ Dots');
-    gtOpts[3].textContent = L('∅ Kapalı (Serbest)', '∅ Off (Free)');
+    gtOpts[0].textContent = L('⊞ Kare', '⊞ Square', '⊞ مربعة');
+    gtOpts[1].textContent = L('△ Üçgen (60°)', '△ Triangle (60°)', '△ مثلثة (60°)');
+    gtOpts[2].textContent = L('⁙ Noktalı', '⁙ Dots', '⁙ نقاط');
+    gtOpts[3].textContent = L('∅ Kapalı (Serbest)', '∅ Off (Free)', '∅ إيقاف (حر)');
   }
-  $('#lblGridStep').textContent = L('Adım', 'Step');
-  $('#lblUnits').textContent = L('Birim', 'Units'); $('#sUnits').title = L('Uzunluk birimi (bu tarayıcı için): metre / santimetre ya da fit / inç', 'Length units (this browser): metres / centimetres or feet / inches');
+  $('#lblGridStep').textContent = L('Adım', 'Step', 'الخطوة');
+  $('#lblUnits').textContent = L('Birim', 'Units', 'الوحدات'); $('#sUnits').title = L('Uzunluk birimi (bu tarayıcı için): metre / santimetre ya da fit / inç', 'Length units (this browser): metres / centimetres or feet / inches', 'وحدات الطول (في هذا المتصفح): متر / سم أو قدم / بوصة');
   const gsCustom = $('#sGrid').querySelector('option[value="custom"]');
-  if (gsCustom) gsCustom.textContent = L('Özel...', 'Custom...');
-  $('#iGridCustom').title = L('Özel ızgara adımı (cm)', 'Custom grid step (cm)');
-  $('#lbl3dFloor').textContent = L('Kat', 'Floor');
-  if ($('#b3dFit')) $('#b3dFit').title = L('Sığdır', 'Fit');
-  if ($('#b3dIso')) $('#b3dIso').title = L('İzometrik görünüş (paralel)', 'Isometric view (parallel)');
+  if (gsCustom) gsCustom.textContent = L('Özel...', 'Custom...', 'مخصّص...');
+  $('#iGridCustom').title = L('Özel ızgara adımı (cm)', 'Custom grid step (cm)', 'خطوة شبكة مخصّصة (سم)');
+  $('#lbl3dFloor').textContent = L('Kat', 'Floor', 'طابق');
+  if ($('#b3dFit')) $('#b3dFit').title = L('Sığdır', 'Fit', 'ملاءمة');
+  if ($('#b3dIso')) $('#b3dIso').title = L('İzometrik görünüş (paralel)', 'Isometric view (parallel)', 'عرض متساوي القياس (متوازي)');
   syncProjUI();
-  if ($('#b3dTop')) $('#b3dTop').title = L('Üstten görünüm', 'Top view');
-  if ($('#b3dEye')) $('#b3dEye').title = L('Yürüme modu: tıklayıp nerede duracağını seç, göz hizasında gez (Esc: çık)', 'Walk mode: click where to stand, then walk at eye level (Esc: exit)');
+  if ($('#b3dTop')) $('#b3dTop').title = L('Üstten görünüm', 'Top view', 'عرض علوي');
+  if ($('#b3dEye')) $('#b3dEye').title = L('Yürüme modu: tıklayıp nerede duracağını seç, göz hizasında gez (Esc: çık)', 'Walk mode: click where to stand, then walk at eye level (Esc: exit)', 'وضع المشي: انقر مكان الوقوف ثم امشِ بمستوى العين (Esc: خروج)');
   syncWalkUI();
-  if ($('#lblLayer')) $('#lblLayer').textContent = L('Katman', 'Layer');
-  if ($('#b3dFloors')) $('#b3dFloors').title = L('Katları ayrı ayrı göster / gizle · 3B detay', 'Show / hide individual floors · 3D detail');
-  if ($('#b3dNight')) $('#b3dNight').title = L('🌙 Gece / gündüz: gece gökyüzü, ay ışığı ve yanan lambalar (canlı gerçekçi görünüm)', '🌙 Night / day: night sky, moonlight and the lamps on (live realistic view)');
-  if ($('#b3dLights')) $('#b3dLights').title = L('💡 Gündüz ışıkları: gündüz lambaları aç / kapat (varsayılan kapalı)', '💡 Daytime lights: turn lamps on / off by day (off by default)');
-  if ($('#b3dCut')) $('#b3dCut').title = L('Duvar kesiti: kamera ile odalar arasındaki duvarları gizle', 'Cutaway: hide the walls between the camera and the rooms');
+  if ($('#lblLayer')) $('#lblLayer').textContent = L('Katman', 'Layer', 'طبقة');
+  if ($('#b3dFloors')) $('#b3dFloors').title = L('Katları ayrı ayrı göster / gizle · 3B detay', 'Show / hide individual floors · 3D detail', 'إظهار / إخفاء الطوابق منفردة · تفاصيل 3D');
+  if ($('#b3dNight')) $('#b3dNight').title = L('🌙 Gece / gündüz: gece gökyüzü, ay ışığı ve yanan lambalar (canlı gerçekçi görünüm)', '🌙 Night / day: night sky, moonlight and the lamps on (live realistic view)', '🌙 ليل / نهار: سماء ليلية وضوء قمر ومصابيح مضاءة (عرض واقعي مباشر)');
+  if ($('#b3dLights')) $('#b3dLights').title = L('💡 Gündüz ışıkları: gündüz lambaları aç / kapat (varsayılan kapalı)', '💡 Daytime lights: turn lamps on / off by day (off by default)', '💡 إضاءة نهارية: تشغيل / إطفاء المصابيح نهارًا (مطفأة افتراضيًا)');
+  if ($('#b3dCut')) $('#b3dCut').title = L('Duvar kesiti: kamera ile odalar arasındaki duvarları gizle', 'Cutaway: hide the walls between the camera and the rooms', 'قطع العرض: إخفاء الجدران بين الكاميرا والغرف');
   if ($('#s3dLowPow')) {
     const lp = $('#s3dLowPow');
-    lp.title = L('Pil tasarrufu: Otomatik / Açık / Kapalı (3B çözünürlük, ayna ve 30 fps sınırı)', 'Battery saver: Auto / On / Off (3D pixel ratio, mirrors & 30 fps cap)');
-    lp.setAttribute('aria-label', L('Pil tasarrufu', 'Battery saver'));
+    lp.title = L('Pil tasarrufu: Otomatik / Açık / Kapalı (3B çözünürlük, ayna ve 30 fps sınırı)', 'Battery saver: Auto / On / Off (3D pixel ratio, mirrors & 30 fps cap)', 'توفير البطارية: تلقائي / تشغيل / إيقاف (دقة 3D والمرايا وحد 30 إطار/ث)');
+    lp.setAttribute('aria-label', L('Pil tasarrufu', 'Battery saver', 'توفير البطارية'));
     if (lp.options.length >= 3) {
-      lp.options[0].textContent = L('🔋 Otomatik', '🔋 Auto');
-      lp.options[1].textContent = L('🔋 Açık', '🔋 On');
-      lp.options[2].textContent = L('🔋 Kapalı', '🔋 Off');
+      lp.options[0].textContent = L('🔋 Otomatik', '🔋 Auto', '🔋 تلقائي');
+      lp.options[1].textContent = L('🔋 Açık', '🔋 On', '🔋 تشغيل');
+      lp.options[2].textContent = L('🔋 Kapalı', '🔋 Off', '🔋 إيقاف');
     }
     syncLowPowUI();
   }
   syncCutUI();
-  if ($('#b3dLive')) $('#b3dLive').title = L('🌤 Canlı gerçekçi görünüm: gökyüzü, güneş ve gölgeyle gez / yürü (güneş: 🎨 Render stüdyosu)', '🌤 Live realistic view: orbit / walk with sky, sun and shadows (sun: 🎨 Render studio)');
-  if ($('#b3dVideo')) $('#b3dVideo').title = L('🎥 Gezinti videosu: çevresinde dön, oda oda gez ya da kendin gez', '🎥 Tour video: turn around the building, room by room, or move yourself');
-  if ($('#b3dStudio')) $('#b3dStudio').title = L('🎨 Render stüdyosu: stil, güneş, çözünürlük', '🎨 Render studio: style, sun, resolution');
-  for (const [id, k, tr, en] of [['b3dN', 'north', 'K', 'N'], ['b3dE', 'east', 'D', 'E'], ['b3dS', 'south', 'G', 'S'], ['b3dW', 'west', 'B', 'W']]) if ($('#' + id)) { $('#' + id).textContent = L(tr, en); $('#' + id).title = L(...ELEV_NAMES[k]); }
-  if ($('#b3dShot')) $('#b3dShot').title = L('🎬 Render al (PNG) — Shift: hızlı görünüm', '🎬 Render (PNG) — Shift: quick capture');
+  if ($('#b3dLive')) $('#b3dLive').title = L('🌤 Canlı gerçekçi görünüm: gökyüzü, güneş ve gölgeyle gez / yürü (güneş: 🎨 Render stüdyosu)', '🌤 Live realistic view: orbit / walk with sky, sun and shadows (sun: 🎨 Render studio)', '🌤 عرض واقعي مباشر: دوران / مشي مع سماء وشمس وظلال (الشمس: 🎨 استوديو الرندر)');
+  if ($('#b3dVideo')) $('#b3dVideo').title = L('🎥 Gezinti videosu: çevresinde dön, oda oda gez ya da kendin gez', '🎥 Tour video: turn around the building, room by room, or move yourself', '🎥 فيديو جولة: دوران حول المبنى، غرفة بغرفة، أو تحرّك بنفسك');
+  if ($('#b3dStudio')) $('#b3dStudio').title = L('🎨 Render stüdyosu: stil, güneş, çözünürlük', '🎨 Render studio: style, sun, resolution', '🎨 استوديو الرندر: النمط، الشمس، الدقة');
+  for (const [id, k, tr, en, ar] of [['b3dN', 'north', 'K', 'N', 'ش'], ['b3dE', 'east', 'D', 'E', 'ق'], ['b3dS', 'south', 'G', 'S', 'ج'], ['b3dW', 'west', 'B', 'W', 'غ']]) if ($('#' + id)) { $('#' + id).textContent = L(tr, en, ar); $('#' + id).title = L(...ELEV_NAMES[k]); }
+  if ($('#b3dShot')) $('#b3dShot').title = L('🎬 Render al (PNG) — Shift: hızlı görünüm', '🎬 Render (PNG) — Shift: quick capture', '🎬 رندر (PNG) — Shift: التقاط سريع');
   syncExportTitles();
   if ($('#s3dFloor')) $('#s3dFloor').dataset.opts = ''; // dil değişince seçenekleri yeniden yaz
-  $('#lblAngle').textContent = (P && P.gridType === 'triangle') ? L('Açı 30°', 'Angle 30°') : L('Açı 15°', 'Angle 15°');
-  if (!P && ($('#pname').value === 'Yeni Proje' || $('#pname').value === 'New Project')) $('#pname').value = L('Yeni Proje', 'New Project');
+  $('#lblAngle').textContent = (P && P.gridType === 'triangle') ? L('Açı 30°', 'Angle 30°', 'زاوية 30°') : L('Açı 15°', 'Angle 15°', 'زاوية 15°');
+  if (!P && ['Yeni Proje', 'New Project', 'مشروع جديد'].includes($('#pname').value)) $('#pname').value = L('Yeni Proje', 'New Project', 'مشروع جديد');
   presenceRender();
   translateDefaultNames();
   buildTools(); buildLib();
@@ -147,7 +157,7 @@ function applyLangUI() {
   }
 }
 function setLang(nl) {
-  lang = nl === 'tr' ? 'tr' : 'en';
+  lang = nl === 'tr' ? 'tr' : nl === 'ar' ? 'ar' : 'en';
   try { localStorage.setItem('fp_lang', lang); } catch (e) { }
   applyLangUI();
 }
@@ -202,14 +212,14 @@ $('#northHud').onclick = () => openSitePanel();
 if ($('#b3dLive')) $('#b3dLive').onclick = () => setLive3D(!ui.live3d);
 if ($('#b3dNight')) $('#b3dNight').onclick = () => setNight3D(!isNight3D());
 if ($('#b3dLights')) $('#b3dLights').onclick = () => {
-  if (ui.live3d && ui.studio && ui.studio.alt < 6) toast(L('Gece ışıklar otomatik açık · tek tek kapatmak için lambaya tıklayın', 'Lights are automatically on at night · click a lamp to switch it individually'));
+  if (ui.live3d && ui.studio && ui.studio.alt < 6) toast(L('Gece ışıklar otomatik açık · tek tek kapatmak için lambaya tıklayın', 'Lights are automatically on at night · click a lamp to switch it individually', 'المصابيح تضيء تلقائيًا ليلًا · انقر على مصباح لتبديله منفردًا'));
   else setDayLights(!ui.dayLights);
 };
 if ($('#b3dCut')) $('#b3dCut').onclick = () => setCut3D(!ui.cut3d);
 if ($('#s3dLowPow')) $('#s3dLowPow').onchange = e => setLowPower3D(e.target.value);
 syncCutUI(); syncLowPowUI();
 syncLiveUI();
-$('#bLang').onclick = () => setLang(isEN() ? 'tr' : 'en');
+$('#bLang').onclick = () => setLang(isEN() ? 'ar' : isAR() ? 'tr' : 'en');
 $('#bTheme').onclick = () => {
   const d = document.documentElement;
   d.dataset.theme = d.dataset.theme === 'light' ? '' : 'light';
@@ -248,7 +258,7 @@ $('#iGridCustom').addEventListener('change', e => {
 });
 $('#sGridType').onchange = e => {
   P.gridType = e.target.value;
-  $('#lblAngle').textContent = P.gridType === 'triangle' ? L('Açı 30°', 'Angle 30°') : L('Açı 15°', 'Angle 15°');
+  $('#lblAngle').textContent = P.gridType === 'triangle' ? L('Açı 30°', 'Angle 30°', 'زاوية 30°') : L('Açı 15°', 'Angle 15°', 'زاوية 15°');
   commit(); render();
 };
 $('#fileOpen').onchange = e => { openPlanFile(e.target.files[0]); e.target.value = ''; };
@@ -264,27 +274,27 @@ function openPlanFile(file) {
   if (!file) return;
   if (/\.(glb|gltf)$/i.test(file.name)) { openGlbFile(file); return; } // 3B model → kütüphane eşyası (js/gltf.js)
   const ifc = /\.ifc$/i.test(file.name), dxf = /\.dxf$/i.test(file.name);
-  if (/\.dwg$/i.test(file.name)) { toast(L('DWG kapalı bir biçim: AutoCAD / BricsCAD / DraftSight / LibreCAD içinde “Farklı kaydet → DXF” ile kaydedip .dxf dosyasını açın', 'DWG is a closed format: save it as DXF in AutoCAD / BricsCAD / DraftSight / LibreCAD (Save As → DXF) and open the .dxf'), { label: 'OK', fn: () => {} }); return; }
-  if (!ifc && !dxf && !/\.json$/i.test(file.name) && file.type !== 'application/json') { toast(L('Desteklenen dosyalar: .json, .ifc, .dxf, .glb ve .gltf', 'Supported files: .json, .ifc, .dxf, .glb and .gltf')); return; }
-  if (ifc) toast(L('IFC okunuyor…', 'Reading IFC…'));
+  if (/\.dwg$/i.test(file.name)) { toast(L('DWG kapalı bir biçim: AutoCAD / BricsCAD / DraftSight / LibreCAD içinde “Farklı kaydet → DXF” ile kaydedip .dxf dosyasını açın', 'DWG is a closed format: save it as DXF in AutoCAD / BricsCAD / DraftSight / LibreCAD (Save As → DXF) and open the .dxf', 'DWG صيغة مغلقة: احفظه بصيغة DXF في AutoCAD / BricsCAD / DraftSight / LibreCAD (حفظ باسم ← DXF) ثم افتح ملف .dxf'), { label: 'OK', fn: () => {} }); return; }
+  if (!ifc && !dxf && !/\.json$/i.test(file.name) && file.type !== 'application/json') { toast(L('Desteklenen dosyalar: .json, .ifc, .dxf, .glb ve .gltf', 'Supported files: .json, .ifc, .dxf, .glb and .gltf', 'الملفات المدعومة: .json و.ifc و.dxf و.glb و.gltf')); return; }
+  if (ifc) toast(L('IFC okunuyor…', 'Reading IFC…', 'جارٍ قراءة IFC…'));
   if (dxf) { // baytlar okunur: eski DXF'ler UTF-8 değil, $DWGCODEPAGE kod sayfasındadır (dxfDecode)
-    toast(L('DXF okunuyor…', 'Reading DXF…'));
+    toast(L('DXF okunuyor…', 'Reading DXF…', 'جارٍ قراءة DXF…'));
     const rb = new FileReader();
-    rb.onload = () => withBusy(L('Proje açılıyor…', 'Opening the project…'), () => {
-      try { importDxfText(dxfDecode(new Uint8Array(rb.result)), file.name); } catch (er) { toast(L('DXF açılamadı: ', 'Could not open DXF: ') + dxfErr(er)); }
+    rb.onload = () => withBusy(L('Proje açılıyor…', 'Opening the project…', 'جارٍ فتح المشروع…'), () => {
+      try { importDxfText(dxfDecode(new Uint8Array(rb.result)), file.name); } catch (er) { toast(L('DXF açılamadı: ', 'Could not open DXF: ', 'تعذّر فتح DXF: ') + dxfErr(er)); }
     });
-    rb.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ') + file.name);
+    rb.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ', 'تعذّرت قراءة الملف: ') + file.name);
     rb.readAsArrayBuffer(file); return;
   }
   const r = new FileReader();
-  r.onload = () => withBusy(L('Proje açılıyor…', 'Opening the project…'), () => {
+  r.onload = () => withBusy(L('Proje açılıyor…', 'Opening the project…', 'جارٍ فتح المشروع…'), () => {
     try {
       if (ifc) { importIfcText(r.result, file.name); return; }
-      const o = JSON.parse(r.result); if (!o.floors) throw new Error(L('geçersiz dosya', 'invalid file'));
-      openPlanInNewTab(o, L('Dosya açıldı', 'File opened'));
-    } catch (er) { toast(L('Dosya açılamadı: ', 'Could not open file: ') + er.message); }
+      const o = JSON.parse(r.result); if (!o.floors) throw new Error(L('geçersiz dosya', 'invalid file', 'ملف غير صالح'));
+      openPlanInNewTab(o, L('Dosya açıldı', 'File opened', 'تم فتح الملف'));
+    } catch (er) { toast(L('Dosya açılamadı: ', 'Could not open file: ', 'تعذّر فتح الملف: ') + er.message); }
   });
-  r.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ') + file.name);
+  r.onerror = () => toast(L('Dosya okunamadı: ', 'Could not read the file: ', 'تعذّرت قراءة الملف: ') + file.name);
   r.readAsText(file);
 }
 function importIfcText(text, fileName = '') {
@@ -292,9 +302,9 @@ function importIfcText(text, fileName = '') {
   newTabSlot(); loadProject(project);
   closeModal();
   toast(L(`IFC içe aktarıldı: ${stats.floors} kat, ${stats.walls} duvar, ${stats.ops} kapı/pencere, ${stats.rooms} oda, ${stats.slabs} döşeme`,
-    `IFC imported: ${stats.floors} floor(s), ${stats.walls} walls, ${stats.ops} doors/windows, ${stats.rooms} rooms, ${stats.slabs} slabs`)
-    + (stats.columns ? L(`, ${stats.columns} kolon`, `, ${stats.columns} column(s)`) : '') + (stats.railings ? L(`, ${stats.railings} korkuluk`, `, ${stats.railings} railing(s)`) : '') + (stats.components ? L(`, ${stats.components} bileşen`, `, ${stats.components} component(s)`) : '') + (stats.roofs ? L(`, ${stats.roofs} çatı`, `, ${stats.roofs} roof(s)`) : '') + (stats.stairs ? L(`, ${stats.stairs} merdiven`, `, ${stats.stairs} stair(s)`) : '') + (stats.ramps ? L(`, ${stats.ramps} rampa`, `, ${stats.ramps} ramp(s)`) : '') + (stats.roomsDetected ? L(` · ${stats.roomsDetected} oda duvarlardan algılandı`, ` · ${stats.roomsDetected} room(s) detected from walls`) : '') + (stats.rotated ? L(` · plan ${Math.abs(stats.rotated)}° döndürülüp eksenlere hizalandı`, ` · plan turned ${Math.abs(stats.rotated)}° to align with the axes`) : '')
-    + (stats.skipped ? L(` · ${stats.skipped} öğe atlandı`, ` · ${stats.skipped} item(s) skipped`) : ''));
+    `IFC imported: ${stats.floors} floor(s), ${stats.walls} walls, ${stats.ops} doors/windows, ${stats.rooms} rooms, ${stats.slabs} slabs`, `تم استيراد IFC: ${stats.floors} طابق، ${stats.walls} جدار، ${stats.ops} باب/شباك، ${stats.rooms} غرفة، ${stats.slabs} بلاطة`)
+    + (stats.columns ? L(`, ${stats.columns} kolon`, `, ${stats.columns} column(s)`, `، ${stats.columns} عمود`) : '') + (stats.railings ? L(`, ${stats.railings} korkuluk`, `, ${stats.railings} railing(s)`, `، ${stats.railings} درابزين`) : '') + (stats.components ? L(`, ${stats.components} bileşen`, `, ${stats.components} component(s)`, `، ${stats.components} عنصر`) : '') + (stats.roofs ? L(`, ${stats.roofs} çatı`, `, ${stats.roofs} roof(s)`, `، ${stats.roofs} سقف`) : '') + (stats.stairs ? L(`, ${stats.stairs} merdiven`, `, ${stats.stairs} stair(s)`, `، ${stats.stairs} درج`) : '') + (stats.ramps ? L(`, ${stats.ramps} rampa`, `, ${stats.ramps} ramp(s)`, `، ${stats.ramps} منحدر`) : '') + (stats.roomsDetected ? L(` · ${stats.roomsDetected} oda duvarlardan algılandı`, ` · ${stats.roomsDetected} room(s) detected from walls`, ` · تم اكتشاف ${stats.roomsDetected} غرفة من الجدران`) : '') + (stats.rotated ? L(` · plan ${Math.abs(stats.rotated)}° döndürülüp eksenlere hizalandı`, ` · plan turned ${Math.abs(stats.rotated)}° to align with the axes`, ` · تم تدوير المخطط ${Math.abs(stats.rotated)}° لمحاذاته مع المحاور`) : '')
+    + (stats.skipped ? L(` · ${stats.skipped} öğe atlandı`, ` · ${stats.skipped} item(s) skipped`, ` · تم تخطي ${stats.skipped} عنصر`) : ''));
   return stats;
 }
 /* DXF içe aktarma (DXF-IMPORT bloğu): yeni sekmeye tek katlı plan. Birim tahmin edildiyse bildirimde
@@ -302,8 +312,8 @@ function importIfcText(text, fileName = '') {
 const DXF_UNIT_CHOICES = ['mm', 'cm', 'm', 'in', 'ft'];
 function dxfErr(er) {
   const m = String(er && er.message || er);
-  return m === 'DWG' ? L('bu bir DWG dosyası; CAD programında DXF olarak kaydedin', 'this is a DWG file; save it as DXF in your CAD program')
-    : m === 'binary DXF' ? L('ikili DXF desteklenmiyor; ASCII DXF olarak kaydedin', 'binary DXF is not supported; save it as ASCII DXF') : m;
+  return m === 'DWG' ? L('bu bir DWG dosyası; CAD programında DXF olarak kaydedin', 'this is a DWG file; save it as DXF in your CAD program', 'هذا ملف DWG؛ احفظه بصيغة DXF في برنامج CAD لديك')
+    : m === 'binary DXF' ? L('ikili DXF desteklenmiyor; ASCII DXF olarak kaydedin', 'binary DXF is not supported; save it as ASCII DXF', 'ملف DXF الثنائي غير مدعوم؛ احفظه بصيغة ASCII DXF') : m;
 }
 function importDxfText(text, fileName = '', units = null, same = false) {
   const name = String(fileName).replace(/\.dxf$/i, '') || 'DXF';
@@ -311,14 +321,14 @@ function importDxfText(text, fileName = '', units = null, same = false) {
   if (!same) newTabSlot();
   loadProject(project);
   closeModal();
-  const un = stats.units + (stats.unitsGuessed ? L(' (tahmin)', ' (guessed)') : '');
+  const un = stats.units + (stats.unitsGuessed ? L(' (tahmin)', ' (guessed)', ' (تخمين)') : '');
   const msg = L(`DXF içe aktarıldı (${un}): ${stats.walls} duvar, ${stats.ops} kapı/pencere, ${stats.rooms} oda, ${stats.furn} mobilya, ${stats.drafts} çizim, ${stats.texts} metin, ${stats.dims} ölçü, ${stats.layers} katman`,
-    `DXF imported (${un}): ${stats.walls} walls, ${stats.ops} doors/windows, ${stats.rooms} rooms, ${stats.furn} furniture, ${stats.drafts} drafting, ${stats.texts} texts, ${stats.dims} dimensions, ${stats.layers} layers`)
-    + (!stats.walls && stats.drafts ? L(' · duvar katmanı bulunamadı: Proje ▸ Çizim katmanları ▸ 🧱 ile bir katmanın çizgilerini duvara çevirin', ' · no wall layer found: Project ▸ Drawing layers ▸ 🧱 turns a layer’s lines into walls') : '')
-    + (stats.truncated ? L(` · ${stats.truncated} nesne sınırı aştı`, ` · ${stats.truncated} object(s) over the limit`) : '')
-    + (stats.skipped ? L(` · ${stats.skipped} öğe atlandı`, ` · ${stats.skipped} item(s) skipped`) : '');
-  toast(msg, stats.unitsGuessed || units ? { label: L('Birim…', 'Units…'), fn: () => {
-    askText(L('Çizim birimi', 'Drawing unit'), stats.units, { msg: 'mm, cm, m, in, ft', list: DXF_UNIT_CHOICES, validate: u => (DXF_UNIT_CHOICES.includes(String(u).trim().toLowerCase()) ? '' : L('Bilinmeyen birim', 'Unknown unit')) }).then(u => {
+    `DXF imported (${un}): ${stats.walls} walls, ${stats.ops} doors/windows, ${stats.rooms} rooms, ${stats.furn} furniture, ${stats.drafts} drafting, ${stats.texts} texts, ${stats.dims} dimensions, ${stats.layers} layers`, `تم استيراد DXF (${un}): ${stats.walls} جدار، ${stats.ops} باب/شباك، ${stats.rooms} غرفة، ${stats.furn} أثاث، ${stats.drafts} رسومات، ${stats.texts} نص، ${stats.dims} بُعد، ${stats.layers} طبقة`)
+    + (!stats.walls && stats.drafts ? L(' · duvar katmanı bulunamadı: Proje ▸ Çizim katmanları ▸ 🧱 ile bir katmanın çizgilerini duvara çevirin', ' · no wall layer found: Project ▸ Drawing layers ▸ 🧱 turns a layer’s lines into walls', ' · لم يُعثر على طبقة جدران: المشروع ▸ طبقات الرسم ▸ 🧱 يحوّل خطوط الطبقة إلى جدران') : '')
+    + (stats.truncated ? L(` · ${stats.truncated} nesne sınırı aştı`, ` · ${stats.truncated} object(s) over the limit`, ` · ${stats.truncated} عنصر فوق الحد المسموح`) : '')
+    + (stats.skipped ? L(` · ${stats.skipped} öğe atlandı`, ` · ${stats.skipped} item(s) skipped`, ` · تم تخطي ${stats.skipped} عنصر`) : '');
+  toast(msg, stats.unitsGuessed || units ? { label: L('Birim…', 'Units…', 'الوحدات…'), fn: () => {
+    askText(L('Çizim birimi', 'Drawing unit', 'وحدة الرسم'), stats.units, { msg: 'mm, cm, m, in, ft', list: DXF_UNIT_CHOICES, validate: u => (DXF_UNIT_CHOICES.includes(String(u).trim().toLowerCase()) ? '' : L('Bilinmeyen birim', 'Unknown unit', 'وحدة غير معروفة')) }).then(u => {
       const v = u && u.trim().toLowerCase(); if (v) importDxfText(text, fileName, v, true);
     });
   } } : null);
@@ -332,14 +342,14 @@ function layerToWalls(lid) {
   const segs = [];
   for (const o of src) { const p = o.pts, n = p.length; for (let i = 0; i + 1 < n + (o.closed ? 1 : 0); i++) { const a = p[i], b = p[(i + 1) % n]; if (dist(a, b) >= 5) segs.push({ a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, src: o }); } }
   const pw = dxfPairWalls(segs, { tmin: DXF_WALL_T[0], tmax: DXF_WALL_T[1] });
-  if (!pw.walls.length) { toast(L('Bu katmanda duvar olacak paralel çizgi çifti bulunamadı (4–80 cm aralıklı)', 'No parallel line pairs (4–80 cm apart) found on this layer')); return 0; }
+  if (!pw.walls.length) { toast(L('Bu katmanda duvar olacak paralel çizgi çifti bulunamadı (4–80 cm aralıklı)', 'No parallel line pairs (4–80 cm apart) found on this layer', 'لم يُعثر على أزواج خطوط متوازية (بتباعد 4–80 سم) في هذه الطبقة')); return 0; }
   const nw = dxfMergeWalls(pw.walls.map(w => { const o = mkWall(w.a, w.b); o.t = w.t; if (lid !== '0') o.layer = lid; return o; }), { gap: DXF_WALL_GAP }).walls;
   ifcJoinWalls(nw);
   const gone = new Set(pw.used.map(s => s.src.id));
   f.drafts = f.drafts.filter(o => !gone.has(o.id));
   f.walls.push(...nw); sel = nw.map(w => w.id);
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L(`${nw.length} duvar oluşturuldu`, `${nw.length} wall(s) created`));
+  toast(L(`${nw.length} duvar oluşturuldu`, `${nw.length} wall(s) created`, `تم إنشاء ${nw.length} جدار`));
   return nw.length;
 }
 // Dosya sürükle-bırak: tuvale .json / .ifc / .dxf bırakmak onu açar (mobilya stüdyosunun blok sürüklemesi metin taşır, etkilenmez)
@@ -347,11 +357,11 @@ $('#stage').addEventListener('dragover', e => { if ([...(e.dataTransfer.types ||
 $('#stage').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openPlanFile(f); });
 $('#fileBg').onchange = e => {
   const file = e.target.files[0]; if (!file) return; const r = new FileReader();
-  r.onerror = () => toast(L('Görsel okunamadı: ', 'Could not read the image: ') + file.name);
+  r.onerror = () => toast(L('Görsel okunamadı: ', 'Could not read the image: ', 'تعذّرت قراءة الصورة: ') + file.name);
   r.onload = async () => {
     // #187: uzun kenar BG_MAX'a indirilir, baytlar IndexedDB'ye gider; P.bg yalnız künye taşır
-    let img; try { img = await downscaleImage(r.result, BG_MAX, file.type === 'image/png' ? 'image/png' : 'image/jpeg'); } catch (er) { toast(L('Görsel okunamadı: ', 'Could not read the image: ') + file.name); return; }
-    const w = 1200; P.bg = bgAbsorb({ id: 'bg', src: img.data, x: 0, y: 0, w, h: Math.round(w * img.h / img.w), op: 0.5, lock: false }); sel = ['bg']; setTool('select'); commit(); fit(); refresh(); toast(L('Görsel eklendi – sürükleyerek taşıyabilir, köşe ve kenarlarından boyutlandırabilir veya sağ panelden konumunu ayarlayabilirsiniz', 'Image added – drag on canvas to move, drag corners or edges to resize, or adjust position in the right panel'));
+    let img; try { img = await downscaleImage(r.result, BG_MAX, file.type === 'image/png' ? 'image/png' : 'image/jpeg'); } catch (er) { toast(L('Görsel okunamadı: ', 'Could not read the image: ', 'تعذّرت قراءة الصورة: ') + file.name); return; }
+    const w = 1200; P.bg = bgAbsorb({ id: 'bg', src: img.data, x: 0, y: 0, w, h: Math.round(w * img.h / img.w), op: 0.5, lock: false }); sel = ['bg']; setTool('select'); commit(); fit(); refresh(); toast(L('Görsel eklendi – sürükleyerek taşıyabilir, köşe ve kenarlarından boyutlandırabilir veya sağ panelden konumunu ayarlayabilirsiniz', 'Image added – drag on canvas to move, drag corners or edges to resize, or adjust position in the right panel', 'أُضيفت الصورة – اسحب على اللوحة للتحريك، واسحب الزوايا أو الحواف لتغيير الحجم، أو عدّل الموضع من اللوحة اليمنى'));
   };
   r.readAsDataURL(file); e.target.value = '';
 };
@@ -371,7 +381,7 @@ function swBoot() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
   const offer = w => {
     if (!w || !navigator.serviceWorker.controller) return; // ilk kurulum: güncelleme değil
-    toast(L('🔄 Yeni sürüm hazır', '🔄 A new version is ready'), { label: L('Yenile', 'Reload'), ms: 30000, fn: () => { reloading = true; autosave(); w.postMessage('skip-waiting'); } });
+    toast(L('🔄 Yeni sürüm hazır', '🔄 A new version is ready', '🔄 يتوفر إصدار جديد'), { label: L('Yenile', 'Reload', 'إعادة تحميل'), ms: 30000, fn: () => { reloading = true; autosave(); w.postMessage('skip-waiting'); } });
   };
   navigator.serviceWorker.register('sw.js').then(reg => {
     if (reg.waiting) offer(reg.waiting);
@@ -442,9 +452,9 @@ function introBoot() {
   const el = $('#intro'); if (!el) return;
   let seen = false; try { seen = !!sessionStorage.getItem('fp_intro'); sessionStorage.setItem('fp_intro', '1'); } catch (_) {}
   Object.assign(intro, { el, done: false, calm: INTRO_OFF || seen || matchMedia('(prefers-reduced-motion: reduce)').matches });
-  $('#introName').textContent = L('Kat Planı', 'Floor Planner');
-  $('#introSub').textContent = L('2B · 3B kat planı çizici', '2D · 3D floor planner');
-  $('#introSkip').textContent = L('Geçmek için tıklayın', 'Click to skip');
+  $('#introName').textContent = L('Kat Planı', 'Floor Planner', 'Floor Planner');
+  $('#introSub').textContent = L('2B · 3B kat planı çizici', '2D · 3D floor planner', 'مخطّط طوابق 2D · 3D');
+  $('#introSkip').textContent = L('Geçmek için tıklayın', 'Click to skip', 'انقر للتخطي');
   if (intro.calm) { introFinish(); return; }
   window.addEventListener('keydown', introSwallow, true);
   el.addEventListener('pointerdown', introSwallow);
@@ -475,5 +485,5 @@ introBoot();
   introAfter(prewarm3D);   // 3B'yi boşta hazırla: ilk 3B düğmesi bekletmesin (#106)
   swBoot();                // uygulama olarak yükleme + çevrimdışı (#203)
   // Depolama engelliyse uygulama bellekte çalışır; bunu bir kez söyle (#188)
-  if (!dbOk && !localStorage.ok) setTimeout(() => toast(L('Tarayıcı depolaması engelli: çalışmanız bu sekmede kalır, kaydedilmez. Saklamak için ⬇ JSON indirin.', 'Browser storage is blocked: your work stays in this tab and is not saved. Use ⬇ JSON to keep a copy.')), 900);
+  if (!dbOk && !localStorage.ok) setTimeout(() => toast(L('Tarayıcı depolaması engelli: çalışmanız bu sekmede kalır, kaydedilmez. Saklamak için ⬇ JSON indirin.', 'Browser storage is blocked: your work stays in this tab and is not saved. Use ⬇ JSON to keep a copy.', 'تخزين المتصفح محظور: يبقى عملك في هذا التبويب ولا يُحفظ. استخدم ⬇ JSON للاحتفاظ بنسخة.')), 900);
 })();

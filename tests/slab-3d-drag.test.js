@@ -53,6 +53,6 @@ test('wiring: arrows, drag, one commit, handlers before OrbitControls, bilingual
   assert.match(pu, /if \(d3\.slab\) \{[\s\S]*?commit\(\);[\s\S]*?return;/);
   assert.match(init, /stopImmediatePropagation\(\); e\.preventDefault\(\);\s*const n = new THREE\.Vector3\(\)/);
   assert.match(fnSrcOf(src, 'arrows3D'), /slabArrows3D\(fd\.o\)/);
-  assert.match(fnSrcOf(src, 'showSlabTip'), /L\('Kot ', 'Level '\)/);
+  assert.match(fnSrcOf(src, 'showSlabTip'), /L\('Kot ', 'Level ', '[^']*'\)/);
   assert.match(fnSrcOf(src, 'slabArrows3D'), /isLocked\(o\)/);
 });

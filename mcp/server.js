@@ -118,11 +118,11 @@ const BYID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 const CAT_ELEV = { tvw: 80, art: 120, shelfW: 150, ac: 220, cabU: 145, wmirror: 110, sconce: 170, wallOut: 220, tableLamp: 75 };
 /* STRUCT-PARAM:BEGIN — yapısal eleman parametreleri (#248, #247, #238): saf JS, mcp/server.js ile birebir aynı. */
 const COL_STYLES = {
-  plain: ['Düz', 'Plain'],
-  plinth: ['Kaideli & başlıklı', 'Plinth & capital'],
-  base: ['Yalnızca kaideli', 'Base plinth only'],
-  chamfered: ['Pahlı', 'Chamfered / Beveled'],
-  fluted: ['Yivli / klasik', 'Fluted / Classical'],
+  plain: ['Düz', 'Plain', 'سادة'],
+  plinth: ['Kaideli & başlıklı', 'Plinth & capital', 'قاعدة وتاج'],
+  base: ['Yalnızca kaideli', 'Base plinth only', 'قاعدة فقط'],
+  chamfered: ['Pahlı', 'Chamfered / Beveled', 'مشطوف'],
+  fluted: ['Yivli / klasik', 'Fluted / Classical', 'مخدد / كلاسيكي'],
 };
 const isColFurn = o => !!(o && (o.type === 'column' || o.type === 'colSq'));
 const colStyleOf = o => o && COL_STYLES[o.colStyle] ? o.colStyle : 'plain';
@@ -131,11 +131,11 @@ function cleanColStyle(o) {
   if (!isColFurn(o) || !COL_STYLES[o.colStyle] || o.colStyle === 'plain') delete o.colStyle;
 }
 const BEAM_MATS = {
-  concrete: ['Betonarme', 'Concrete'],
-  plaster: ['Sıvalı', 'Plaster'],
-  painted: ['Boyalı', 'Painted'],
-  timber: ['Ahşap', 'Timber'],
-  steel: ['Çelik', 'Steel'],
+  concrete: ['Betonarme', 'Concrete', 'خرسانة'],
+  plaster: ['Sıvalı', 'Plaster', 'مقصور'],
+  painted: ['Boyalı', 'Painted', 'مدهون'],
+  timber: ['Ahşap', 'Timber', 'خشب'],
+  steel: ['Çelik', 'Steel', 'فولاذ'],
 };
 const BEAM_MAT_COL = { concrete: '#94a3b8', plaster: '#e2e8f0', painted: '#cbd5e1', timber: '#b08968', steel: '#64748b' };
 const isBeamFurn = o => !!(o && o.type === 'beam');
@@ -150,14 +150,14 @@ function cleanBeam(o) {
    o.prof (i|u|c|l|box|rect; yok = türün varsayılanı), o.pt (flanş / cidar kalınlığı cm), o.pmat (steel|galv|painted|timber), o.fr (iskeleti üreten çatının id'si).
    Eğim için mevcut ry eğimi kullanılır (+x ucu aşağı iner). */
 const PROFILES = {
-  i: ['I / H profil', 'I / H beam'],
-  u: ['U profil', 'U channel'],
-  c: ['C profil', 'C channel'],
-  l: ['L köşebent', 'L angle'],
-  box: ['Kutu profil', 'Box section'],
-  rect: ['Dolu dikdörtgen', 'Solid rectangle'],
+  i: ['I / H profil', 'I / H beam', 'جسر I / H'],
+  u: ['U profil', 'U channel', 'قناة U'],
+  c: ['C profil', 'C channel', 'قناة C'],
+  l: ['L köşebent', 'L angle', 'زاوية L'],
+  box: ['Kutu profil', 'Box section', 'مقطع صندوقي'],
+  rect: ['Dolu dikdörtgen', 'Solid rectangle', 'مستطيل مصمت'],
 };
-const PROF_MATS = { steel: ['Çelik', 'Steel'], galv: ['Galvaniz', 'Galvanised'], painted: ['Boyalı çelik', 'Painted steel'], timber: ['Ahşap', 'Timber'] };
+const PROF_MATS = { steel: ['Çelik', 'Steel', 'فولاذ'], galv: ['Galvaniz', 'Galvanised'], painted: ['Boyalı çelik', 'Painted steel', 'فولاذ مدهون'], timber: ['Ahşap', 'Timber', 'خشب'] };
 const PROF_MAT_COL = { steel: '#64748b', galv: '#cbd5e1', painted: '#b91c1c', timber: '#b08968' };
 const PROF_DEF = { profile: { prof: 'i', pmat: 'steel' }, rafter: { prof: 'rect', pmat: 'timber' }, purlin: { prof: 'rect', pmat: 'timber' } };
 const isProfFurn = o => !!(o && typeof o.type === 'string' && Object.prototype.hasOwnProperty.call(PROF_DEF, o.type));
@@ -274,7 +274,7 @@ const SITE_CITIES = {
   dubai: ['Dubai', 'Dubai', 25.2, 55.27, 4], newyork: ['New York', 'New York', 40.71, -74.01, -5, 'us'], losangeles: ['Los Angeles', 'Los Angeles', 34.05, -118.24, -8, 'us'],
   tokyo: ['Tokyo', 'Tokyo', 35.68, 139.69, 9], sydney: ['Sidney', 'Sydney', -33.87, 151.21, 10, 'au'],
 };
-const SITE_DST = { none: ['Yok', 'None'], eu: ['Avrupa', 'Europe'], us: ['Kuzey Amerika', 'North America'], au: ['Güneydoğu Avustralya', 'South-east Australia'] };
+const SITE_DST = { none: ['Yok', 'None', 'بدون'], eu: ['Avrupa', 'Europe'], us: ['Kuzey Amerika', 'North America', 'أمريكا الشمالية'], au: ['Güneydoğu Avustralya', 'South-east Australia', 'جنوب شرق أستراليا'] };
 const SITE_DEF = { lat: 41.01, lon: 28.98, tz: 3, north: 0 };
 function siteP(P) {
   const s = (P && P.site) || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
@@ -327,9 +327,9 @@ function siteSun(site, date, hour) {
    Floor.zones = [{ id, zt, name?, pts, floor?, color?, curb?, setback?, sb? }] — sıradan bir tür (KINDS.zones = 'zone'), yani seçme,
    taşıma, döndürme, aynalama, kopyalama, geri alma, katman hazır gelir. zt: 'parcel' (arsa: sınır + çekme mesafesi, yüzeyi yok) ya da
    bir dış zemin (yol, yaya yolu, araç yolu, çim / bahçe, avlu, çakıl, su). Oda değildir: oda sayısına ve iç alan toplamına girmez. */
-const ZONE_TYPES = { parcel: ['Arsa sınırı', 'Site parcel', 'none'], road: ['Yol', 'Road', 'asphalt'], path: ['Yaya yolu / kaldırım', 'Path / sidewalk', 'stone'], drive: ['Araç yolu', 'Driveway', 'concrete'],
-  lawn: ['Çim / bahçe', 'Lawn / garden', 'grass'], patio: ['Avlu / teras', 'Courtyard / patio', 'deck'], gravel: ['Çakıl alan', 'Gravel yard', 'gravel'], water: ['Havuz / gölet', 'Pond / water', 'water'],
-  cut: ['Kazı (toprağı oy)', 'Excavation (cut the ground)', 'none'] }; // cut (#243): 3B toprakta, kesitte ve yürürken dep kadar çukur; yüzeyi / bordürü yok
+const ZONE_TYPES = { parcel: ['Arsa sınırı', 'Site parcel', 'none', 'حدود الأرض'], road: ['Yol', 'Road', 'asphalt', 'طريق'], path: ['Yaya yolu / kaldırım', 'Path / sidewalk', 'stone', 'ممر / رصيف'], drive: ['Araç yolu', 'Driveway', 'concrete', 'مدخل سيارات'],
+  lawn: ['Çim / bahçe', 'Lawn / garden', 'grass', 'عشب / حديقة'], patio: ['Avlu / teras', 'Courtyard / patio', 'deck', 'فناء / تراس'], gravel: ['Çakıl alan', 'Gravel yard', 'gravel', 'ساحة حصى'], water: ['Havuz / gölet', 'Pond / water', 'water', 'بركة / ماء'],
+  cut: ['Kazı (toprağı oy)', 'Excavation (cut the ground)', 'none', 'حفر (قطع الأرض)'] }; // cut (#243): 3B toprakta, kesitte ve yürürken dep kadar çukur; yüzeyi / bordürü yok
 const ZONE_CURB_MAX = 50, ZONE_SB_MAX = 5000, ZONE_CUT_DEF = 100, ZONE_CUT_MAX = 1000; // kazı derinliği (cm, doğal topraktan aşağı)
 const zoneFinish = o => o.floor || (ZONE_TYPES[o.zt] || ZONE_TYPES.lawn)[2]; // kaplama: kendi seçimi, yoksa türünün varsayılanı
 function cleanZone(o) {
@@ -374,7 +374,7 @@ function cleanTx(o, key = 'tx') {
    Floor.slabs[i] isteğe bağlı yapısal alanlar: st ('solid' varsayılan, yok = düz plak | 'ribbed' nervür | 'waffle' kaset),
    topT (üst plak kalınlığı, cm), ribH (diş yüksekliği, cm), ribW (diş genişliği, cm), ribS (diş aralığı, cm),
    ribS2 (kaset ikinci aralığı, cm; yok = ribS ile kare kaset), ribAng (yön açısı, 0..180°). */
-const SLAB_TYPES = { solid: ['Plak (düz)', 'Solid'], ribbed: ['Nervür (dişli)', 'Ribbed (one-way)'], waffle: ['Kaset', 'Waffle (coffered)'] };
+const SLAB_TYPES = { solid: ['Plak (düz)', 'Solid', 'مصمت'], ribbed: ['Nervür (dişli)', 'Ribbed (one-way)', 'مضلّع (اتجاه واحد)'], waffle: ['Kaset', 'Waffle (coffered)'] };
 const SLAB_TOPT_DEF = 7, SLAB_TOPT_MIN = 3, SLAB_TOPT_MAX = 50;
 const SLAB_RIBH_DEF = 25, SLAB_RIBH_MIN = 5, SLAB_RIBH_MAX = 150;
 const SLAB_RIBW_DEF = 15, SLAB_RIBW_MIN = 5, SLAB_RIBW_MAX = 60;
@@ -480,7 +480,7 @@ const LIGHT_DEFS = {
   wallOut: { kind: 'point', lm: 600, mount: 'wall' },
 };
 const LIGHT_LM_MIN = 100, LIGHT_LM_MAX = 10000, LIGHT_K_MIN = 2200, LIGHT_K_MAX = 6500, LIGHT_K_DEF = 2700, LIGHT_BEAM_MIN = 10, LIGHT_BEAM_MAX = 120;
-const LIGHT_TONES = { 2700: ['Sıcak', 'Warm'], 4000: ['Nötr', 'Neutral'], 6000: ['Soğuk', 'Cool'] };
+const LIGHT_TONES = { 2700: ['Sıcak', 'Warm', 'دافئ'], 4000: ['Nötr', 'Neutral', 'محايد'], 6000: ['Soğuk', 'Cool', 'بارد'] };
 const LIGHT_LEVELS = { dim: [0.5, 'Loş', 'Dim'], normal: [1, 'Normal', 'Normal'], bright: [2, 'Parlak', 'Bright'] }; // varsayılan lümenin katı
 const isLightFix = o => !!(o && LIGHT_DEFS[o.type]);
 // renk sıcaklığı → #rrggbb (Tanner Helland yaklaşımı)
@@ -546,8 +546,8 @@ const finishOk = v => FLOORPATS.includes(v) || (typeof v === 'string' && /^tex:/
    texGen(spec) → { svg, w, h, name, spec }: a seamless SVG tile whose viewBox is in cm, so one
    repeat is exactly w × h cm (that is what P.textures[].w / .h store). texGenUrl(svg) → data: URL. */
 const TEXGEN_PATTERNS = {
-  tile: ['Karo', 'Tiles'], brick: ['Tuğla', 'Brick'], plank: ['Parke / tahta', 'Planks'], basket: ['Hasır örgü parke', 'Basket weave'],
-  hex: ['Altıgen karo', 'Hex tiles'], checker: ['Dama', 'Checkerboard'], terrazzo: ['Terrazzo', 'Terrazzo'], stripe: ['Çizgili', 'Stripes'],
+  tile: ['Karo', 'Tiles'], brick: ['Tuğla', 'Brick', 'طوب'], plank: ['Parke / tahta', 'Planks', 'ألواح باركيه'], basket: ['Hasır örgü parke', 'Basket weave', 'نسج سلّي'],
+  hex: ['Altıgen karo', 'Hex tiles', 'بلاط سداسي'], checker: ['Dama', 'Checkerboard'], terrazzo: ['Terrazzo', 'Terrazzo'], stripe: ['Çizgili', 'Stripes', 'خطوط'],
 };
 // w × h = one unit (tile, brick, plank) in cm; joint = grout / mortar / seam width in cm
 const TEXGEN_DEF = {
@@ -3511,22 +3511,22 @@ function cleanMullions(w, a = w) {
 /* COMP-LAYERS:BEGIN — katmanlı duvar, döşeme ve çatı yapısı (#236); app.js ve mcp/server.js aynı bloğu paylaşır */
 const COMP_MAX = 12;
 const COMP_ROLES = {
-  cladding:   { tr: 'Dış kaplama',      en: 'Exterior cladding',  col: '#d6c7b2', hatch: 'solid' },
-  plaster:    { tr: 'Sıva',             en: 'Plaster / Render',   col: '#ece7df', hatch: 'dots' },
-  insul:      { tr: 'Isı yalıtımı',     en: 'Insulation',         col: '#f6d365', hatch: 'insul' },
-  brick:      { tr: 'Tuğla / duvar',    en: 'Brick / Masonry',    col: '#c26b4a', hatch: 'brick' },
-  concrete:   { tr: 'Betonarme',        en: 'Concrete',           col: '#9ca3af', hatch: 'concrete' },
-  stud:       { tr: 'U-C profil + yün', en: 'Stud + Rockwool',    col: '#cbd5e1', hatch: 'stud' },
-  drywall:    { tr: 'Alçıpan',          en: 'Drywall / Gypsum',   col: '#f1f5f9', hatch: 'dots' },
-  screed:     { tr: 'Şap',              en: 'Screed',             col: '#b8bec7', hatch: 'dots' },
-  waterproof: { tr: 'Su yalıtımı',      en: 'Waterproofing',      col: '#334155', hatch: 'solid' },
-  timber:     { tr: 'Ahşap / karkas',   en: 'Timber / Framing',   col: '#b08968', hatch: 'wood' },
-  finish:     { tr: 'Kaplama / döşeme', en: 'Surface finish',     col: '#c79b6d', hatch: 'solid' },
-  air:        { tr: 'Hava boşluğu',     en: 'Air cavity',         col: '#e0f2fe', hatch: 'none' },
+  cladding:   { tr: 'Dış kaplama',      en: 'Exterior cladding', ar: 'كسوة خارجية',  col: '#d6c7b2', hatch: 'solid' },
+  plaster:    { tr: 'Sıva',             en: 'Plaster / Render', ar: 'قصارة / لياسة',   col: '#ece7df', hatch: 'dots' },
+  insul:      { tr: 'Isı yalıtımı',     en: 'Insulation', ar: 'عزل',         col: '#f6d365', hatch: 'insul' },
+  brick:      { tr: 'Tuğla / duvar',    en: 'Brick / Masonry', ar: 'طوب / بناء',    col: '#c26b4a', hatch: 'brick' },
+  concrete:   { tr: 'Betonarme',        en: 'Concrete', ar: 'خرسانة',           col: '#9ca3af', hatch: 'concrete' },
+  stud:       { tr: 'U-C profil + yün', en: 'Stud + Rockwool', ar: 'قوائم + صوف صخري',    col: '#cbd5e1', hatch: 'stud' },
+  drywall:    { tr: 'Alçıpan',          en: 'Drywall / Gypsum', ar: 'جبس بورد',   col: '#f1f5f9', hatch: 'dots' },
+  screed:     { tr: 'Şap',              en: 'Screed', ar: 'طبقة تسوية',             col: '#b8bec7', hatch: 'dots' },
+  waterproof: { tr: 'Su yalıtımı',      en: 'Waterproofing', ar: 'عزل مائي',      col: '#334155', hatch: 'solid' },
+  timber:     { tr: 'Ahşap / karkas',   en: 'Timber / Framing', ar: 'خشب / هيكل',   col: '#b08968', hatch: 'wood' },
+  finish:     { tr: 'Kaplama / döşeme', en: 'Surface finish', ar: 'تشطيب سطح',     col: '#c79b6d', hatch: 'solid' },
+  air:        { tr: 'Hava boşluğu',     en: 'Air cavity', ar: 'فراغ هوائي',         col: '#e0f2fe', hatch: 'none' },
 };
 const COMP_PRESETS = {
   wall_brick_insul: {
-    kind: 'wall', tr: 'Mantolamalı tuğla (29 cm)', en: 'Insulated brick (29 cm)',
+    kind: 'wall', tr: 'Mantolamalı tuğla (29 cm)', en: 'Insulated brick (29 cm)', ar: 'طوب معزول (29 سم)',
     layers: [
       { role: 'plaster', t: 2, col: '#ece7df' },
       { role: 'insul', t: 6, col: '#f6d365' },
@@ -3535,7 +3535,7 @@ const COMP_PRESETS = {
     ],
   },
   wall_drywall: {
-    kind: 'wall', tr: 'Alçıpan bölme (12.5 cm)', en: 'Drywall partition (12.5 cm)',
+    kind: 'wall', tr: 'Alçıpan bölme (12.5 cm)', en: 'Drywall partition (12.5 cm)', ar: 'قاطع جبس (12.5 سم)',
     layers: [
       { role: 'drywall', t: 1.5, col: '#f1f5f9' },
       { role: 'stud', t: 9.5, col: '#cbd5e1' },
@@ -3543,7 +3543,7 @@ const COMP_PRESETS = {
     ],
   },
   wall_concrete: {
-    kind: 'wall', tr: 'Yalıtımlı beton (32 cm)', en: 'Insulated concrete (32 cm)',
+    kind: 'wall', tr: 'Yalıtımlı beton (32 cm)', en: 'Insulated concrete (32 cm)', ar: 'خرسانة معزولة (32 سم)',
     layers: [
       { role: 'cladding', t: 2, col: '#d6c7b2' },
       { role: 'insul', t: 8, col: '#f6d365' },
@@ -3552,7 +3552,7 @@ const COMP_PRESETS = {
     ],
   },
   slab_floor: {
-    kind: 'slab', tr: 'Standart döşeme (24 cm)', en: 'Standard floor slab (24 cm)',
+    kind: 'slab', tr: 'Standart döşeme (24 cm)', en: 'Standard floor slab (24 cm)', ar: 'بلاطة أرضية قياسية (24 سم)',
     layers: [
       { role: 'finish', t: 2, col: '#c79b6d', fin: 'wood' },
       { role: 'screed', t: 5, col: '#b8bec7' },
@@ -3561,7 +3561,7 @@ const COMP_PRESETS = {
     ],
   },
   slab_terrace: {
-    kind: 'slab', tr: 'Yalıtımlı teras (32 cm)', en: 'Insulated terrace (32 cm)',
+    kind: 'slab', tr: 'Yalıtımlı teras (32 cm)', en: 'Insulated terrace (32 cm)', ar: 'تراس معزول (32 سم)',
     layers: [
       { role: 'finish', t: 2, col: '#cbd5e1', fin: 'tile' },
       { role: 'screed', t: 5, col: '#b8bec7' },
@@ -3572,7 +3572,7 @@ const COMP_PRESETS = {
     ],
   },
   roof_pitched: {
-    kind: 'roof', tr: 'Eğimli çatı (26 cm)', en: 'Pitched roof build-up (26 cm)',
+    kind: 'roof', tr: 'Eğimli çatı (26 cm)', en: 'Pitched roof build-up (26 cm)', ar: 'سقف مائل (26 سم)',
     layers: [
       { role: 'finish', t: 3, col: '#b45309' },
       { role: 'air', t: 3, col: '#e0f2fe' },
@@ -3583,7 +3583,7 @@ const COMP_PRESETS = {
     ],
   },
   roof_flat: {
-    kind: 'roof', tr: 'Düz sıcak çatı (30 cm)', en: 'Flat warm roof (30 cm)',
+    kind: 'roof', tr: 'Düz sıcak çatı (30 cm)', en: 'Flat warm roof (30 cm)', ar: 'سقف مسطح دافئ (30 سم)',
     layers: [
       { role: 'finish', t: 4, col: '#a8a29e', fin: 'gravel' },
       { role: 'waterproof', t: 1, col: '#334155' },
@@ -3668,10 +3668,10 @@ function applyComp(o, kind, v) {
 /* VENT-FACADE:BEGIN — giydirme (havalandırmalı) cephe kaplaması (#239); app.js ve mcp/server.js aynı bloğu paylaşır */
 // w.vf = { 1?: cfg, 2?: cfg }: duvarın yüz 1 (+n) ve yüz 2 (−n) tarafı. cfg yalnız kullanıcının yazdığı değerleri tutar (yoksa otomatik).
 const VF_MATS = {
-  ceramic: { tr: 'Seramik / porselen', en: 'Ceramic / porcelain', col: '#c9b8a3', pt: 1.2, pw: 60, ph: 60, gap: 0.8, prof: 4 },
-  stone:   { tr: 'Doğal taş',          en: 'Natural stone',       col: '#b8b2a7', pt: 3,   pw: 60, ph: 40, gap: 0.8, prof: 5 },
-  acp:     { tr: 'Kompozit panel (ACP)', en: 'Composite panel (ACP)', col: '#8fa3b8', pt: 0.4, pw: 120, ph: 60, gap: 1.5, prof: 3 },
-  timber:  { tr: 'Ahşap / HPL çıta',   en: 'Timber / HPL slats',  col: '#a97c50', pt: 2,   pw: 14, ph: 270, gap: 1, prof: 3 },
+  ceramic: { tr: 'Seramik / porselen', en: 'Ceramic / porcelain', ar: 'سيراميك / بورسلان', col: '#c9b8a3', pt: 1.2, pw: 60, ph: 60, gap: 0.8, prof: 4 },
+  stone:   { tr: 'Doğal taş',          en: 'Natural stone', ar: 'حجر طبيعي',       col: '#b8b2a7', pt: 3,   pw: 60, ph: 40, gap: 0.8, prof: 5 },
+  acp:     { tr: 'Kompozit panel (ACP)', en: 'Composite panel (ACP)', ar: 'ألواح مركبة (ACP)', col: '#8fa3b8', pt: 0.4, pw: 120, ph: 60, gap: 1.5, prof: 3 },
+  timber:  { tr: 'Ahşap / HPL çıta',   en: 'Timber / HPL slats', ar: 'شرائح خشب / HPL',  col: '#a97c50', pt: 2,   pw: 14, ph: 270, gap: 1, prof: 3 },
 };
 const VF_RANGE = { pw: [5, 400], ph: [5, 600], pt: [0.2, 10], gap: [0, 5], ins: [0, 30], air: [1, 20], prof: [1, 15], sp: [20, 300], anc: [2, 60] };
 const VF_INS = 10, VF_MAX_CELLS = 3000;
@@ -3846,8 +3846,8 @@ function mkOp(f, a) {
    ridgeDir: 'w' (mahya genişlik boyunca) | 'd', hip (kırma ucu, yarı genişliğin oranı; yoksa eşit eğim), over (saçak cm), th (kalınlık cm),
    rmat (kaplama), pts?: [{x, y}, …] }. w × d = duvar hattındaki ayak izi; saçak bunun dışına taşar ve eğimle aşağı iner. z = 0 öğenin tabanı (elev = duvar üstü)
    = çatının alt yüzü duvar hattında. Yüzler yerel cm (merkez 0,0), dışa bakar; IFC çatılarının faces / fbase alanlarına dokunulmaz. */
-const ROOF_TYPES = { flat: ['Düz', 'Flat'], gable: ['Beşik', 'Gable'], hip: ['Kırma', 'Hip'], shed: ['Tek eğimli', 'Shed'] };
-const ROOF_MATS = { tile: ['Kiremit', 'Clay tile'], shingle: ['Şıngıl', 'Shingle'], metal: ['Kenet metal', 'Standing-seam metal'], slate: ['Arduvaz', 'Slate'], concrete: ['Beton / teras', 'Concrete / terrace'], none: ['Düz renk', 'Plain colour'] };
+const ROOF_TYPES = { flat: ['Düz', 'Flat', 'مسطح'], gable: ['Beşik', 'Gable', 'جملوني'], hip: ['Kırma', 'Hip', 'رباعي الميل'], shed: ['Tek eğimli', 'Shed', 'أحادي الميل'] };
+const ROOF_MATS = { tile: ['Kiremit', 'Clay tile'], shingle: ['Şıngıl', 'Shingle', 'قرميد خشبي'], metal: ['Kenet metal', 'Standing-seam metal', 'معدن بدرزات قائمة'], slate: ['Arduvaz', 'Slate'], concrete: ['Beton / teras', 'Concrete / terrace', 'خرسانة / تراس'], none: ['Düz renk', 'Plain colour', 'لون سادة'] };
 const ROOF_PITCH_MAX = 75, ROOF_OVER_MAX = 300;
 const isParamRoof = o => !!o && o.k === 'roof' && Object.prototype.hasOwnProperty.call(ROOF_TYPES, o.roofType);
 const hasRoofPts = o => !!o && Array.isArray(o.pts) && o.pts.length >= 3;

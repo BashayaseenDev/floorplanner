@@ -63,108 +63,113 @@ const sessionStorage = safeStore('sessionStorage');
 let lang = (() => {
   try {
     const s = localStorage.getItem('fp_lang');
-    if (s === 'tr' || s === 'en') return s;
+    if (s === 'tr' || s === 'en' || s === 'ar') return s;
   } catch (e) { }
-  return /^tr\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'tr' : 'en';
+  const nav = (typeof navigator !== 'undefined' && navigator.language) || '';
+  return /^ar\b/i.test(nav) ? 'ar' : /^tr\b/i.test(nav) ? 'tr' : 'en';
 })();
 units = localStorage.getItem('fp_units') === 'imperial' ? 'imperial' : 'metric'; // #194
 const isEN = () => lang === 'en';
-const L = (tr, en) => (lang === 'en' ? en : tr);
-const itemName = d => (lang === 'en' && d.en ? d.en : d.name);
+const isAR = () => lang === 'ar';
+const L = (tr, en, ar) => (lang === 'ar' ? (ar != null ? ar : en) : lang === 'en' ? en : tr);
+const locTag = () => (lang === 'ar' ? 'ar-EG-u-nu-latn' : lang === 'en' ? 'en-US' : 'tr-TR');
+const itemName = d => (lang === 'ar' && d.ar ? d.ar : lang === 'en' && d.en ? d.en : lang === 'ar' && d.en ? d.en : d.name);
 
 /* ---------- Katalog ---------- */
 // [id, kategori, ad, genişlik, derinlik, yükseklik(3B), ikon, şekil, renk, ad_en]
 const CATS = ['Oturma', 'Yatak Odası', 'Mutfak', 'Banyo', 'Ofis', 'Yapı & Dış', 'Aydınlatma'];
 const CATS_EN = ['Living', 'Bedroom', 'Kitchen', 'Bathroom', 'Office', 'Structure & Outdoor', 'Lighting'];
+const CATS_AR = ['معيشة', 'غرفة نوم', 'مطبخ', 'حمّام', 'مكتب', 'إنشائي وخارجي', 'إضاءة'];
+const catsOf = () => (lang === 'ar' ? CATS_AR : lang === 'en' ? CATS_EN : CATS);
 const CAT_DEFS = [
-  ['sofa3', 0, '3 Kişilik Koltuk', 210, 90, 85, '🛋️', 'sofa', '#a5b4fc', '3-Seat Sofa'],
-  ['sofa2', 0, '2 Kişilik Koltuk', 160, 90, 85, '🛋️', 'sofa', '#a5b4fc', '2-Seat Sofa'],
-  ['armchair', 0, 'Berjer', 85, 85, 85, '💺', 'sofa', '#c4b5fd', 'Armchair'],
-  ['coffee', 0, 'Orta Sehpa', 100, 55, 40, '▭', 'rect', '#d6b88f', 'Coffee Table'],
-  ['billiard', 0, 'Bilardo Masası', 280, 155, 85, '🎱', 'rect', '#5b3a24', 'Billiards Table'],
-  ['tv', 0, 'TV Ünitesi', 180, 40, 50, '📺', 'rect', '#9ca3af', 'TV Unit'],
-  ['table4', 0, '4 Kişilik Masa', 140, 80, 75, '🍽️', 'rect', '#d6b88f', '4-Seat Table'],
-  ['table6', 0, '6 Kişilik Masa', 180, 90, 75, '🍽️', 'rect', '#d6b88f', '6-Seat Table'],
-  ['tableR', 0, 'Yuvarlak Masa', 110, 110, 75, '⭕', 'round', '#d6b88f', 'Round Table'],
-  ['chair', 0, 'Sandalye', 45, 45, 45, '🪑', 'rect', '#e5c9a0', 'Chair'],
-  ['bookcase', 0, 'Kitaplık', 100, 35, 200, '📚', 'rect', '#b08968', 'Bookcase'],
-  ['rug', 0, 'Halı', 200, 140, 2, '▦', 'rect', '#fca5a5', 'Rug'],
-  ['plant', 0, 'Bitki', 40, 40, 90, '🪴', 'round', '#86efac', 'Plant'],
-  ['tvw', 0, 'Duvar TV', 140, 6, 80, '📺', 'rect', '#111827', 'Wall TV'],
-  ['art', 0, 'Tablo', 80, 3, 60, '🖼️', 'rect', '#8a6a4f', 'Wall Art'],
-  ['shelfW', 0, 'Duvar Rafı', 100, 25, 4, '▭', 'rect', '#b08968', 'Wall Shelf'],
-  ['ac', 0, 'Klima', 90, 25, 30, '❄️', 'rect', '#f8fafc', 'Air Conditioner'],
-  ['bed2', 1, 'Çift Kişilik Yatak', 160, 200, 50, '🛏️', 'bed', '#fde68a', 'Double Bed'],
-  ['bed1', 1, 'Tek Kişilik Yatak', 100, 200, 50, '🛏️', 'bed', '#fde68a', 'Single Bed'],
-  ['bedK', 1, 'King Yatak', 180, 200, 50, '🛏️', 'bed', '#fde68a', 'King Bed'],
-  ['bunk', 1, 'Ranza', 100, 200, 160, '🛏️', 'bed', '#fdba74', 'Bunk Bed'],
-  ['crib', 1, 'Bebek Yatağı', 70, 130, 90, '🍼', 'rect', '#fbcfe8', 'Crib'],
-  ['night', 1, 'Komodin', 45, 40, 50, '▫', 'rect', '#d6b88f', 'Nightstand'],
-  ['wardrobe', 1, 'Gardrop', 200, 60, 220, '🚪', 'rect', '#b08968', 'Wardrobe'],
-  ['dresser', 1, 'Şifonyer', 120, 45, 90, '🗄️', 'rect', '#b08968', 'Dresser'],
-  ['vanity', 1, 'Makyaj Masası', 100, 45, 75, '🪞', 'rect', '#d6b88f', 'Vanity Table'],
-  ['fridge', 2, 'Buzdolabı', 70, 70, 180, '🧊', 'rect', '#cbd5e1', 'Refrigerator'],
-  ['stove', 2, 'Ocak / Fırın', 60, 60, 90, '🔥', 'rect', '#94a3b8', 'Stove / Oven'],
-  ['sinkK', 2, 'Evye', 120, 60, 90, '🚰', 'rect', '#cbd5e1', 'Kitchen Sink'],
-  ['dish', 2, 'Bulaşık Mak.', 60, 60, 90, '🍽', 'rect', '#cbd5e1', 'Dishwasher'],
-  ['counter', 2, 'Tezgâh 120', 120, 60, 90, '▭', 'rect', '#e2e8f0', 'Counter 120'],
-  ['counter2', 2, 'Tezgâh 60', 60, 60, 90, '▭', 'rect', '#e2e8f0', 'Counter 60'],
-  ['island', 2, 'Ada Tezgâh', 180, 90, 90, '▭', 'rect', '#e2e8f0', 'Kitchen Island'],
-  ['wm', 2, 'Çamaşır Mak.', 60, 60, 85, '🧺', 'rect', '#cbd5e1', 'Washing Machine'],
-  ['cabU', 2, 'Üst Dolap', 80, 35, 70, '🗄️', 'rect', '#e2e8f0', 'Wall Cabinet'],
-  ['wc', 3, 'Klozet', 38, 72, 78, '🚽', 'rect', '#f1f5f9', 'Toilet'],
-  ['basin', 3, 'Lavabo', 60, 45, 85, '🚰', 'rect', '#f1f5f9', 'Washbasin'],
-  ['basin2', 3, 'Çift Lavabo', 120, 50, 85, '🚰', 'rect', '#f1f5f9', 'Double Washbasin'],
-  ['shower', 3, 'Duş Teknesi', 90, 90, 200, '🚿', 'rect', '#bae6fd', 'Shower'],
-  ['tub', 3, 'Küvet', 170, 75, 55, '🛁', 'rect', '#bae6fd', 'Bathtub'],
-  ['bidet', 3, 'Bide', 40, 55, 40, '🚽', 'rect', '#f1f5f9', 'Bidet'],
-  ['wmirror', 3, 'Ayna', 60, 3, 90, '🪞', 'rect', '#cbd5e1', 'Mirror'],
-  ['desk', 4, 'Çalışma Masası', 140, 70, 75, '🖥️', 'rect', '#d6b88f', 'Office Desk'],
-  ['deskL', 4, 'L Masa', 180, 140, 75, '🖥️', 'rect', '#d6b88f', 'L-Shaped Desk'],
-  ['deskPC', 4, 'Bilgisayarlı Masa', 160, 80, 75, '💻', 'rect', '#5b4636', 'Computer Desk'],
-  ['ochair', 4, 'Ofis Koltuğu', 60, 60, 100, '💺', 'round', '#94a3b8', 'Office Chair'],
-  ['meet', 4, 'Toplantı Masası', 300, 110, 75, '🗣️', 'rect', '#d6b88f', 'Meeting Table'],
-  ['shelf', 4, 'Raf Ünitesi', 120, 35, 180, '📚', 'rect', '#b08968', 'Shelving Unit'],
-  ['printer', 4, 'Yazıcı', 50, 45, 40, '🖨️', 'rect', '#cbd5e1', 'Printer'],
-  ['stairs', 5, 'Merdiven', 100, 300, 270, '🪜', 'stairs', '#e2e8f0', 'Stairs'],
-  ['ramp', 5, 'Rampa', 120, 500, 35, '♿', 'ramp', '#cbd5e1', 'Ramp'],
-  ['roof', 5, 'Çatı', 1000, 800, 251, '🏠', 'roof', '#b45309', 'Roof'],
-  ['column', 5, 'Kolon', 40, 40, 270, '', 'round', '#64748b', 'Round Column'],
-  ['colSq', 5, 'Kare Kolon', 40, 40, 270, '', 'rect', '#64748b', 'Square Column'],
-  ['beam', 5, 'Kiriş', 300, 25, 45, '', 'rect', '#94a3b8', 'Beam'],
-  ['profile', 5, 'Yapı Profili (U / C / I / L)', 300, 10, 20, '', 'rect', '#64748b', 'Structural Profile (U / C / I / L)'],
-  ['rafter', 5, 'Mertek', 400, 5, 10, '', 'rect', '#b08968', 'Rafter'],
-  ['purlin', 5, 'Aşık', 400, 10, 15, '', 'rect', '#b08968', 'Purlin'],
-  ['car', 5, 'Araba', 180, 450, 150, '🚗', 'rect', '#fca5a5', 'Car'],
-  ['table_o', 5, 'Bahçe Masası', 120, 80, 75, '⛱️', 'rect', '#d6b88f', 'Patio Table'],
-  ['tree', 5, 'Ağaç', 200, 200, 400, '🌳', 'round', '#86efac', 'Tree'],
-  ['pool', 5, 'Havuz', 400, 800, 5, '🏊', 'rect', '#7dd3fc', 'Swimming Pool'],
-  ['fireplace', 5, 'Şömine', 120, 40, 120, '🔥', 'rect', '#94a3b8', 'Fireplace'],
+  ['sofa3', 0, '3 Kişilik Koltuk', 210, 90, 85, '🛋️', 'sofa', '#a5b4fc', '3-Seat Sofa', 'كنبة 3 مقاعد'],
+  ['sofa2', 0, '2 Kişilik Koltuk', 160, 90, 85, '🛋️', 'sofa', '#a5b4fc', '2-Seat Sofa', 'كنبة مقعدين'],
+  ['armchair', 0, 'Berjer', 85, 85, 85, '💺', 'sofa', '#c4b5fd', 'Armchair', 'كرسي بذراعين'],
+  ['coffee', 0, 'Orta Sehpa', 100, 55, 40, '▭', 'rect', '#d6b88f', 'Coffee Table', 'طاولة قهوة'],
+  ['billiard', 0, 'Bilardo Masası', 280, 155, 85, '🎱', 'rect', '#5b3a24', 'Billiards Table', 'طاولة بلياردو'],
+  ['tv', 0, 'TV Ünitesi', 180, 40, 50, '📺', 'rect', '#9ca3af', 'TV Unit', 'وحدة تلفاز'],
+  ['table4', 0, '4 Kişilik Masa', 140, 80, 75, '🍽️', 'rect', '#d6b88f', '4-Seat Table', 'طاولة 4 مقاعد'],
+  ['table6', 0, '6 Kişilik Masa', 180, 90, 75, '🍽️', 'rect', '#d6b88f', '6-Seat Table', 'طاولة 6 مقاعد'],
+  ['tableR', 0, 'Yuvarlak Masa', 110, 110, 75, '⭕', 'round', '#d6b88f', 'Round Table', 'طاولة دائرية'],
+  ['chair', 0, 'Sandalye', 45, 45, 45, '🪑', 'rect', '#e5c9a0', 'Chair', 'كرسي'],
+  ['bookcase', 0, 'Kitaplık', 100, 35, 200, '📚', 'rect', '#b08968', 'Bookcase', 'مكتبة كتب'],
+  ['rug', 0, 'Halı', 200, 140, 2, '▦', 'rect', '#fca5a5', 'Rug', 'سجادة'],
+  ['plant', 0, 'Bitki', 40, 40, 90, '🪴', 'round', '#86efac', 'Plant', 'نبتة'],
+  ['tvw', 0, 'Duvar TV', 140, 6, 80, '📺', 'rect', '#111827', 'Wall TV', 'تلفاز جداري'],
+  ['art', 0, 'Tablo', 80, 3, 60, '🖼️', 'rect', '#8a6a4f', 'Wall Art', 'لوحة جدارية'],
+  ['shelfW', 0, 'Duvar Rafı', 100, 25, 4, '▭', 'rect', '#b08968', 'Wall Shelf', 'رف جداري'],
+  ['ac', 0, 'Klima', 90, 25, 30, '❄️', 'rect', '#f8fafc', 'Air Conditioner', 'مكيّف هواء'],
+  ['bed2', 1, 'Çift Kişilik Yatak', 160, 200, 50, '🛏️', 'bed', '#fde68a', 'Double Bed', 'سرير مزدوج'],
+  ['bed1', 1, 'Tek Kişilik Yatak', 100, 200, 50, '🛏️', 'bed', '#fde68a', 'Single Bed', 'سرير مفرد'],
+  ['bedK', 1, 'King Yatak', 180, 200, 50, '🛏️', 'bed', '#fde68a', 'King Bed', 'سرير كينغ'],
+  ['bunk', 1, 'Ranza', 100, 200, 160, '🛏️', 'bed', '#fdba74', 'Bunk Bed', 'سرير بطابقين'],
+  ['crib', 1, 'Bebek Yatağı', 70, 130, 90, '🍼', 'rect', '#fbcfe8', 'Crib', 'سرير أطفال'],
+  ['night', 1, 'Komodin', 45, 40, 50, '▫', 'rect', '#d6b88f', 'Nightstand', 'كومودينا'],
+  ['wardrobe', 1, 'Gardrop', 200, 60, 220, '🚪', 'rect', '#b08968', 'Wardrobe', 'خزانة ملابس'],
+  ['dresser', 1, 'Şifonyer', 120, 45, 90, '🗄️', 'rect', '#b08968', 'Dresser', 'خزانة أدراج'],
+  ['vanity', 1, 'Makyaj Masası', 100, 45, 75, '🪞', 'rect', '#d6b88f', 'Vanity Table', 'تسريحة'],
+  ['fridge', 2, 'Buzdolabı', 70, 70, 180, '🧊', 'rect', '#cbd5e1', 'Refrigerator', 'ثلاجة'],
+  ['stove', 2, 'Ocak / Fırın', 60, 60, 90, '🔥', 'rect', '#94a3b8', 'Stove / Oven', 'موقد / فرن'],
+  ['sinkK', 2, 'Evye', 120, 60, 90, '🚰', 'rect', '#cbd5e1', 'Kitchen Sink', 'مجلى مطبخ'],
+  ['dish', 2, 'Bulaşık Mak.', 60, 60, 90, '🍽', 'rect', '#cbd5e1', 'Dishwasher', 'جلاية صحون'],
+  ['counter', 2, 'Tezgâh 120', 120, 60, 90, '▭', 'rect', '#e2e8f0', 'Counter 120', 'كاونتر 120'],
+  ['counter2', 2, 'Tezgâh 60', 60, 60, 90, '▭', 'rect', '#e2e8f0', 'Counter 60', 'كاونتر 60'],
+  ['island', 2, 'Ada Tezgâh', 180, 90, 90, '▭', 'rect', '#e2e8f0', 'Kitchen Island', 'جزيرة مطبخ'],
+  ['wm', 2, 'Çamaşır Mak.', 60, 60, 85, '🧺', 'rect', '#cbd5e1', 'Washing Machine', 'غسالة'],
+  ['cabU', 2, 'Üst Dolap', 80, 35, 70, '🗄️', 'rect', '#e2e8f0', 'Wall Cabinet', 'خزانة جدارية'],
+  ['wc', 3, 'Klozet', 38, 72, 78, '🚽', 'rect', '#f1f5f9', 'Toilet', 'مرحاض'],
+  ['basin', 3, 'Lavabo', 60, 45, 85, '🚰', 'rect', '#f1f5f9', 'Washbasin', 'مغسلة'],
+  ['basin2', 3, 'Çift Lavabo', 120, 50, 85, '🚰', 'rect', '#f1f5f9', 'Double Washbasin', 'مغسلة مزدوجة'],
+  ['shower', 3, 'Duş Teknesi', 90, 90, 200, '🚿', 'rect', '#bae6fd', 'Shower', 'دش'],
+  ['tub', 3, 'Küvet', 170, 75, 55, '🛁', 'rect', '#bae6fd', 'Bathtub', 'حوض استحمام'],
+  ['bidet', 3, 'Bide', 40, 55, 40, '🚽', 'rect', '#f1f5f9', 'Bidet', 'شطاف (بيديه)'],
+  ['wmirror', 3, 'Ayna', 60, 3, 90, '🪞', 'rect', '#cbd5e1', 'Mirror', 'عكس مرآتي'],
+  ['desk', 4, 'Çalışma Masası', 140, 70, 75, '🖥️', 'rect', '#d6b88f', 'Office Desk', 'مكتب عمل'],
+  ['deskL', 4, 'L Masa', 180, 140, 75, '🖥️', 'rect', '#d6b88f', 'L-Shaped Desk', 'مكتب حرف L'],
+  ['deskPC', 4, 'Bilgisayarlı Masa', 160, 80, 75, '💻', 'rect', '#5b4636', 'Computer Desk', 'طاولة كمبيوتر'],
+  ['ochair', 4, 'Ofis Koltuğu', 60, 60, 100, '💺', 'round', '#94a3b8', 'Office Chair', 'كرسي مكتب'],
+  ['meet', 4, 'Toplantı Masası', 300, 110, 75, '🗣️', 'rect', '#d6b88f', 'Meeting Table', 'طاولة اجتماعات'],
+  ['shelf', 4, 'Raf Ünitesi', 120, 35, 180, '📚', 'rect', '#b08968', 'Shelving Unit', 'وحدة رفوف'],
+  ['printer', 4, 'Yazıcı', 50, 45, 40, '🖨️', 'rect', '#cbd5e1', 'Printer', 'طابعة'],
+  ['stairs', 5, 'Merdiven', 100, 300, 270, '🪜', 'stairs', '#e2e8f0', 'Stairs', 'درج'],
+  ['ramp', 5, 'Rampa', 120, 500, 35, '♿', 'ramp', '#cbd5e1', 'Ramp', 'منحدر'],
+  ['roof', 5, 'Çatı', 1000, 800, 251, '🏠', 'roof', '#b45309', 'Roof', 'سقف'],
+  ['column', 5, 'Kolon', 40, 40, 270, '', 'round', '#64748b', 'Round Column', 'عمود دائري'],
+  ['colSq', 5, 'Kare Kolon', 40, 40, 270, '', 'rect', '#64748b', 'Square Column', 'عمود مربع'],
+  ['beam', 5, 'Kiriş', 300, 25, 45, '', 'rect', '#94a3b8', 'Beam', 'جسر (كمرة)'],
+  ['profile', 5, 'Yapı Profili (U / C / I / L)', 300, 10, 20, '', 'rect', '#64748b', 'Structural Profile (U / C / I / L)', 'مقطع إنشائي (U / C / I / L)'],
+  ['rafter', 5, 'Mertek', 400, 5, 10, '', 'rect', '#b08968', 'Rafter', 'عارضة سقف'],
+  ['purlin', 5, 'Aşık', 400, 10, 15, '', 'rect', '#b08968', 'Purlin', 'مدادة'],
+  ['car', 5, 'Araba', 180, 450, 150, '🚗', 'rect', '#fca5a5', 'Car', 'سيارة'],
+  ['table_o', 5, 'Bahçe Masası', 120, 80, 75, '⛱️', 'rect', '#d6b88f', 'Patio Table', 'طاولة فناء'],
+  ['tree', 5, 'Ağaç', 200, 200, 400, '🌳', 'round', '#86efac', 'Tree', 'شجرة'],
+  ['pool', 5, 'Havuz', 400, 800, 5, '🏊', 'rect', '#7dd3fc', 'Swimming Pool', 'مسبح'],
+  ['fireplace', 5, 'Şömine', 120, 40, 120, '🔥', 'rect', '#94a3b8', 'Fireplace', 'مدفأة'],
   // aydınlatma (#120): ışık alanları LIGHT_DEFS'te; tavan armatürleri kat yüksekliğini izler (mount: 'ceil')
-  ['lampCeil', 6, 'Tavan Lambası', 40, 40, 12, '💡', 'round', '#f8fafc', 'Ceiling Light'],
-  ['pendant', 6, 'Sarkıt Lamba', 40, 40, 70, '💡', 'round', '#334155', 'Pendant Light'],
-  ['chandelier', 6, 'Avize', 80, 80, 70, '✨', 'round', '#d4af37', 'Chandelier'],
-  ['downlight', 6, 'Gömme Spot', 12, 12, 4, '🔆', 'round', '#f1f5f9', 'Recessed Spot'],
-  ['trackSpot', 6, 'Ray Spot', 120, 10, 15, '🔦', 'rect', '#1f2937', 'Track Spots'],
-  ['sconce', 6, 'Aplik', 25, 12, 25, '🕯️', 'rect', '#e2e8f0', 'Wall Sconce'],
-  ['floorLamp', 6, 'Lambader', 45, 45, 165, '💡', 'round', '#e7d8bf', 'Floor Lamp'],
-  ['tableLamp', 6, 'Masa Lambası', 30, 30, 50, '💡', 'round', '#e7d8bf', 'Table Lamp'],
-  ['ledStrip', 6, 'LED Şerit', 200, 3, 2, '➖', 'rect', '#fef3c7', 'LED Strip'],
-  ['bollard', 6, 'Bahçe Aydınlatma Babası', 20, 20, 80, '🏮', 'round', '#374151', 'Garden Bollard'],
-  ['streetLamp', 6, 'Sokak Lambası', 40, 40, 400, '🏮', 'round', '#374151', 'Street Lamp'],
-  ['wallOut', 6, 'Dış Aplik', 20, 20, 30, '🏮', 'rect', '#374151', 'Outdoor Wall Light'],
+  ['lampCeil', 6, 'Tavan Lambası', 40, 40, 12, '💡', 'round', '#f8fafc', 'Ceiling Light', 'إضاءة سقف'],
+  ['pendant', 6, 'Sarkıt Lamba', 40, 40, 70, '💡', 'round', '#334155', 'Pendant Light', 'إضاءة معلّقة'],
+  ['chandelier', 6, 'Avize', 80, 80, 70, '✨', 'round', '#d4af37', 'Chandelier', 'ثريا'],
+  ['downlight', 6, 'Gömme Spot', 12, 12, 4, '🔆', 'round', '#f1f5f9', 'Recessed Spot', 'سبوت غاطس'],
+  ['trackSpot', 6, 'Ray Spot', 120, 10, 15, '🔦', 'rect', '#1f2937', 'Track Spots', 'سبوتات على سكة'],
+  ['sconce', 6, 'Aplik', 25, 12, 25, '🕯️', 'rect', '#e2e8f0', 'Wall Sconce', 'أبليك جداري'],
+  ['floorLamp', 6, 'Lambader', 45, 45, 165, '💡', 'round', '#e7d8bf', 'Floor Lamp', 'مصباح أرضي'],
+  ['tableLamp', 6, 'Masa Lambası', 30, 30, 50, '💡', 'round', '#e7d8bf', 'Table Lamp', 'مصباح طاولة'],
+  ['ledStrip', 6, 'LED Şerit', 200, 3, 2, '➖', 'rect', '#fef3c7', 'LED Strip', 'شريط LED'],
+  ['bollard', 6, 'Bahçe Aydınlatma Babası', 20, 20, 80, '🏮', 'round', '#374151', 'Garden Bollard', 'عمود إضاءة حديقة'],
+  ['streetLamp', 6, 'Sokak Lambası', 40, 40, 400, '🏮', 'round', '#374151', 'Street Lamp', 'عمود إنارة شارع'],
+  ['wallOut', 6, 'Dış Aplik', 20, 20, 30, '🏮', 'rect', '#374151', 'Outdoor Wall Light', 'إضاءة جدارية خارجية'],
 ];
-const CATALOG = CAT_DEFS.map(a => ({ id: a[0], cat: a[1], name: a[2], w: a[3], d: a[4], h: a[5], icon: a[6], k: a[7], color: a[8], en: a[9] }));
+const CATALOG = CAT_DEFS.map(a => ({ id: a[0], cat: a[1], name: a[2], w: a[3], d: a[4], h: a[5], icon: a[6], k: a[7], color: a[8], en: a[9], ar: a[10] }));
 const BYID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 // yerden yükseklik (#61): duvara asılan eşyalar bu yükseklikte gelir; alan isteğe bağlı, yoksa 0 (yerde)
 const CAT_ELEV = { tvw: 80, art: 120, shelfW: 150, ac: 220, cabU: 145, wmirror: 110, sconce: 170, wallOut: 220, tableLamp: 75 };
 /* STRUCT-PARAM:BEGIN — yapısal eleman parametreleri (#248, #247, #238): saf JS, mcp/server.js ile birebir aynı. */
 const COL_STYLES = {
-  plain: ['Düz', 'Plain'],
-  plinth: ['Kaideli & başlıklı', 'Plinth & capital'],
-  base: ['Yalnızca kaideli', 'Base plinth only'],
-  chamfered: ['Pahlı', 'Chamfered / Beveled'],
-  fluted: ['Yivli / klasik', 'Fluted / Classical'],
+  plain: ['Düz', 'Plain', 'سادة'],
+  plinth: ['Kaideli & başlıklı', 'Plinth & capital', 'قاعدة وتاج'],
+  base: ['Yalnızca kaideli', 'Base plinth only', 'قاعدة فقط'],
+  chamfered: ['Pahlı', 'Chamfered / Beveled', 'مشطوف'],
+  fluted: ['Yivli / klasik', 'Fluted / Classical', 'مخدد / كلاسيكي'],
 };
 const isColFurn = o => !!(o && (o.type === 'column' || o.type === 'colSq'));
 const colStyleOf = o => o && COL_STYLES[o.colStyle] ? o.colStyle : 'plain';
@@ -173,11 +178,11 @@ function cleanColStyle(o) {
   if (!isColFurn(o) || !COL_STYLES[o.colStyle] || o.colStyle === 'plain') delete o.colStyle;
 }
 const BEAM_MATS = {
-  concrete: ['Betonarme', 'Concrete'],
-  plaster: ['Sıvalı', 'Plaster'],
-  painted: ['Boyalı', 'Painted'],
-  timber: ['Ahşap', 'Timber'],
-  steel: ['Çelik', 'Steel'],
+  concrete: ['Betonarme', 'Concrete', 'خرسانة'],
+  plaster: ['Sıvalı', 'Plaster', 'مقصور'],
+  painted: ['Boyalı', 'Painted', 'مدهون'],
+  timber: ['Ahşap', 'Timber', 'خشب'],
+  steel: ['Çelik', 'Steel', 'فولاذ'],
 };
 const BEAM_MAT_COL = { concrete: '#94a3b8', plaster: '#e2e8f0', painted: '#cbd5e1', timber: '#b08968', steel: '#64748b' };
 const isBeamFurn = o => !!(o && o.type === 'beam');
@@ -192,14 +197,14 @@ function cleanBeam(o) {
    o.prof (i|u|c|l|box|rect; yok = türün varsayılanı), o.pt (flanş / cidar kalınlığı cm), o.pmat (steel|galv|painted|timber), o.fr (iskeleti üreten çatının id'si).
    Eğim için mevcut ry eğimi kullanılır (+x ucu aşağı iner). */
 const PROFILES = {
-  i: ['I / H profil', 'I / H beam'],
-  u: ['U profil', 'U channel'],
-  c: ['C profil', 'C channel'],
-  l: ['L köşebent', 'L angle'],
-  box: ['Kutu profil', 'Box section'],
-  rect: ['Dolu dikdörtgen', 'Solid rectangle'],
+  i: ['I / H profil', 'I / H beam', 'جسر I / H'],
+  u: ['U profil', 'U channel', 'قناة U'],
+  c: ['C profil', 'C channel', 'قناة C'],
+  l: ['L köşebent', 'L angle', 'زاوية L'],
+  box: ['Kutu profil', 'Box section', 'مقطع صندوقي'],
+  rect: ['Dolu dikdörtgen', 'Solid rectangle', 'مستطيل مصمت'],
 };
-const PROF_MATS = { steel: ['Çelik', 'Steel'], galv: ['Galvaniz', 'Galvanised'], painted: ['Boyalı çelik', 'Painted steel'], timber: ['Ahşap', 'Timber'] };
+const PROF_MATS = { steel: ['Çelik', 'Steel', 'فولاذ'], galv: ['Galvaniz', 'Galvanised'], painted: ['Boyalı çelik', 'Painted steel', 'فولاذ مدهون'], timber: ['Ahşap', 'Timber', 'خشب'] };
 const PROF_MAT_COL = { steel: '#64748b', galv: '#cbd5e1', painted: '#b91c1c', timber: '#b08968' };
 const PROF_DEF = { profile: { prof: 'i', pmat: 'steel' }, rafter: { prof: 'rect', pmat: 'timber' }, purlin: { prof: 'rect', pmat: 'timber' } };
 const isProfFurn = o => !!(o && typeof o.type === 'string' && Object.prototype.hasOwnProperty.call(PROF_DEF, o.type));
@@ -316,7 +321,7 @@ const SITE_CITIES = {
   dubai: ['Dubai', 'Dubai', 25.2, 55.27, 4], newyork: ['New York', 'New York', 40.71, -74.01, -5, 'us'], losangeles: ['Los Angeles', 'Los Angeles', 34.05, -118.24, -8, 'us'],
   tokyo: ['Tokyo', 'Tokyo', 35.68, 139.69, 9], sydney: ['Sidney', 'Sydney', -33.87, 151.21, 10, 'au'],
 };
-const SITE_DST = { none: ['Yok', 'None'], eu: ['Avrupa', 'Europe'], us: ['Kuzey Amerika', 'North America'], au: ['Güneydoğu Avustralya', 'South-east Australia'] };
+const SITE_DST = { none: ['Yok', 'None', 'بدون'], eu: ['Avrupa', 'Europe'], us: ['Kuzey Amerika', 'North America', 'أمريكا الشمالية'], au: ['Güneydoğu Avustralya', 'South-east Australia', 'جنوب شرق أستراليا'] };
 const SITE_DEF = { lat: 41.01, lon: 28.98, tz: 3, north: 0 };
 function siteP(P) {
   const s = (P && P.site) || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
@@ -369,9 +374,9 @@ function siteSun(site, date, hour) {
    Floor.zones = [{ id, zt, name?, pts, floor?, color?, curb?, setback?, sb? }] — sıradan bir tür (KINDS.zones = 'zone'), yani seçme,
    taşıma, döndürme, aynalama, kopyalama, geri alma, katman hazır gelir. zt: 'parcel' (arsa: sınır + çekme mesafesi, yüzeyi yok) ya da
    bir dış zemin (yol, yaya yolu, araç yolu, çim / bahçe, avlu, çakıl, su). Oda değildir: oda sayısına ve iç alan toplamına girmez. */
-const ZONE_TYPES = { parcel: ['Arsa sınırı', 'Site parcel', 'none'], road: ['Yol', 'Road', 'asphalt'], path: ['Yaya yolu / kaldırım', 'Path / sidewalk', 'stone'], drive: ['Araç yolu', 'Driveway', 'concrete'],
-  lawn: ['Çim / bahçe', 'Lawn / garden', 'grass'], patio: ['Avlu / teras', 'Courtyard / patio', 'deck'], gravel: ['Çakıl alan', 'Gravel yard', 'gravel'], water: ['Havuz / gölet', 'Pond / water', 'water'],
-  cut: ['Kazı (toprağı oy)', 'Excavation (cut the ground)', 'none'] }; // cut (#243): 3B toprakta, kesitte ve yürürken dep kadar çukur; yüzeyi / bordürü yok
+const ZONE_TYPES = { parcel: ['Arsa sınırı', 'Site parcel', 'none', 'حدود الأرض'], road: ['Yol', 'Road', 'asphalt', 'طريق'], path: ['Yaya yolu / kaldırım', 'Path / sidewalk', 'stone', 'ممر / رصيف'], drive: ['Araç yolu', 'Driveway', 'concrete', 'مدخل سيارات'],
+  lawn: ['Çim / bahçe', 'Lawn / garden', 'grass', 'عشب / حديقة'], patio: ['Avlu / teras', 'Courtyard / patio', 'deck', 'فناء / تراس'], gravel: ['Çakıl alan', 'Gravel yard', 'gravel', 'ساحة حصى'], water: ['Havuz / gölet', 'Pond / water', 'water', 'بركة / ماء'],
+  cut: ['Kazı (toprağı oy)', 'Excavation (cut the ground)', 'none', 'حفر (قطع الأرض)'] }; // cut (#243): 3B toprakta, kesitte ve yürürken dep kadar çukur; yüzeyi / bordürü yok
 const ZONE_CURB_MAX = 50, ZONE_SB_MAX = 5000, ZONE_CUT_DEF = 100, ZONE_CUT_MAX = 1000; // kazı derinliği (cm, doğal topraktan aşağı)
 const zoneFinish = o => o.floor || (ZONE_TYPES[o.zt] || ZONE_TYPES.lawn)[2]; // kaplama: kendi seçimi, yoksa türünün varsayılanı
 function cleanZone(o) {
@@ -405,7 +410,7 @@ function zoneSetback(o) {
    Floor.slabs[i] isteğe bağlı yapısal alanlar: st ('solid' varsayılan, yok = düz plak | 'ribbed' nervür | 'waffle' kaset),
    topT (üst plak kalınlığı, cm), ribH (diş yüksekliği, cm), ribW (diş genişliği, cm), ribS (diş aralığı, cm),
    ribS2 (kaset ikinci aralığı, cm; yok = ribS ile kare kaset), ribAng (yön açısı, 0..180°). */
-const SLAB_TYPES = { solid: ['Plak (düz)', 'Solid'], ribbed: ['Nervür (dişli)', 'Ribbed (one-way)'], waffle: ['Kaset', 'Waffle (coffered)'] };
+const SLAB_TYPES = { solid: ['Plak (düz)', 'Solid', 'مصمت'], ribbed: ['Nervür (dişli)', 'Ribbed (one-way)', 'مضلّع (اتجاه واحد)'], waffle: ['Kaset', 'Waffle (coffered)'] };
 const SLAB_TOPT_DEF = 7, SLAB_TOPT_MIN = 3, SLAB_TOPT_MAX = 50;
 const SLAB_RIBH_DEF = 25, SLAB_RIBH_MIN = 5, SLAB_RIBH_MAX = 150;
 const SLAB_RIBW_DEF = 15, SLAB_RIBW_MIN = 5, SLAB_RIBW_MAX = 60;
@@ -511,7 +516,7 @@ const LIGHT_DEFS = {
   wallOut: { kind: 'point', lm: 600, mount: 'wall' },
 };
 const LIGHT_LM_MIN = 100, LIGHT_LM_MAX = 10000, LIGHT_K_MIN = 2200, LIGHT_K_MAX = 6500, LIGHT_K_DEF = 2700, LIGHT_BEAM_MIN = 10, LIGHT_BEAM_MAX = 120;
-const LIGHT_TONES = { 2700: ['Sıcak', 'Warm'], 4000: ['Nötr', 'Neutral'], 6000: ['Soğuk', 'Cool'] };
+const LIGHT_TONES = { 2700: ['Sıcak', 'Warm', 'دافئ'], 4000: ['Nötr', 'Neutral', 'محايد'], 6000: ['Soğuk', 'Cool', 'بارد'] };
 const LIGHT_LEVELS = { dim: [0.5, 'Loş', 'Dim'], normal: [1, 'Normal', 'Normal'], bright: [2, 'Parlak', 'Bright'] }; // varsayılan lümenin katı
 const isLightFix = o => !!(o && LIGHT_DEFS[o.type]);
 // renk sıcaklığı → #rrggbb (Tanner Helland yaklaşımı)
@@ -576,31 +581,32 @@ const WALL_ELEV_MAX = 500, wallElev = w => (w && +w.elev ? Math.max(-WALL_ELEV_M
 // tüm eksenlerde döndürme: eşyanın isteğe bağlı rx / ry eğimi (derece; yok = dik). Merdiven, rampa ve çatı eğilmez
 const NO_TILT_K = new Set(['stairs', 'ramp', 'roof']), furnTilted = o => !!(o && !NO_TILT_K.has(o.k) && (+o.rx || +o.ry));
 const OPENINGS = [
-  { id: 'door', name: 'Kapı', en: 'Door', w: 90, h: 210, sill: 0, icon: '🚪' },
-  { id: 'double', name: 'Çift Kanatlı Kapı', en: 'Double Door', w: 160, h: 210, sill: 0, icon: '🚪' },
-  { id: 'slide', name: 'Sürgülü Kapı', en: 'Sliding Door', w: 180, h: 210, sill: 0, icon: '↔️' },
-  { id: 'arch', name: 'Açıklık / Kemer', en: 'Archway / Opening', w: 120, h: 210, sill: 0, icon: '⛩️' },
-  { id: 'gate', name: 'Bahçe Kapısı', en: 'Garden Gate', w: 100, h: 110, sill: 0, icon: '🏡' },
-  { id: 'gate2', name: 'Çift Kanatlı Bahçe Kapısı', en: 'Double Garden Gate', w: 300, h: 110, sill: 0, icon: '🏡' },
-  { id: 'gateslide', name: 'Sürgülü Bahçe Kapısı', en: 'Sliding Garden Gate', w: 400, h: 110, sill: 0, icon: '↔️' },
-  { id: 'gatewood', name: 'Ahşap Bahçe Kapısı', en: 'Wooden Garden Gate', w: 100, h: 120, sill: 0, icon: '🚪', extra: { gs: 'wood' } },
-  { id: 'gatepicket', name: 'Çıtalı Bahçe Kapısı', en: 'Picket Garden Gate', w: 100, h: 110, sill: 0, icon: '🏡', extra: { gs: 'picket' } },
-  { id: 'gateiron', name: 'Ferforje Bahçe Kapısı', en: 'Wrought-Iron Gate', w: 110, h: 150, sill: 0, icon: '⚜️', extra: { gs: 'iron' } },
-  { id: 'gate2iron', name: 'Çift Kanatlı Ferforje Kapı', en: 'Double Wrought-Iron Gate', w: 320, h: 170, sill: 0, icon: '⚜️', extra: { gs: 'iron' } },
-  { id: 'gateslats', name: 'Modern Çıtalı Kapı', en: 'Modern Slatted Gate', w: 110, h: 180, sill: 0, icon: '▤', extra: { gs: 'slats' } },
-  { id: 'gatemesh', name: 'Tel Bahçe Kapısı', en: 'Wire Mesh Gate', w: 100, h: 150, sill: 0, icon: '🕸️', extra: { gs: 'mesh' } },
-  { id: 'gateslidemetal', name: 'Sürgülü Araç Kapısı', en: 'Sliding Driveway Gate', w: 450, h: 160, sill: 0, icon: '🚗', extra: { gs: 'metal' } },
-  { id: 'gap', name: 'Çit Boşluğu (Geçit)', en: 'Fence Gap (Opening)', w: 100, h: 110, sill: 0, icon: '⬚' },
-  { id: 'window', name: 'Pencere', en: 'Window', w: 120, h: 120, sill: 90, icon: '🪟' },
-  { id: 'window2', name: 'Geniş Pencere', en: 'Wide Window', w: 200, h: 140, sill: 70, icon: '🪟' },
-  { id: 'wsmall', name: 'Küçük Pencere', en: 'Small Window', w: 60, h: 60, sill: 130, icon: '🪟' },
+  { id: 'door', name: 'Kapı', en: 'Door', ar: 'باب', w: 90, h: 210, sill: 0, icon: '🚪' },
+  { id: 'double', name: 'Çift Kanatlı Kapı', en: 'Double Door', ar: 'باب مزدوج', w: 160, h: 210, sill: 0, icon: '🚪' },
+  { id: 'slide', name: 'Sürgülü Kapı', en: 'Sliding Door', ar: 'باب سحّاب', w: 180, h: 210, sill: 0, icon: '↔️' },
+  { id: 'arch', name: 'Açıklık / Kemer', en: 'Archway / Opening', ar: 'قوس / فتحة', w: 120, h: 210, sill: 0, icon: '⛩️' },
+  { id: 'gate', name: 'Bahçe Kapısı', en: 'Garden Gate', ar: 'بوابة حديقة', w: 100, h: 110, sill: 0, icon: '🏡' },
+  { id: 'gate2', name: 'Çift Kanatlı Bahçe Kapısı', en: 'Double Garden Gate', ar: 'بوابة حديقة مزدوجة', w: 300, h: 110, sill: 0, icon: '🏡' },
+  { id: 'gateslide', name: 'Sürgülü Bahçe Kapısı', en: 'Sliding Garden Gate', ar: 'بوابة حديقة سحّابة', w: 400, h: 110, sill: 0, icon: '↔️' },
+  { id: 'gatewood', name: 'Ahşap Bahçe Kapısı', en: 'Wooden Garden Gate', ar: 'بوابة حديقة خشبية', w: 100, h: 120, sill: 0, icon: '🚪', extra: { gs: 'wood' } },
+  { id: 'gatepicket', name: 'Çıtalı Bahçe Kapısı', en: 'Picket Garden Gate', ar: 'بوابة حديقة بأوتاد', w: 100, h: 110, sill: 0, icon: '🏡', extra: { gs: 'picket' } },
+  { id: 'gateiron', name: 'Ferforje Bahçe Kapısı', en: 'Wrought-Iron Gate', ar: 'بوابة حديد مشغول', w: 110, h: 150, sill: 0, icon: '⚜️', extra: { gs: 'iron' } },
+  { id: 'gate2iron', name: 'Çift Kanatlı Ferforje Kapı', en: 'Double Wrought-Iron Gate', ar: 'بوابة حديد مشغول مزدوجة', w: 320, h: 170, sill: 0, icon: '⚜️', extra: { gs: 'iron' } },
+  { id: 'gateslats', name: 'Modern Çıtalı Kapı', en: 'Modern Slatted Gate', ar: 'بوابة شرائح عصرية', w: 110, h: 180, sill: 0, icon: '▤', extra: { gs: 'slats' } },
+  { id: 'gatemesh', name: 'Tel Bahçe Kapısı', en: 'Wire Mesh Gate', ar: 'بوابة شبك سلكي', w: 100, h: 150, sill: 0, icon: '🕸️', extra: { gs: 'mesh' } },
+  { id: 'gateslidemetal', name: 'Sürgülü Araç Kapısı', en: 'Sliding Driveway Gate', ar: 'بوابة مدخل سيارات سحّابة', w: 450, h: 160, sill: 0, icon: '🚗', extra: { gs: 'metal' } },
+  { id: 'gap', name: 'Çit Boşluğu (Geçit)', en: 'Fence Gap (Opening)', ar: 'فجوة سور (ممر)', w: 100, h: 110, sill: 0, icon: '⬚' },
+  { id: 'window', name: 'Pencere', en: 'Window', ar: 'شباك', w: 120, h: 120, sill: 90, icon: '🪟' },
+  { id: 'window2', name: 'Geniş Pencere', en: 'Wide Window', ar: 'شباك عريض', w: 200, h: 140, sill: 70, icon: '🪟' },
+  { id: 'wsmall', name: 'Küçük Pencere', en: 'Small Window', ar: 'شباك صغير', w: 60, h: 60, sill: 130, icon: '🪟' },
 ];
 const OPDEF = Object.fromEntries(OPENINGS.map(o => [o.id, o]));
 const FLOORS = { none: 'Düz renk', wood: 'Parke', tile: 'Fayans', carpet: 'Halı', marble: 'Mermer', concrete: 'Beton şap', stone: 'Dış mekan taşı', grass: 'Çim', water: 'Su', gravel: 'Çakıl', deck: 'Ahşap deck', asphalt: 'Asfalt', glass: 'Cam döşeme' };
 const FLOORS_EN = { none: 'Solid color', wood: 'Wood parquet', tile: 'Tile', carpet: 'Carpet', marble: 'Marble', concrete: 'Polished concrete', stone: 'Outdoor stone', grass: 'Grass', water: 'Water', gravel: 'Gravel', deck: 'Wood deck', asphalt: 'Asphalt', glass: 'Glass floor' };
 // Duvar boyası paleti (issue #12): [hex, TR, EN]
-const PAINTS = [['#ffffff', 'Beyaz', 'White'], ['#f5f1e8', 'Kırık beyaz', 'Off-white'], ['#d6d3d1', 'Açık gri', 'Light grey'], ['#e7d8bf', 'Bej', 'Beige'], ['#b7c4a8', 'Adaçayı', 'Sage'], ['#9fb7c9', 'Gök mavisi', 'Sky blue'], ['#2f4058', 'Gece mavisi', 'Midnight blue'], ['#c8826b', 'Kiremit', 'Terracotta']];
-const getFloors = () => (lang === 'en' ? FLOORS_EN : FLOORS);
+const PAINTS = [['#ffffff', 'Beyaz', 'White', 'أبيض'], ['#f5f1e8', 'Kırık beyaz', 'Off-white', 'أبيض مكسور'], ['#d6d3d1', 'Açık gri', 'Light grey', 'رمادي فاتح'], ['#e7d8bf', 'Bej', 'Beige', 'بيج'], ['#b7c4a8', 'Adaçayı', 'Sage', 'أخضر مريمي'], ['#9fb7c9', 'Gök mavisi', 'Sky blue', 'أزرق سماوي'], ['#2f4058', 'Gece mavisi', 'Midnight blue', 'أزرق ليلي'], ['#c8826b', 'Kiremit', 'Terracotta', 'طيني']];
+const FLOORS_AR = { none: 'لون مصمت', wood: 'باركيه خشب', tile: 'بلاط', carpet: 'سجاد', marble: 'رخام', concrete: 'خرسانة مصقولة', stone: 'حجر خارجي', grass: 'عشب', water: 'ماء', gravel: 'حصى', deck: 'سطح خشبي', asphalt: 'أسفلت', glass: 'أرضية زجاج' };
+const getFloors = () => (lang === 'ar' ? FLOORS_AR : lang === 'en' ? FLOORS_EN : FLOORS);
 const ROOMCOL = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#e9d5ff', '#fed7aa', '#a5f3fc', '#fbcfe8'];
 
 /* ---------- Proje durumu ---------- */
@@ -628,7 +634,7 @@ const FLOOR_H_MIN = 100, FLOOR_H_MAX = 3000, SLAB_OFF_MAX = 3000; // kat yüksek
 // { key: [tr, en] } → <select> seçenekleri (merdiven / rampa / cam alanları)
 const biOpts = m => Object.fromEntries(Object.entries(m).map(([kk, v]) => [kk, L(...v)]));
 const newFloor = name => ({ id: uid(), name, walls: [], ops: [], furn: [], rooms: [], slabs: [], voids: [], zones: [], sections: [], axes: [], dims: [], texts: [], arrows: [], sketches: [], drafts: [], groups: [], slabFloor: 'none', slabColor: null });
-const newProject = () => ({ v: 2, id: pid(), name: L('Yeni Proje', 'New Project'), grid: 10, gridType: 'square', wallT: 20, wallH: 270, bg: null, lib: { shapes: [] }, textures: [], floors: [newFloor(L('Zemin Kat', 'Ground Floor'))] });
+const newProject = () => ({ v: 2, id: pid(), name: L('Yeni Proje', 'New Project', 'مشروع جديد'), grid: 10, gridType: 'square', wallT: 20, wallH: 270, bg: null, lib: { shapes: [] }, textures: [], floors: [newFloor(L('Zemin Kat', 'Ground Floor', 'الطابق الأرضي'))] });
 const F = () => P.floors[fi];
 const KINDS = { walls: 'wall', ops: 'op', furn: 'furn', rooms: 'room', slabs: 'slab', voids: 'void', zones: 'zone', sections: 'section', axes: 'axis', dims: 'dim', texts: 'text', arrows: 'arrow', sketches: 'sketch', drafts: 'draft' };
 // Köşe listesiyle (pts) tanımlanan türler; POLY_KINDS kapalı poligonlar (köşe/kenar tutamaçları)
@@ -636,7 +642,7 @@ const KINDS = { walls: 'wall', ops: 'op', furn: 'furn', rooms: 'room', slabs: 's
 const AB_KINDS = new Set(['wall', 'dim', 'section', 'axis', 'arrow']);
 const PTS_KINDS = new Set(['room', 'sketch', 'slab', 'void', 'draft', 'zone']), POLY_KINDS = new Set(['room', 'slab', 'void', 'zone']);
 // Döşeme boşluğu türleri (issue #23)
-const VOID_TYPES = { stair: ['Merdiven boşluğu', 'Stairwell'], shaft: ['Şaft', 'Shaft'], atrium: ['Galeri boşluğu', 'Atrium / void'], roof: ['Çatı açıklığı', 'Roof opening'] };
+const VOID_TYPES = { stair: ['Merdiven boşluğu', 'Stairwell', 'بيت الدرج'], shaft: ['Şaft', 'Shaft', 'منور / مجرى'], atrium: ['Galeri boşluğu', 'Atrium / void', 'بهو / فراغ'], roof: ['Çatı açıklığı', 'Roof opening', 'فتحة سقف'] };
 function find(id, f = F()) {
   if (typeof id === 'string' && id.includes('~')) id = id.split('~')[0]; // eğri duvar parçası (#202) → asıl duvar
   if (id === 'bg' && P && P.bg) { P.bg.id = 'bg'; return { kind: 'bg', arr: null, o: P.bg }; }
@@ -669,8 +675,8 @@ function followSelFloor(fd) {
 function floorBadgeHtml() {
   if (!ui.view3d || P.floors.length < 2) return '';
   const fls = new Set(selObjs().map(x => x.floorIdx).filter(v => v != null));
-  const txt = fls.size > 1 ? L('Birden fazla kat', 'Multiple floors') : esc(F().name);
-  return `<p class="muted flbadge">📍 ${L('Kat', 'Floor')}: <b>${txt}</b></p>`;
+  const txt = fls.size > 1 ? L('Birden fazla kat', 'Multiple floors', 'عدة طوابق') : esc(F().name);
+  return `<p class="muted flbadge">📍 ${L('Kat', 'Floor', 'طابق')}: <b>${txt}</b></p>`;
 }
 function groupMemberIdsAny(grp) {
   const ids = [];
@@ -816,13 +822,13 @@ const MUL_DEF = 120;                                   // cam cephe dikme modül
 const LOW_WALL = { railing: { h: 100, t: 6, post: 120, bar: 12 }, fence: { h: 110, t: 8, post: 200, bar: 15 } };
 function isLowWall(w) { return !!LOW_WALL[w && w.wt]; }
 // korkuluk stili (rs): dikmeli (varsayılan) / cam panel / yatay çubuk-halat / dolu parapet; çit kendi çıtalı görünümünü korur
-const RAIL_STYLES = { bars: ['Dikmeli', 'Vertical bars'], glass: ['Cam panel', 'Glass panel'], cable: ['Yatay çubuk / halat', 'Horizontal bars / cable'], solid: ['Dolu parapet', 'Solid parapet'] };
+const RAIL_STYLES = { bars: ['Dikmeli', 'Vertical bars'], glass: ['Cam panel', 'Glass panel', 'لوح زجاج'], cable: ['Yatay çubuk / halat', 'Horizontal bars / cable', 'قضبان أفقية / كبل'], solid: ['Dolu parapet', 'Solid parapet', 'درابزين مصمت'] };
 function railStyle(w) { return w && (w.wt === 'railing' || w.k === 'stairs' || w.k === 'ramp') && RAIL_STYLES[w.rs] ? w.rs : 'bars'; } // korkuluk duvarı, merdiven ve rampa
 /* Bahçe çiti stili (fs, #215): ahşap dikmeli (varsayılan: alanı olmayan eski çitler aynen açılır) / taş bahçe duvarı / ayaklı tuğla
    duvar / taş kaide + ferforje / yatay çıta / tel örgü panel / yeşil çit. fenceStyle() tek okuyucudur. FENCE_SPEC: stile geçerken
    önerilen yükseklik h ve kalınlık t (duvar hâlâ önceki stilin ölçüsündeyse), post = dikme / ayak aralığı (0 = yok), ps = ayak
    kalınlığı / çit kalınlığı, pmin = en ince ayak, base = kaide yüksekliği. */
-const FENCE_STYLES = { picket: ['Ahşap dikmeli', 'Wood pickets'], stone: ['Taş bahçe duvarı', 'Stone garden wall'], brick: ['Tuğla duvar, ayaklı', 'Brick wall with piers'], iron: ['Taş kaide + ferforje', 'Stone base + iron pickets'], slats: ['Yatay çıta (mahremiyet)', 'Horizontal privacy slats'], mesh: ['Tel örgü / panel', 'Wire mesh / panel'], hedge: ['Yeşil çit (bitki)', 'Hedge'] };
+const FENCE_STYLES = { picket: ['Ahşap dikmeli', 'Wood pickets', 'أوتاد خشبية'], stone: ['Taş bahçe duvarı', 'Stone garden wall', 'سور حديقة حجري'], brick: ['Tuğla duvar, ayaklı', 'Brick wall with piers', 'سور طوب بأعمدة'], iron: ['Taş kaide + ferforje', 'Stone base + iron pickets', 'قاعدة حجر + حديد مشغول'], slats: ['Yatay çıta (mahremiyet)', 'Horizontal privacy slats', 'شرائح أفقية للخصوصية'], mesh: ['Tel örgü / panel', 'Wire mesh / panel', 'شبك سلكي / لوح'], hedge: ['Yeşil çit (bitki)', 'Hedge', 'سياج نباتي'] };
 const FENCE_SPEC = {
   picket: { h: 110, t: 8, post: 200 }, stone: { h: 150, t: 35, post: 0 }, brick: { h: 160, t: 25, post: 300, ps: 1.5 },
   iron: { h: 170, t: 30, post: 250, ps: 1.25, base: 50 }, slats: { h: 180, t: 8, post: 180, pmin: 9 }, mesh: { h: 150, t: 5, post: 250 }, hedge: { h: 140, t: 60, post: 0 }
@@ -841,7 +847,7 @@ function cleanFence(w) { if (w && w.fs != null && (w.wt !== 'fence' || !FENCE_ST
 const GATE_TYPES = new Set(['door', 'double', 'slide']);
 const isGate = (o, w) => !!o && !!w && isLowWall(w) && GATE_TYPES.has(o.type);
 // kapı stili (op.gs, isteğe bağlı; yok = çitin stiline uyar): kanadın dolgusu ve varsayılan rengi
-const GATE_STYLES = { wood: ['Ahşap tahta', 'Wood planks'], picket: ['Ahşap çıtalı', 'Wood pickets'], iron: ['Ferforje', 'Wrought iron'], slats: ['Modern yatay çıta', 'Modern horizontal slats'], mesh: ['Tel', 'Wire mesh'], metal: ['Dolu metal', 'Solid metal'], glass: ['Cam', 'Glass'] };
+const GATE_STYLES = { wood: ['Ahşap tahta', 'Wood planks', 'ألواح خشبية'], picket: ['Ahşap çıtalı', 'Wood pickets', 'أوتاد خشبية'], iron: ['Ferforje', 'Wrought iron'], slats: ['Modern yatay çıta', 'Modern horizontal slats', 'شرائح أفقية عصرية'], mesh: ['Tel', 'Wire mesh'], metal: ['Dolu metal', 'Solid metal', 'معدن مصمت'], glass: ['Cam', 'Glass', 'زجاج'] };
 const GATE_STYLE_KIND = { wood: 'boards', picket: 'picket', iron: 'bars', slats: 'slats', mesh: 'mesh', metal: 'solid', glass: 'glass' };
 const GATE_STYLE_COL = { wood: '#8b5e3c', picket: '#a47148', iron: '#2b2d31', slats: '#6b4a2f', mesh: '#4b5563', metal: '#374151', glass: '#6b7280' };
 const gateStyle = o => o && Object.prototype.hasOwnProperty.call(GATE_STYLES, o.gs) ? o.gs : '';
@@ -981,22 +987,22 @@ function cleanCurtain(w) {
 /* COMP-LAYERS:BEGIN — katmanlı duvar, döşeme ve çatı yapısı (#236); app.js ve mcp/server.js aynı bloğu paylaşır */
 const COMP_MAX = 12;
 const COMP_ROLES = {
-  cladding:   { tr: 'Dış kaplama',      en: 'Exterior cladding',  col: '#d6c7b2', hatch: 'solid' },
-  plaster:    { tr: 'Sıva',             en: 'Plaster / Render',   col: '#ece7df', hatch: 'dots' },
-  insul:      { tr: 'Isı yalıtımı',     en: 'Insulation',         col: '#f6d365', hatch: 'insul' },
-  brick:      { tr: 'Tuğla / duvar',    en: 'Brick / Masonry',    col: '#c26b4a', hatch: 'brick' },
-  concrete:   { tr: 'Betonarme',        en: 'Concrete',           col: '#9ca3af', hatch: 'concrete' },
-  stud:       { tr: 'U-C profil + yün', en: 'Stud + Rockwool',    col: '#cbd5e1', hatch: 'stud' },
-  drywall:    { tr: 'Alçıpan',          en: 'Drywall / Gypsum',   col: '#f1f5f9', hatch: 'dots' },
-  screed:     { tr: 'Şap',              en: 'Screed',             col: '#b8bec7', hatch: 'dots' },
-  waterproof: { tr: 'Su yalıtımı',      en: 'Waterproofing',      col: '#334155', hatch: 'solid' },
-  timber:     { tr: 'Ahşap / karkas',   en: 'Timber / Framing',   col: '#b08968', hatch: 'wood' },
-  finish:     { tr: 'Kaplama / döşeme', en: 'Surface finish',     col: '#c79b6d', hatch: 'solid' },
-  air:        { tr: 'Hava boşluğu',     en: 'Air cavity',         col: '#e0f2fe', hatch: 'none' },
+  cladding:   { tr: 'Dış kaplama',      en: 'Exterior cladding', ar: 'كسوة خارجية',  col: '#d6c7b2', hatch: 'solid' },
+  plaster:    { tr: 'Sıva',             en: 'Plaster / Render', ar: 'قصارة / لياسة',   col: '#ece7df', hatch: 'dots' },
+  insul:      { tr: 'Isı yalıtımı',     en: 'Insulation', ar: 'عزل',         col: '#f6d365', hatch: 'insul' },
+  brick:      { tr: 'Tuğla / duvar',    en: 'Brick / Masonry', ar: 'طوب / بناء',    col: '#c26b4a', hatch: 'brick' },
+  concrete:   { tr: 'Betonarme',        en: 'Concrete', ar: 'خرسانة',           col: '#9ca3af', hatch: 'concrete' },
+  stud:       { tr: 'U-C profil + yün', en: 'Stud + Rockwool', ar: 'قوائم + صوف صخري',    col: '#cbd5e1', hatch: 'stud' },
+  drywall:    { tr: 'Alçıpan',          en: 'Drywall / Gypsum', ar: 'جبس بورد',   col: '#f1f5f9', hatch: 'dots' },
+  screed:     { tr: 'Şap',              en: 'Screed', ar: 'طبقة تسوية',             col: '#b8bec7', hatch: 'dots' },
+  waterproof: { tr: 'Su yalıtımı',      en: 'Waterproofing', ar: 'عزل مائي',      col: '#334155', hatch: 'solid' },
+  timber:     { tr: 'Ahşap / karkas',   en: 'Timber / Framing', ar: 'خشب / هيكل',   col: '#b08968', hatch: 'wood' },
+  finish:     { tr: 'Kaplama / döşeme', en: 'Surface finish', ar: 'تشطيب سطح',     col: '#c79b6d', hatch: 'solid' },
+  air:        { tr: 'Hava boşluğu',     en: 'Air cavity', ar: 'فراغ هوائي',         col: '#e0f2fe', hatch: 'none' },
 };
 const COMP_PRESETS = {
   wall_brick_insul: {
-    kind: 'wall', tr: 'Mantolamalı tuğla (29 cm)', en: 'Insulated brick (29 cm)',
+    kind: 'wall', tr: 'Mantolamalı tuğla (29 cm)', en: 'Insulated brick (29 cm)', ar: 'طوب معزول (29 سم)',
     layers: [
       { role: 'plaster', t: 2, col: '#ece7df' },
       { role: 'insul', t: 6, col: '#f6d365' },
@@ -1005,7 +1011,7 @@ const COMP_PRESETS = {
     ],
   },
   wall_drywall: {
-    kind: 'wall', tr: 'Alçıpan bölme (12.5 cm)', en: 'Drywall partition (12.5 cm)',
+    kind: 'wall', tr: 'Alçıpan bölme (12.5 cm)', en: 'Drywall partition (12.5 cm)', ar: 'قاطع جبس (12.5 سم)',
     layers: [
       { role: 'drywall', t: 1.5, col: '#f1f5f9' },
       { role: 'stud', t: 9.5, col: '#cbd5e1' },
@@ -1013,7 +1019,7 @@ const COMP_PRESETS = {
     ],
   },
   wall_concrete: {
-    kind: 'wall', tr: 'Yalıtımlı beton (32 cm)', en: 'Insulated concrete (32 cm)',
+    kind: 'wall', tr: 'Yalıtımlı beton (32 cm)', en: 'Insulated concrete (32 cm)', ar: 'خرسانة معزولة (32 سم)',
     layers: [
       { role: 'cladding', t: 2, col: '#d6c7b2' },
       { role: 'insul', t: 8, col: '#f6d365' },
@@ -1022,7 +1028,7 @@ const COMP_PRESETS = {
     ],
   },
   slab_floor: {
-    kind: 'slab', tr: 'Standart döşeme (24 cm)', en: 'Standard floor slab (24 cm)',
+    kind: 'slab', tr: 'Standart döşeme (24 cm)', en: 'Standard floor slab (24 cm)', ar: 'بلاطة أرضية قياسية (24 سم)',
     layers: [
       { role: 'finish', t: 2, col: '#c79b6d', fin: 'wood' },
       { role: 'screed', t: 5, col: '#b8bec7' },
@@ -1031,7 +1037,7 @@ const COMP_PRESETS = {
     ],
   },
   slab_terrace: {
-    kind: 'slab', tr: 'Yalıtımlı teras (32 cm)', en: 'Insulated terrace (32 cm)',
+    kind: 'slab', tr: 'Yalıtımlı teras (32 cm)', en: 'Insulated terrace (32 cm)', ar: 'تراس معزول (32 سم)',
     layers: [
       { role: 'finish', t: 2, col: '#cbd5e1', fin: 'tile' },
       { role: 'screed', t: 5, col: '#b8bec7' },
@@ -1042,7 +1048,7 @@ const COMP_PRESETS = {
     ],
   },
   roof_pitched: {
-    kind: 'roof', tr: 'Eğimli çatı (26 cm)', en: 'Pitched roof build-up (26 cm)',
+    kind: 'roof', tr: 'Eğimli çatı (26 cm)', en: 'Pitched roof build-up (26 cm)', ar: 'سقف مائل (26 سم)',
     layers: [
       { role: 'finish', t: 3, col: '#b45309' },
       { role: 'air', t: 3, col: '#e0f2fe' },
@@ -1053,7 +1059,7 @@ const COMP_PRESETS = {
     ],
   },
   roof_flat: {
-    kind: 'roof', tr: 'Düz sıcak çatı (30 cm)', en: 'Flat warm roof (30 cm)',
+    kind: 'roof', tr: 'Düz sıcak çatı (30 cm)', en: 'Flat warm roof (30 cm)', ar: 'سقف مسطح دافئ (30 سم)',
     layers: [
       { role: 'finish', t: 4, col: '#a8a29e', fin: 'gravel' },
       { role: 'waterproof', t: 1, col: '#334155' },
@@ -1129,10 +1135,10 @@ function cleanComp(o, kind) {
 /* VENT-FACADE:BEGIN — giydirme (havalandırmalı) cephe kaplaması (#239); app.js ve mcp/server.js aynı bloğu paylaşır */
 // w.vf = { 1?: cfg, 2?: cfg }: duvarın yüz 1 (+n) ve yüz 2 (−n) tarafı. cfg yalnız kullanıcının yazdığı değerleri tutar (yoksa otomatik).
 const VF_MATS = {
-  ceramic: { tr: 'Seramik / porselen', en: 'Ceramic / porcelain', col: '#c9b8a3', pt: 1.2, pw: 60, ph: 60, gap: 0.8, prof: 4 },
-  stone:   { tr: 'Doğal taş',          en: 'Natural stone',       col: '#b8b2a7', pt: 3,   pw: 60, ph: 40, gap: 0.8, prof: 5 },
-  acp:     { tr: 'Kompozit panel (ACP)', en: 'Composite panel (ACP)', col: '#8fa3b8', pt: 0.4, pw: 120, ph: 60, gap: 1.5, prof: 3 },
-  timber:  { tr: 'Ahşap / HPL çıta',   en: 'Timber / HPL slats',  col: '#a97c50', pt: 2,   pw: 14, ph: 270, gap: 1, prof: 3 },
+  ceramic: { tr: 'Seramik / porselen', en: 'Ceramic / porcelain', ar: 'سيراميك / بورسلان', col: '#c9b8a3', pt: 1.2, pw: 60, ph: 60, gap: 0.8, prof: 4 },
+  stone:   { tr: 'Doğal taş',          en: 'Natural stone', ar: 'حجر طبيعي',       col: '#b8b2a7', pt: 3,   pw: 60, ph: 40, gap: 0.8, prof: 5 },
+  acp:     { tr: 'Kompozit panel (ACP)', en: 'Composite panel (ACP)', ar: 'ألواح مركبة (ACP)', col: '#8fa3b8', pt: 0.4, pw: 120, ph: 60, gap: 1.5, prof: 3 },
+  timber:  { tr: 'Ahşap / HPL çıta',   en: 'Timber / HPL slats', ar: 'شرائح خشب / HPL',  col: '#a97c50', pt: 2,   pw: 14, ph: 270, gap: 1, prof: 3 },
 };
 const VF_RANGE = { pw: [5, 400], ph: [5, 600], pt: [0.2, 10], gap: [0, 5], ins: [0, 30], air: [1, 20], prof: [1, 15], sp: [20, 300], anc: [2, 60] };
 const VF_INS = 10, VF_MAX_CELLS = 3000;
@@ -1604,16 +1610,16 @@ function parseScale(str, width) {
 async function scaleSelPrompt() {
   const os = selObjs().filter(x => XFORM_KINDS.has(x.kind) || x.kind === 'bg'), bb = selectionBounds(os); if (!bb) return;
   const w0 = bb.x1 - bb.x0, okSc = v => { const s = parseScale(v, w0); return s > 0.01 && s < 100; };
-  const v = await askText(L('Ölçekle', 'Scale'), '1.5', { msg: L('Çarpan (1.5 / 150%), hedef genişlik (=450 cm) veya referans:hedef (300:450)', 'Factor (1.5 / 150%), target width (=450 cm) or reference:target (300:450)'), validate: v => (okSc(v) ? '' : L('Geçersiz ölçek', 'Invalid scale')) });
+  const v = await askText(L('Ölçekle', 'Scale', 'تغيير المقياس'), '1.5', { msg: L('Çarpan (1.5 / 150%), hedef genişlik (=450 cm) veya referans:hedef (300:450)', 'Factor (1.5 / 150%), target width (=450 cm) or reference:target (300:450)', 'المعامل (1.5 / 150%) أو العرض المطلوب (=450 cm) أو مرجع:هدف (300:450)'), validate: v => (okSc(v) ? '' : L('Geçersiz ölçek', 'Invalid scale', 'مقياس غير صالح')) });
   if (v == null) return;
   const sc = parseScale(v, w0);
   if (!(sc > 0.01 && sc < 100) || Math.abs(sc - 1) < 1e-6) return;
   let scaleT = false;
   if (os.some(x => x.kind === 'wall')) {
-    const r = await askConfirm(L('Duvar kalınlıkları da ölçeklensin mi?', 'Scale wall thickness too?'), { title: L('Duvar kalınlığı', 'Wall thickness'), ok: L('Kalınlığı da ölçekle', 'Scale thickness too'), cancel: L('Kalınlığı koru', 'Keep thickness') });
+    const r = await askConfirm(L('Duvar kalınlıkları da ölçeklensin mi?', 'Scale wall thickness too?', 'تغيير سماكة الجدران أيضًا؟'), { title: L('Duvar kalınlığı', 'Wall thickness', 'سماكة الجدار'), ok: L('Kalınlığı da ölçekle', 'Scale thickness too', 'تغيير السماكة أيضًا'), cancel: L('Kalınlığı koru', 'Keep thickness', 'إبقاء السماكة') });
     if (r === null) return; scaleT = r;
   }
-  if (scaleSelection(sc, scaleT, os)) { afterXform(); toast(L('Ölçeklendi ×', 'Scaled ×') + Math.round(sc * 1000) / 1000); }
+  if (scaleSelection(sc, scaleT, os)) { afterXform(); toast(L('Ölçeklendi ×', 'Scaled ×', 'تم التحجيم ×') + Math.round(sc * 1000) / 1000); }
 }
 function contentBounds(f = F()) {
   let b = null;
@@ -1633,7 +1639,7 @@ function openDB() {
   _dbProm = new Promise((res, rej) => {
     let idb = null;
     try { idb = window.indexedDB; } catch (e) { }
-    if (!idb) return rej(new Error(L('IndexedDB kullanılamıyor', 'IndexedDB is not available')));
+    if (!idb) return rej(new Error(L('IndexedDB kullanılamıyor', 'IndexedDB is not available', 'IndexedDB غير متاح')));
     const req = idb.open(DB_NAME, DB_VER);
     req.onupgradeneeded = e => {
       const db = e.target.result;
@@ -1642,8 +1648,8 @@ function openDB() {
       if (!db.objectStoreNames.contains('textures')) db.createObjectStore('textures', { keyPath: 'id' }); // özel doku görselleri, P dışında
     };
     req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error || new Error(L('Tarayıcı veritabanı açılamadı', 'Could not open the browser database')));
-    req.onblocked = () => rej(new Error(L('Tarayıcı veritabanı başka bir sekmede kilitli', 'The browser database is blocked by another tab')));
+    req.onerror = () => rej(req.error || new Error(L('Tarayıcı veritabanı açılamadı', 'Could not open the browser database', 'تعذّر فتح قاعدة بيانات المتصفح')));
+    req.onblocked = () => rej(new Error(L('Tarayıcı veritabanı başka bir sekmede kilitli', 'The browser database is blocked by another tab', 'قاعدة بيانات المتصفح محجوزة بتبويب آخر')));
   });
   // Başarısız bir açılış kalıcı olarak saklanmaz: sonraki çağrı yeniden dener (#188)
   _dbProm.catch(() => { _dbProm = null; });
@@ -1978,7 +1984,7 @@ function autosave() {
     try { await dbPut('state', JSON.parse(JSON.stringify(P)), 'auto'); await dbPut('state', tabsState(), 'tabs'); syncNoteSave(); }
     catch (e) {
       try { localStorage.setItem('fp_auto', JSON.stringify(P)); }
-      catch (e2) { toast(L('Otomatik kayıt başarısız', 'Autosave failed')); }
+      catch (e2) { toast(L('Otomatik kayıt başarısız', 'Autosave failed', 'فشل الحفظ التلقائي')); }
     }
   }, 350);
 }
@@ -1992,7 +1998,7 @@ function setUnits(u) {
   units = u === 'imperial' ? 'imperial' : 'metric';
   localStorage.setItem('fp_units', units);
   syncUnitsUI(); applyView(); refresh(); buildLib();
-  toast(isImp() ? L('Birimler: fit-inç', 'Units: feet and inches') : L('Birimler: metre / cm', 'Units: metres / cm'));
+  toast(isImp() ? L('Birimler: fit-inç', 'Units: feet and inches', 'الوحدات: قدم وبوصة') : L('Birimler: metre / cm', 'Units: metres / cm', 'الوحدات: متر / سم'));
 }
 function syncGridUI() {
   const g = String(P.grid);
@@ -2006,7 +2012,7 @@ function syncGridUI() {
   }
   $('#sGridType').value = P.gridType || 'square';
   syncUnitsUI();
-  $('#lblAngle').textContent = P.gridType === 'triangle' ? L('Açı 30°', 'Angle 30°') : L('Açı 15°', 'Angle 15°');
+  $('#lblAngle').textContent = P.gridType === 'triangle' ? L('Açı 30°', 'Angle 30°', 'زاوية 30°') : L('Açı 15°', 'Angle 15°', 'زاوية 15°');
 }
 function restore(s) {
   P = JSON.parse(s); P.gridType = P.gridType || 'square';
@@ -2046,20 +2052,20 @@ function histPrune() {
   for (const k of histDiffCache.keys()) if (!live.has(k)) histDiffCache.delete(k);
 }
 const HIST_KIND = {
-  wall: ['duvar', 'wall', 'walls'], op: ['kapı / pencere', 'opening', 'openings'], furn: ['eşya', 'item', 'items'], room: ['oda', 'room', 'rooms'],
-  slab: ['döşeme', 'slab', 'slabs'], void: ['boşluk', 'void', 'voids'], zone: ['alan', 'zone', 'zones'], section: ['kesit', 'section', 'sections'],
-  axis: ['aks', 'axis', 'axes'], dim: ['ölçü', 'dimension', 'dimensions'], text: ['yazı', 'text', 'texts'], arrow: ['ok', 'arrow', 'arrows'], sketch: ['kalem çizimi', 'sketch', 'sketches'], draft: ['çizgi', 'drafting line', 'drafting lines'],
+  wall: ['duvar', 'wall', 'walls', 'جدار', 'جدران'], op: ['kapı / pencere', 'opening', 'openings', 'فتحة', 'فتحات'], furn: ['eşya', 'item', 'items', 'قطعة', 'قطع'], room: ['oda', 'room', 'rooms', 'غرفة', 'غرف'],
+  slab: ['döşeme', 'slab', 'slabs', 'بلاطة', 'بلاطات'], void: ['boşluk', 'void', 'voids', 'فراغ', 'فراغات'], zone: ['alan', 'zone', 'zones', 'منطقة', 'مناطق'], section: ['kesit', 'section', 'sections', 'مقطع', 'مقاطع'],
+  axis: ['aks', 'axis', 'axes', 'محور', 'محاور'], dim: ['ölçü', 'dimension', 'dimensions', 'بُعد', 'أبعاد'], text: ['yazı', 'text', 'texts', 'نص', 'نصوص'], arrow: ['ok', 'arrow', 'arrows', 'سهم', 'أسهم'], sketch: ['kalem çizimi', 'sketch', 'sketches', 'رسم حر', 'رسوم حرة'], draft: ['çizgi', 'drafting line', 'drafting lines', 'خط رسم', 'خطوط رسم'],
 };
 const HIST_POS = new Set(['x', 'y', 'a', 'b', 'pts', 'rot', 'd', 'hp', 'bel']);
 const histCap = s => s.charAt(0).toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en') + s.slice(1);
-function histKindName(k, n) { const d = HIST_KIND[k] || ['nesne', 'object', 'objects']; return L(d[0], n === 1 ? d[1] : d[2]); }
+function histKindName(k, n) { const d = HIST_KIND[k] || ['nesne', 'object', 'objects', 'عنصر', 'عناصر']; return L(d[0], n === 1 ? d[1] : d[2], n === 1 ? d[3] : d[4]); }
 // iki proje görüntüsü arasındaki farkı kısa bir eylem adına çevirir (saf: P'ye dokunmaz)
 function histDiffLabel(a, b) {
-  if (!a) return L('Başlangıç', 'Initial state');
-  let A, B; try { A = JSON.parse(a); B = JSON.parse(b); } catch (_) { return L('Değişiklik', 'Change'); }
+  if (!a) return L('Başlangıç', 'Initial state', 'الحالة الأولية');
+  let A, B; try { A = JSON.parse(a); B = JSON.parse(b); } catch (_) { return L('Değişiklik', 'Change', 'تغيير'); }
   const fa = A.floors || [], fb = B.floors || [];
-  if (fb.length > fa.length) return L('Kat ekle', 'Add floor');
-  if (fb.length < fa.length) return L('Kat sil', 'Delete floor');
+  if (fb.length > fa.length) return L('Kat ekle', 'Add floor', 'إضافة طابق');
+  if (fb.length < fa.length) return L('Kat sil', 'Delete floor', 'حذف طابق');
   const add = {}, del = {}, mov = {}, ed = {}; let n = 0;
   const bump = (m, k) => { m[k] = (m[k] || 0) + 1; n++; };
   fb.forEach((f, i) => {
@@ -2077,19 +2083,19 @@ function histDiffLabel(a, b) {
     }
   });
   if (!n) {
-    if (A.name !== B.name) return L('Projeyi yeniden adlandır', 'Rename project');
-    if (fb.some((f, i) => f.name !== (fa[i] || {}).name)) return L('Katı yeniden adlandır', 'Rename floor');
-    if (JSON.stringify(A.layers) !== JSON.stringify(B.layers) || A.activeLayer !== B.activeLayer) return L('Katmanlar', 'Layers');
-    if (JSON.stringify(A.lib) !== JSON.stringify(B.lib)) return L('Kütüphane', 'Library');
-    return L('Proje ayarları', 'Project settings');
+    if (A.name !== B.name) return L('Projeyi yeniden adlandır', 'Rename project', 'إعادة تسمية المشروع');
+    if (fb.some((f, i) => f.name !== (fa[i] || {}).name)) return L('Katı yeniden adlandır', 'Rename floor', 'إعادة تسمية الطابق');
+    if (JSON.stringify(A.layers) !== JSON.stringify(B.layers) || A.activeLayer !== B.activeLayer) return L('Katmanlar', 'Layers', 'الطبقات');
+    if (JSON.stringify(A.lib) !== JSON.stringify(B.lib)) return L('Kütüphane', 'Library', 'المكتبة');
+    return L('Proje ayarları', 'Project settings', 'إعدادات المشروع');
   }
-  const one = (m, tr, en) => { const ks = Object.keys(m); if (ks.length !== 1) return null; const c = m[ks[0]], nm = histKindName(ks[0], c); return c === 1 ? L(histCap(nm) + ' ' + tr, en + ' ' + nm) : L(c + ' ' + nm + ' ' + tr, en + ' ' + c + ' ' + nm); };
-  const parts = [[add, 'ekle', 'Add'], [del, 'sil', 'Delete'], [mov, 'taşı', 'Move'], [ed, 'düzenle', 'Edit']].filter(([m]) => Object.keys(m).length);
-  if (parts.length === 1) { const r = one(...parts[0]); if (r) return r; const [, tr, en] = parts[0]; return L(n + ' nesne ' + tr, en + ' ' + n + ' objects'); }
+  const one = (m, tr, en, ar) => { const ks = Object.keys(m); if (ks.length !== 1) return null; const c = m[ks[0]], nm = histKindName(ks[0], c); return c === 1 ? L(histCap(nm) + ' ' + tr, en + ' ' + nm, ar + ' ' + nm) : L(c + ' ' + nm + ' ' + tr, en + ' ' + c + ' ' + nm, ar + ' ' + c + ' ' + nm); };
+  const parts = [[add, 'ekle', 'Add', 'إضافة'], [del, 'sil', 'Delete', 'حذف'], [mov, 'taşı', 'Move', 'نقل'], [ed, 'düzenle', 'Edit', 'تعديل']].filter(([m]) => Object.keys(m).length);
+  if (parts.length === 1) { const r = one(...parts[0]); if (r) return r; const [, tr, en, ar] = parts[0]; return L(n + ' nesne ' + tr, en + ' ' + n + ' objects', ar + ' ' + n + ' عناصر'); }
   // bir kapı / eşya eklemek ya da silmek komşu nesneleri de dokundurur (duvar, oda düzeni): ana eylem eklenen / silinen nesnedir
   if (Object.keys(add).length === 1 && !Object.keys(del).length) return one(add, 'ekle', 'Add');
   if (Object.keys(del).length === 1 && !Object.keys(add).length) return one(del, 'sil', 'Delete');
-  return L(n + ' nesne değişti', n + ' objects changed');
+  return L(n + ' nesne değişti', n + ' objects changed', 'تغيّرت ' + n + ' عناصر');
 }
 // i. adımın adı (commit(label) > fark), önbellekli
 function histLabel(i, h = hist) {
@@ -2101,13 +2107,13 @@ function histLabel(i, h = hist) {
 function histAgo(t) {
   if (!t) return '';
   const s = Math.round((Date.now() - t) / 1000);
-  if (s < 60) return L('az önce', 'just now');
-  const m = Math.round(s / 60); if (m < 60) return L(m + ' dk önce', m + ' min ago');
-  const h = Math.round(m / 60); return L(h + ' sa önce', h + ' h ago');
+  if (s < 60) return L('az önce', 'just now', 'الآن');
+  const m = Math.round(s / 60); if (m < 60) return L(m + ' dk önce', m + ' min ago', 'قبل ' + m + ' دقيقة');
+  const h = Math.round(m / 60); return L(h + ' sa önce', h + ' h ago', 'قبل ' + h + ' ساعة');
 }
 // geçmişte i. adıma atla; sonraki adımlar yeni bir düzenlemeye kadar yinelenebilir kalır
 function histJump(i) {
-  if (typeof collab !== 'undefined' && collab.room) { toast(L('Canlı odada geçmiş listesi kullanılamaz — Geri al / Yinele kullanın', 'The history list is not available in a live room — use Undo / Redo')); return false; }
+  if (typeof collab !== 'undefined' && collab.room) { toast(L('Canlı odada geçmiş listesi kullanılamaz — Geri al / Yinele kullanın', 'The history list is not available in a live room — use Undo / Redo', 'قائمة السجل غير متاحة في الغرفة المباشرة — استخدم التراجع / الإعادة')); return false; }
   i = Math.round(+i); if (!(i >= 0 && i < hist.length) || i === hi) return false;
   hi = i; restore(hist[hi]); autosave(); updateUndo();
   return true;
@@ -2116,9 +2122,9 @@ function histMenuHtml() {
   const rows = [];
   for (let i = hist.length - 1; i >= 0; i--) {
     const e = histNames.get(hist[i]), cls = i === hi ? ' cur' : i > hi ? ' fut' : '';
-    rows.push(`<button class="btn hist-row${cls}" data-hist="${i}"${i === hi ? ' aria-current="step"' : ''}><span class="hist-n">${i + 1}</span><span class="hist-l">${esc(histLabel(i))}</span><span class="hist-t">${i === hi ? L('şu an', 'now') : esc(histAgo(e && e.t))}</span></button>`);
+    rows.push(`<button class="btn hist-row${cls}" data-hist="${i}"${i === hi ? ' aria-current="step"' : ''}><span class="hist-n">${i + 1}</span><span class="hist-l">${esc(histLabel(i))}</span><span class="hist-t">${i === hi ? L('şu an', 'now', 'الآن') : esc(histAgo(e && e.t))}</span></button>`);
   }
-  return `<div class="dl-h">${L('Değişiklik geçmişi', 'Changes history')} · ${hist.length}</div><div class="hist-list">${rows.join('')}</div>`;
+  return `<div class="dl-h">${L('Değişiklik geçmişi', 'Changes history', 'سجل التغييرات')} · ${hist.length}</div><div class="hist-list">${rows.join('')}</div>`;
 }
 function histMenuOpen(on) {
   let m = $('#histMenu'); const b = $('#bHist'); if (!b) return;
@@ -2140,7 +2146,7 @@ function histMenuOpen(on) {
    Nesnede layer alanı yoksa '0' sayılır (eski projeler değişmeden açılır). commit() etkin katman '0' değilse
    katmansız (= yeni) nesneleri etkin katmana damgalar; ilk özel katman eklenirken mevcut nesneler önce '0'a yazılır. */
 const LAYER_COLS = ['#64748b', '#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777'];
-const defaultLayer = () => ({ id: '0', name: L('Varsayılan', 'Default'), color: '#64748b', vis: true, lock: false, print: true });
+const defaultLayer = () => ({ id: '0', name: L('Varsayılan', 'Default', 'افتراضي'), color: '#64748b', vis: true, lock: false, print: true });
 const layerById = id => (P.layers || []).find(l => l.id === (id || '0'));
 // Gizli tekil ögeler (#174) veya gizli (ya da baskıda çıkmayan) katmanlardaki nesneler olmadan katın sığ kopyası; hepsi görünürse kat aynen döner
 function visFloor(f, print = false, lift = false) {
@@ -2215,7 +2221,7 @@ function hideIds(ids) {
   if (!n) return 0;
   sel = sel.filter(id => !hideSet.has(id));
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L(`🙈 ${n} öge gizlendi`, `🙈 Hid ${n} item(s)`));
+  toast(L(`🙈 ${n} öge gizlendi`, `🙈 Hid ${n} item(s)`, `🙈 تم إخفاء ${n} عنصر`));
   return n;
 }
 function hideSel() { return hideIds(sel); }
@@ -2231,7 +2237,7 @@ function unhideAll() {
   for (const f of P.floors) for (const arr in KINDS) for (const o of f[arr] || []) if (o && o.hidden) { delete o.hidden; n++; }
   if (!n) return 0;
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L(`👁 ${n} gizli öge tekrar açıldı`, `👁 Showed ${n} hidden item(s)`));
+  toast(L(`👁 ${n} gizli öge tekrar açıldı`, `👁 Showed ${n} hidden item(s)`, `👁 تم إظهار ${n} عنصر مخفي`));
   return n;
 }
 function hiddenPanelHtml(compact = false) {
@@ -2241,11 +2247,11 @@ function hiddenPanelHtml(compact = false) {
   const body = items.map(it =>
     `<div class="row" style="align-items:center;gap:6px;margin:2px 0;justify-content:space-between">`
     + `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(it.label)}">${esc(it.label)}${multi ? ` <small class="muted">(${esc(it.floor.name)})</small>` : ''}</span>`
-    + `<button class="btn sm" data-act="unhide" data-hid="${esc(it.id)}" title="${L('Tekrar göster', 'Show item')}">👁 ${L('Göster', 'Show')}</button>`
+    + `<button class="btn sm" data-act="unhide" data-hid="${esc(it.id)}" title="${L('Tekrar göster', 'Show item', 'إظهار العنصر')}">👁 ${L('Göster', 'Show', 'إظهار')}</button>`
     + `</div>`
-  ).join('') + `<div class="row" style="margin-top:4px"><button class="btn sm primary" data-act="unhideall">👁 ${L('Gizli ögeleri aç', 'Show hidden items')}</button></div>`;
-  if (compact) return `<details class="hidden-items"><summary>🙈 ${L('Gizli ögeler', 'Hidden items')} (${items.length})</summary>${body}</details>`;
-  return `<h4>🙈 ${L('Gizli ögeler', 'Hidden items')} (${items.length})</h4>` + body;
+  ).join('') + `<div class="row" style="margin-top:4px"><button class="btn sm primary" data-act="unhideall">👁 ${L('Gizli ögeleri aç', 'Show hidden items', 'إظهار العناصر المخفية')}</button></div>`;
+  if (compact) return `<details class="hidden-items"><summary>🙈 ${L('Gizli ögeler', 'Hidden items', 'العناصر المخفية')} (${items.length})</summary>${body}</details>`;
+  return `<h4>🙈 ${L('Gizli ögeler', 'Hidden items', 'العناصر المخفية')} (${items.length})</h4>` + body;
 }
 function stampLayers(all = false) {
   const act = all ? '0' : (P.activeLayer || '0'); if (act === '0' && !all) return;
@@ -2257,35 +2263,35 @@ function syncLayerUI() {
   s.value = P.activeLayer || '0';
 }
 function layersPanelHtml() {
-  let h = `<h4>${L('Çizim katmanları', 'Drawing layers')}</h4>`;
+  let h = `<h4>${L('Çizim katmanları', 'Drawing layers', 'طبقات الرسم')}</h4>`;
   for (const l of P.layers) {
     const lid = esc(l.id), on = (P.activeLayer || '0') === l.id;
     h += `<div class="row lyr" style="gap:4px;align-items:center;margin:2px 0;flex-wrap:nowrap">`
-      + `<input type="radio" name="actlayer" data-k="lyr" data-p="active" data-lid="${lid}" ${on ? 'checked' : ''} title="${L('Etkin katman (yeni nesneler buraya)', 'Active layer (new objects go here)')}">`
+      + `<input type="radio" name="actlayer" data-k="lyr" data-p="active" data-lid="${lid}" ${on ? 'checked' : ''} title="${L('Etkin katman (yeni nesneler buraya)', 'Active layer (new objects go here)', 'الطبقة النشطة (تُضاف العناصر الجديدة هنا)')}">`
       + `<input type="color" data-k="lyr" data-p="color" data-lid="${lid}" value="${esc(l.color || '#64748b')}" style="width:22px;height:22px;padding:0;border:0;flex:none">`
       + `<input type="text" data-k="lyr" data-p="name" data-lid="${lid}" value="${esc(l.name)}" style="flex:1;min-width:0">`
-      + `<button class="btn sm" data-act="lyrvis" data-lid="${lid}" title="${L('Göster / gizle (2B, 3B, çıktı)', 'Show / hide (2D, 3D, export)')}">${l.vis ? '👁' : '🚫'}</button>`
-      + `<button class="btn sm" data-act="lyrlock" data-lid="${lid}" title="${L('Kilitle (seçilemez, silinemez)', 'Lock (cannot be selected or deleted)')}">${l.lock ? '🔒' : '🔓'}</button>`
-      + `<button class="btn sm" data-act="lyrprint" data-lid="${lid}" title="${L('Çıktıya dahil (PNG / SVG / PDF)', 'Include in exports (PNG / SVG / PDF)')}">${l.print === false ? '⛔' : '🖨'}</button>`
-      + (layerDraftCount(l.id) ? `<button class="btn sm" data-act="lyrwalls" data-lid="${lid}" title="${L('Bu katmandaki paralel çizgi çiftlerini duvara çevir (DXF)', 'Turn this layer’s parallel line pairs into walls (DXF)')}">🧱</button>` : '')
-      + (l.id === '0' ? '' : `<button class="btn sm" data-act="lyrdel" data-lid="${lid}" style="color:var(--danger)" title="${L('Katmanı sil (nesneler Varsayılan katmana geçer)', 'Delete layer (objects move to Default)')}">🗑</button>`)
+      + `<button class="btn sm" data-act="lyrvis" data-lid="${lid}" title="${L('Göster / gizle (2B, 3B, çıktı)', 'Show / hide (2D, 3D, export)', 'إظهار / إخفاء (2D و3D والتصدير)')}">${l.vis ? '👁' : '🚫'}</button>`
+      + `<button class="btn sm" data-act="lyrlock" data-lid="${lid}" title="${L('Kilitle (seçilemez, silinemez)', 'Lock (cannot be selected or deleted)', 'قفل (لا يمكن التحديد أو الحذف)')}">${l.lock ? '🔒' : '🔓'}</button>`
+      + `<button class="btn sm" data-act="lyrprint" data-lid="${lid}" title="${L('Çıktıya dahil (PNG / SVG / PDF)', 'Include in exports (PNG / SVG / PDF)', 'تضمين في التصدير (PNG / SVG / PDF)')}">${l.print === false ? '⛔' : '🖨'}</button>`
+      + (layerDraftCount(l.id) ? `<button class="btn sm" data-act="lyrwalls" data-lid="${lid}" title="${L('Bu katmandaki paralel çizgi çiftlerini duvara çevir (DXF)', 'Turn this layer’s parallel line pairs into walls (DXF)', 'تحويل أزواج الخطوط المتوازية بهذه الطبقة إلى جدران (DXF)')}">🧱</button>` : '')
+      + (l.id === '0' ? '' : `<button class="btn sm" data-act="lyrdel" data-lid="${lid}" style="color:var(--danger)" title="${L('Katmanı sil (nesneler Varsayılan katmana geçer)', 'Delete layer (objects move to Default)', 'حذف الطبقة (تنتقل العناصر إلى الافتراضي)')}">🗑</button>`)
       + `</div>`
-      + `<label class="f" style="margin:0 0 6px 22px" title="${L('Bu katmandaki duvar, eşya, döşeme ve odalar 3B’de, kesitlerde ve yürüyüşte birlikte bu kadar yükselir (eksi = alçalır); 2B plan değişmez', 'The walls, items, slabs and rooms on this layer move up by this much together in 3D, sections and walk mode (minus = down); the 2D plan stays the same')}"><span>↕ ${L('Katman yüksekliği (cm)', 'Layer height (cm)')}</span><input type="number" data-k="lyr" data-p="z" data-lid="${lid}" value="${+l.z || 0}" min="${-LAYER_Z_MAX}" max="${LAYER_Z_MAX}" step="10"></label>`;
+      + `<label class="f" style="margin:0 0 6px 22px" title="${L('Bu katmandaki duvar, eşya, döşeme ve odalar 3B’de, kesitlerde ve yürüyüşte birlikte bu kadar yükselir (eksi = alçalır); 2B plan değişmez', 'The walls, items, slabs and rooms on this layer move up by this much together in 3D, sections and walk mode (minus = down); the 2D plan stays the same', 'ترتفع الجدران والعناصر والبلاطات والغرف في هذه الطبقة معًا بهذا المقدار في 3D والمقاطع ووضع المشي (سالب = لأسفل)؛ ويبقى مخطط 2D كما هو')}"><span>↕ ${L('Katman yüksekliği (cm)', 'Layer height (cm)', 'ارتفاع الطبقة (سم)')}</span><input type="number" data-k="lyr" data-p="z" data-lid="${lid}" value="${+l.z || 0}" min="${-LAYER_Z_MAX}" max="${LAYER_Z_MAX}" step="10"></label>`;
   }
-  return h + `<div class="row"><button class="btn sm" data-act="lyradd">${L('＋ Katman ekle', '＋ Add layer')}</button></div>`;
+  return h + `<div class="row"><button class="btn sm" data-act="lyradd">${L('＋ Katman ekle', '＋ Add layer', '＋ إضافة طبقة')}</button></div>`;
 }
 // Seçim panelinde "Katman" listesi (yalnızca birden fazla katman varken)
 function selLayerHtml(os) {
   if (!P.layers || P.layers.length < 2 || !os.length) return '';
   const cur = new Set(os.map(x => x.o.layer || '0')), one = cur.size === 1 ? [...cur][0] : '';
-  return `<label class="f"><span>${L('Katman', 'Layer')}</span><select data-k="sellayer" data-p="layer">${one ? '' : `<option value="" selected>${L('(karışık)', '(mixed)')}</option>`}${P.layers.map(l => `<option value="${esc(l.id)}" ${one === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>`;
+  return `<label class="f"><span>${L('Katman', 'Layer', 'طبقة')}</span><select data-k="sellayer" data-p="layer">${one ? '' : `<option value="" selected>${L('(karışık)', '(mixed)', '(مختلط)')}</option>`}${P.layers.map(l => `<option value="${esc(l.id)}" ${one === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>`;
 }
 function layerAct(a, lid) {
   const l = layerById(lid);
   if (a === 'lyrwalls') { layerToWalls(lid || '0'); return; }
   if (a === 'lyradd') {
     stampLayers(true); // mevcut katmansız nesneler Varsayılan'da kalsın
-    const id = uid(); P.layers.push({ id, name: L('Katman ', 'Layer ') + P.layers.length, color: LAYER_COLS[P.layers.length % LAYER_COLS.length], vis: true, lock: false, print: true });
+    const id = uid(); P.layers.push({ id, name: L('Katman ', 'Layer ', 'طبقة ') + P.layers.length, color: LAYER_COLS[P.layers.length % LAYER_COLS.length], vis: true, lock: false, print: true });
     P.activeLayer = id;
   } else if (!l) return;
   else if (a === 'lyrvis') l.vis = !l.vis;
@@ -2293,7 +2299,7 @@ function layerAct(a, lid) {
   else if (a === 'lyrprint') l.print = l.print === false;
   else if (a === 'lyrdel') {
     if (l.id === '0') return;
-    askConfirm(L(`“${l.name}” katmanı silinsin mi? Nesneleri Varsayılan katmana geçer.`, `Delete layer “${l.name}”? Its objects move to Default.`), { ok: L('Sil', 'Delete'), danger: true }).then(ok => { if (ok === true) layerAct('lyrdelok', l.id); });
+    askConfirm(L(`“${l.name}” katmanı silinsin mi? Nesneleri Varsayılan katmana geçer.`, `Delete layer “${l.name}”? Its objects move to Default.`, `حذف الطبقة «${l.name}»؟ ستنتقل عناصرها إلى الافتراضي.`), { ok: L('Sil', 'Delete', 'حذف'), danger: true }).then(ok => { if (ok === true) layerAct('lyrdelok', l.id); });
     return;
   }
   else if (a === 'lyrdelok') {
@@ -2422,7 +2428,7 @@ function downscaleImage(src, max = TEX_MAX, mime = 'image/jpeg') {
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
       res({ data: c.toDataURL(mime, 0.9), w, h });
     };
-    im.onerror = () => rej(new Error(L('görsel okunamadı', 'could not read the image')));
+    im.onerror = () => rej(new Error(L('görsel okunamadı', 'could not read the image', 'تعذّرت قراءة الصورة')));
     im.src = src;
   });
 }
@@ -2434,14 +2440,14 @@ function parseTexSize(s) {
 }
 function addTexture(name, w, h, data) {
   const id = uid(); cacheTex(id, data);
-  dbPut('textures', { id, data }).catch(() => toast(L('Doku tarayıcıya kaydedilemedi', 'The texture could not be stored in the browser')));
+  dbPut('textures', { id, data }).catch(() => toast(L('Doku tarayıcıya kaydedilemedi', 'The texture could not be stored in the browser', 'تعذّر تخزين الخامة في المتصفح')));
   P.textures = P.textures || []; P.textures.push({ id, name: String(name).slice(0, 60), w, h });
   // mobilya stüdyosundan açıldıysa seçili parçalara, yoksa seçili oda / döşemeye uygulanır
   if (ui.txStudio && ui.pb) { if (pbSetLook(ui.txStudio, { mat: 'tex:' + id })) fsPush(); }
   else if (ui.txWall) for (const { kind, o } of selObjs()) { if (kind === 'wall') o['f' + ui.txWall] = 'tex:' + id; }
   else for (const { o } of txTargets()) o.floor = 'tex:' + id;
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L(`“${name}” dokusu eklendi`, `Texture “${name}” added`));
+  toast(L(`“${name}” dokusu eklendi`, `Texture “${name}” added`, `تمت إضافة الخامة «${name}»`));
   return id;
 }
 function deleteTexture(id) {
@@ -2456,7 +2462,7 @@ function deleteTexture(id) {
   P.textures = P.textures.filter(x => x.id !== id);
   // görsel IndexedDB'de kalır: geri al künyeyi geri getirince doku da geri gelir
   commit(); refresh(); if (ui.view3d && T3) schedBuild3D();
-  toast(L(`“${t.name}” silindi — ${n} yüzey düz renge döndü`, `“${t.name}” removed — ${n} surface(s) reset to solid colour`));
+  toast(L(`“${t.name}” silindi — ${n} yüzey düz renge döndü`, `“${t.name}” removed — ${n} surface(s) reset to solid colour`, `تمت إزالة «${t.name}» — أُعيد ${n} سطح إلى لون سادة`));
 }
 // 2B desenleri: patternUnits=userSpaceOnUse → bir tekrar tam w × h cm
 function texPatterns() {
@@ -2469,24 +2475,24 @@ function texPatterns() {
 }
 function texturesPanelHtml() {
   const ts = P.textures || [];
-  let h = `<h4 data-g="mat">${L('Özel dokular', 'Custom textures')}</h4>`;
-  if (!ts.length) h += `<p class="muted" style="margin:0 0 6px">${L('Karo / parke / tuğla deseni oluştur, kendi görselini yükle ya da AI’dan iste; oda, döşeme ve kat döşemesi kaplama listesinde çıkar.', 'Create a tile / parquet / brick pattern, upload your own image or ask the AI; it shows up in the finish list of rooms, slabs and the floor slab.')}</p>`;
+  let h = `<h4 data-g="mat">${L('Özel dokular', 'Custom textures', 'خامات مخصّصة')}</h4>`;
+  if (!ts.length) h += `<p class="muted" style="margin:0 0 6px">${L('Karo / parke / tuğla deseni oluştur, kendi görselini yükle ya da AI’dan iste; oda, döşeme ve kat döşemesi kaplama listesinde çıkar.', 'Create a tile / parquet / brick pattern, upload your own image or ask the AI; it shows up in the finish list of rooms, slabs and the floor slab.', 'أنشئ نقشة بلاط / باركيه / طوب، أو ارفع صورتك أو اطلب من الذكاء الاصطناعي؛ وتظهر في قائمة تشطيبات الغرف والبلاطات وأرضية الطابق.')}</p>`;
   for (const t of ts) {
-    const e = TEX.get(t.id), thumb = e ? `<img src="${e.url}" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:4px;flex:none">` : `<span style="width:26px;flex:none;text-align:center" title="${L('Görsel bu tarayıcıda yok', 'Image not in this browser')}">⚠</span>`;
+    const e = TEX.get(t.id), thumb = e ? `<img src="${e.url}" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:4px;flex:none">` : `<span style="width:26px;flex:none;text-align:center" title="${L('Görsel bu tarayıcıda yok', 'Image not in this browser', 'الصورة غير موجودة في هذا المتصفح')}">⚠</span>`;
     h += `<div class="row tex-row">${thumb}<input type="text" data-k="tex" data-p="name" data-tid="${t.id}" value="${esc(t.name)}">`
-      + `<input type="number" data-k="tex" data-p="w" data-tid="${t.id}" value="${t.w}" min="1" title="${L('Tekrar genişliği (cm)', 'Repeat width (cm)')}">×`
-      + `<input type="number" data-k="tex" data-p="h" data-tid="${t.id}" value="${t.h}" min="1" title="${L('Tekrar yüksekliği (cm)', 'Repeat height (cm)')}">`
-      + `<button class="btn sm" data-act="texdel" data-tid="${t.id}" title="${L('Dokuyu sil', 'Delete texture')}">✕</button></div>`;
+      + `<input type="number" data-k="tex" data-p="w" data-tid="${t.id}" value="${t.w}" min="1" title="${L('Tekrar genişliği (cm)', 'Repeat width (cm)', 'عرض التكرار (سم)')}">×`
+      + `<input type="number" data-k="tex" data-p="h" data-tid="${t.id}" value="${t.h}" min="1" title="${L('Tekrar yüksekliği (cm)', 'Repeat height (cm)', 'ارتفاع التكرار (سم)')}">`
+      + `<button class="btn sm" data-act="texdel" data-tid="${t.id}" title="${L('Dokuyu sil', 'Delete texture', 'حذف الخامة')}">✕</button></div>`;
   }
-  return h + `<div class="row"><button class="btn sm" data-act="texadd">${L('🎨 Doku oluştur / yükle…', '🎨 Create / upload texture…')}</button></div>`;
+  return h + `<div class="row"><button class="btn sm" data-act="texadd">${L('🎨 Doku oluştur / yükle…', '🎨 Create / upload texture…', '🎨 إنشاء / رفع خامة…')}</button></div>`;
 }
 /* TEXGEN:BEGIN — procedural floor textures. Pure JS (no DOM, no globals), pasted VERBATIM into
    app.js and mcp/server.js; tests/texture-gen.test.js fails if the two copies differ.
    texGen(spec) → { svg, w, h, name, spec }: a seamless SVG tile whose viewBox is in cm, so one
    repeat is exactly w × h cm (that is what P.textures[].w / .h store). texGenUrl(svg) → data: URL. */
 const TEXGEN_PATTERNS = {
-  tile: ['Karo', 'Tiles'], brick: ['Tuğla', 'Brick'], plank: ['Parke / tahta', 'Planks'], basket: ['Hasır örgü parke', 'Basket weave'],
-  hex: ['Altıgen karo', 'Hex tiles'], checker: ['Dama', 'Checkerboard'], terrazzo: ['Terrazzo', 'Terrazzo'], stripe: ['Çizgili', 'Stripes'],
+  tile: ['Karo', 'Tiles'], brick: ['Tuğla', 'Brick', 'طوب'], plank: ['Parke / tahta', 'Planks', 'ألواح باركيه'], basket: ['Hasır örgü parke', 'Basket weave', 'نسج سلّي'],
+  hex: ['Altıgen karo', 'Hex tiles', 'بلاط سداسي'], checker: ['Dama', 'Checkerboard'], terrazzo: ['Terrazzo', 'Terrazzo'], stripe: ['Çizgili', 'Stripes', 'خطوط'],
 };
 // w × h = one unit (tile, brick, plank) in cm; joint = grout / mortar / seam width in cm
 const TEXGEN_DEF = {
@@ -2596,8 +2602,8 @@ const texGenUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
    op.mat: 'wood' | 'glass' | 'paneled' | 'metal'. Alan yoksa sürgülü kapı cam, diğer kapılar ahşap kalır,
    böylece eski projeler aynı görünür. op.color = kanat rengi (tam camda yok), op.frameCol = kasa / pervaz
    rengi (her açıklıkta), op.glass = 'clear' | 'frosted' (tam cam ve cam bölmelide). */
-const DOOR_MATS = { wood: ['Ahşap / lake', 'Wood / lacquer'], glass: ['Tam cam', 'Full glass'], paneled: ['Cam bölmeli (Fransız)', 'Glass-paneled (French)'], metal: ['Metal / çelik', 'Metal / steel'] };
-const GLASS_KINDS = { clear: ['Şeffaf', 'Clear'], frosted: ['Buzlu', 'Frosted'] };
+const DOOR_MATS = { wood: ['Ahşap / lake', 'Wood / lacquer', 'خشب / لاكيه'], glass: ['Tam cam', 'Full glass', 'زجاج كامل'], paneled: ['Cam bölmeli (Fransız)', 'Glass-paneled (French)', 'ألواح زجاج (فرنسي)'], metal: ['Metal / çelik', 'Metal / steel', 'معدن / فولاذ'] };
+const GLASS_KINDS = { clear: ['Şeffaf', 'Clear', 'مسح'], frosted: ['Buzlu', 'Frosted'] };
 const DOOR_LEAF = { wood: '#b08968', paneled: '#f5f5f4', metal: '#334155', glass: '#cbd5e1' };
 const isDoorOp = o => o.type === 'door' || o.type === 'double' || o.type === 'slide';
 const doorMat = o => DOOR_MATS[o.mat] ? o.mat : (o.type === 'slide' ? 'glass' : 'wood');
@@ -2662,7 +2668,7 @@ function doorLeaf3D(par, o, lw, H, cx, y0, cz, sgn, C, flush = false) {
 function normalizeProject(P) {
   if (P && 'group' in P) { const g = cleanGroup(P.group); if (g) P.group = g; else delete P.group; }
   if (typeof P.id !== 'string' || !/^[\w-]{6,40}$/.test(P.id)) P.id = uid() + uid(); // eski projeler bir kez kimlik alır
-  if (!P.floors || !P.floors.length) P.floors = [newFloor(L('Zemin Kat', 'Ground Floor'))];
+  if (!P.floors || !P.floors.length) P.floors = [newFloor(L('Zemin Kat', 'Ground Floor', 'الطابق الأرضي'))];
   P.grid = P.grid || 10; P.gridType = P.gridType || 'square'; P.wallT = P.wallT || 20; P.wallH = P.wallH || 270;
   P.lib = Object.assign({ shapes: [] }, P.lib || {}); P.lib.shapes = P.lib.shapes || [];
   if (P.lib.models !== undefined) { const m = cleanModels(P.lib.models); if (m.length) P.lib.models = m; else delete P.lib.models; } // içe aktarılan 3B modeller (js/gltf.js)
@@ -2726,88 +2732,88 @@ function checkPlanJson(text) {
   const OP_TYPES = new Set(['door', 'double', 'slide', 'arch', 'window']);
 
   if (typeof text !== 'string' || !text.trim()) {
-    err('', L('Yapıştırılan metin boş.', 'Pasted text is empty.'));
+    err('', L('Yapıştırılan metin boş.', 'Pasted text is empty.', 'النص الملصق فارغ.'));
     return { plan: null, errors, warnings };
   }
   const rawJson = extractPlanJson(text);
   if (!rawJson) {
-    err('', L('Metinde bir JSON nesnesi ({…}) bulunamadı.', 'No JSON object ({…}) found in the pasted text.'));
+    err('', L('Metinde bir JSON nesnesi ({…}) bulunamadı.', 'No JSON object ({…}) found in the pasted text.', 'لم يُعثر على كائن JSON ({…}) في النص الملصق.'));
     return { plan: null, errors, warnings };
   }
   let raw;
   try { raw = JSON.parse(rawJson); } catch (e) {
     const loc = jsonSyntaxLoc(rawJson, e);
     err('', loc.line
-      ? L(`JSON sözdizimi hatası (satır ${loc.line}, sütun ${loc.col}): ${loc.msg}`, `JSON syntax error (line ${loc.line}, column ${loc.col}): ${loc.msg}`)
-      : L(`JSON sözdizimi hatası: ${loc.msg}`, `JSON syntax error: ${loc.msg}`));
+      ? L(`JSON sözdizimi hatası (satır ${loc.line}, sütun ${loc.col}): ${loc.msg}`, `JSON syntax error (line ${loc.line}, column ${loc.col}): ${loc.msg}`, `خطأ في صيغة JSON (سطر ${loc.line}، عمود ${loc.col}): ${loc.msg}`)
+      : L(`JSON sözdizimi hatası: ${loc.msg}`, `JSON syntax error: ${loc.msg}`, `خطأ في صيغة JSON: ${loc.msg}`));
     return { plan: null, errors, warnings };
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    err('', L('Kök JSON değeri bir nesne olmalıdır.', 'Root JSON value must be an object.'));
+    err('', L('Kök JSON değeri bir nesne olmalıdır.', 'Root JSON value must be an object.', 'يجب أن تكون قيمة JSON الجذرية كائنًا.'));
     return { plan: null, errors, warnings };
   }
 
   let plan;
   if (Array.isArray(raw.floors)) {
     plan = raw;
-    if (!plan.floors.length) err('floors', L('En az bir kat gereklidir.', 'At least one floor is required.'));
+    if (!plan.floors.length) err('floors', L('En az bir kat gereklidir.', 'At least one floor is required.', 'يلزم وجود طابق واحد على الأقل.'));
   } else if (Array.isArray(raw.walls)) {
     plan = {
       v: 2,
-      name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : L('Yapay Zekâ Planı', 'AI Plan'),
+      name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : L('Yapay Zekâ Planı', 'AI Plan', 'مخطط بالذكاء الاصطناعي'),
       wallT: isNum(raw.wallT) && raw.wallT > 0 ? raw.wallT : 20,
       wallH: isNum(raw.wallH) && raw.wallH > 0 ? raw.wallH : 270,
       floors: [raw],
     };
   } else {
-    err('', L('JSON nesnesi "floors" veya "walls" dizisi içermelidir.', 'JSON object must contain a "floors" or "walls" array.'));
+    err('', L('JSON nesnesi "floors" veya "walls" dizisi içermelidir.', 'JSON object must contain a "floors" or "walls" array.', 'يجب أن يحتوي كائن JSON على مصفوفة "floors" أو "walls".'));
     return { plan: null, errors, warnings };
   }
 
-  if (plan.wallT !== undefined && (!isNum(plan.wallT) || !(plan.wallT > 0))) err('wallT', L('Varsayılan duvar kalınlığı (wallT) sıfırdan büyük bir sayı olmalıdır.', 'Default wall thickness (wallT) must be a positive number.'));
-  if (plan.wallH !== undefined && (!isNum(plan.wallH) || !(plan.wallH > 0))) err('wallH', L('Varsayılan duvar yüksekliği (wallH) sıfırdan büyük bir sayı olmalıdır.', 'Default wall height (wallH) must be a positive number.'));
+  if (plan.wallT !== undefined && (!isNum(plan.wallT) || !(plan.wallT > 0))) err('wallT', L('Varsayılan duvar kalınlığı (wallT) sıfırdan büyük bir sayı olmalıdır.', 'Default wall thickness (wallT) must be a positive number.', 'يجب أن تكون سماكة الجدار الافتراضية (wallT) رقمًا موجبًا.'));
+  if (plan.wallH !== undefined && (!isNum(plan.wallH) || !(plan.wallH > 0))) err('wallH', L('Varsayılan duvar yüksekliği (wallH) sıfırdan büyük bir sayı olmalıdır.', 'Default wall height (wallH) must be a positive number.', 'يجب أن يكون ارتفاع الجدار الافتراضي (wallH) رقمًا موجبًا.'));
 
   const seenIds = new Set();
   const checkId = (o, path) => {
     if (o.id == null) return;
-    if (typeof o.id !== 'string' || !o.id.trim()) { err(path + '.id', L('Kimlik (id) boş olmayan bir metin olmalıdır.', 'Id must be a non-empty string.')); return; }
-    if (seenIds.has(o.id)) err(path + '.id', L(`Yinelenen kimlik "${o.id}".`, `Duplicate id "${o.id}".`));
+    if (typeof o.id !== 'string' || !o.id.trim()) { err(path + '.id', L('Kimlik (id) boş olmayan bir metin olmalıdır.', 'Id must be a non-empty string.', 'يجب أن يكون المعرّف (Id) نصًا غير فارغ.')); return; }
+    if (seenIds.has(o.id)) err(path + '.id', L(`Yinelenen kimlik "${o.id}".`, `Duplicate id "${o.id}".`, `معرّف مكرّر "${o.id}".`));
     else seenIds.add(o.id);
   };
   const checkCoord = (v, path) => {
-    if (!isNum(v)) { err(path, L('Koordinat sonlu bir sayı olmalıdır.', 'Coordinate must be a finite number.')); return false; }
-    if (Math.abs(v) > COORD_ERR) { err(path, L(`Koordinat (${v}) ±${COORD_ERR} cm sınırını aşıyor.`, `Coordinate (${v}) exceeds ±${COORD_ERR} cm.`)); return false; }
-    if (Math.abs(v) > COORD_WARN) warn(path, L(`Koordinat (${v}) ±${COORD_WARN} cm sınırının dışında.`, `Coordinate (${v}) is beyond ±${COORD_WARN} cm.`));
+    if (!isNum(v)) { err(path, L('Koordinat sonlu bir sayı olmalıdır.', 'Coordinate must be a finite number.', 'يجب أن يكون الإحداثي رقمًا منتهيًا.')); return false; }
+    if (Math.abs(v) > COORD_ERR) { err(path, L(`Koordinat (${v}) ±${COORD_ERR} cm sınırını aşıyor.`, `Coordinate (${v}) exceeds ±${COORD_ERR} cm.`, `الإحداثي (${v}) يتجاوز ±${COORD_ERR} cm.`)); return false; }
+    if (Math.abs(v) > COORD_WARN) warn(path, L(`Koordinat (${v}) ±${COORD_WARN} cm sınırının dışında.`, `Coordinate (${v}) is beyond ±${COORD_WARN} cm.`, `الإحداثي (${v}) خارج ±${COORD_WARN} cm.`));
     return true;
   };
   const checkPt = (pt, path) => {
-    if (!pt || typeof pt !== 'object' || Array.isArray(pt)) { err(path, L('Nokta {x, y} nesnesi olmalıdır.', 'Point must be an {x, y} object.')); return false; }
+    if (!pt || typeof pt !== 'object' || Array.isArray(pt)) { err(path, L('Nokta {x, y} nesnesi olmalıdır.', 'Point must be an {x, y} object.', 'يجب أن تكون النقطة كائن {x, y}.')); return false; }
     const okX = checkCoord(pt.x, path + '.x'), okY = checkCoord(pt.y, path + '.y');
     return okX && okY;
   };
 
   plan.floors.forEach((f, fi) => {
     const fp = `floors[${fi}]`;
-    if (!f || typeof f !== 'object' || Array.isArray(f)) { err(fp, L('Kat bir nesne olmalıdır.', 'Floor must be an object.')); return; }
+    if (!f || typeof f !== 'object' || Array.isArray(f)) { err(fp, L('Kat bir nesne olmalıdır.', 'Floor must be an object.', 'يجب أن يكون الطابق كائنًا.')); return; }
     checkId(f, fp);
 
     const wallMap = new Map();
     const wallEnds = [];
     if (f.walls != null && !Array.isArray(f.walls)) {
-      err(`${fp}.walls`, L('"walls" bir dizi olmalıdır.', '"walls" must be an array.'));
+      err(`${fp}.walls`, L('"walls" bir dizi olmalıdır.', '"walls" must be an array.', 'يجب أن يكون "walls" مصفوفة.'));
     } else if (Array.isArray(f.walls)) {
       f.walls.forEach((w, wi) => {
         const wp = `${fp}.walls[${wi}]`;
-        if (!w || typeof w !== 'object' || Array.isArray(w)) { err(wp, L('Duvar bir nesne olmalıdır.', 'Wall must be an object.')); return; }
+        if (!w || typeof w !== 'object' || Array.isArray(w)) { err(wp, L('Duvar bir nesne olmalıdır.', 'Wall must be an object.', 'يجب أن يكون الجدار كائنًا.')); return; }
         checkId(w, wp);
         const okA = checkPt(w.a, `${wp}.a`), okB = checkPt(w.b, `${wp}.b`);
-        if (!isNum(w.t) || !(w.t > 0)) err(`${wp}.t`, L('Duvar kalınlığı (t) sıfırdan büyük bir sayı olmalıdır.', 'Wall thickness (t) must be a positive number.'));
-        else if (w.t > 1000) err(`${wp}.t`, L(`Duvar kalınlığı (${w.t}) 1000 cm sınırını aşıyor.`, `Wall thickness (${w.t}) exceeds 1000 cm.`));
-        if (!isNum(w.h) || !(w.h > 0)) err(`${wp}.h`, L('Duvar yüksekliği (h) sıfırdan büyük bir sayı olmalıdır.', 'Wall height (h) must be a positive number.'));
-        else if (w.h > 10000) err(`${wp}.h`, L(`Duvar yüksekliği (${w.h}) 10000 cm sınırını aşıyor.`, `Wall height (${w.h}) exceeds 10000 cm.`));
+        if (!isNum(w.t) || !(w.t > 0)) err(`${wp}.t`, L('Duvar kalınlığı (t) sıfırdan büyük bir sayı olmalıdır.', 'Wall thickness (t) must be a positive number.', 'يجب أن تكون سماكة الجدار (t) رقمًا موجبًا.'));
+        else if (w.t > 1000) err(`${wp}.t`, L(`Duvar kalınlığı (${w.t}) 1000 cm sınırını aşıyor.`, `Wall thickness (${w.t}) exceeds 1000 cm.`, `سماكة الجدار (${w.t}) تتجاوز 1000 cm.`));
+        if (!isNum(w.h) || !(w.h > 0)) err(`${wp}.h`, L('Duvar yüksekliği (h) sıfırdan büyük bir sayı olmalıdır.', 'Wall height (h) must be a positive number.', 'يجب أن يكون ارتفاع الجدار (h) رقمًا موجبًا.'));
+        else if (w.h > 10000) err(`${wp}.h`, L(`Duvar yüksekliği (${w.h}) 10000 cm sınırını aşıyor.`, `Wall height (${w.h}) exceeds 10000 cm.`, `ارتفاع الجدار (${w.h}) يتجاوز 10000 cm.`));
         if (okA && okB) {
           const len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
-          if (len < 1e-6) err(wp, L('Duvar uzunluğu sıfır olamaz.', 'Wall has zero length.'));
+          if (len < 1e-6) err(wp, L('Duvar uzunluğu sıfır olamaz.', 'Wall has zero length.', 'طول الجدار يساوي صفرًا.'));
           else wallEnds.push({ wi, a: w.a, b: w.b });
           if (typeof w.id === 'string' && w.id.trim() && !wallMap.has(w.id)) wallMap.set(w.id, { w, len });
         }
@@ -2829,7 +2835,7 @@ function checkPlanJson(text) {
                 warn(`${fp}.walls[${w2.wi}].${e2}`, L(
                   `Duvar ucu walls[${hit.wi}].${hit.end} noktasıyla tam birleşmiyor (${d.toFixed(2)} cm fark).`,
                   `Wall endpoint nearly meets walls[${hit.wi}].${hit.end} (${d.toFixed(2)} cm gap).`
-                ));
+                , `طرف الجدار يكاد يلامس walls[${hit.wi}].${hit.end} (فجوة ${d.toFixed(2)} سم).`));
               }
             }
           }
@@ -2844,43 +2850,43 @@ function checkPlanJson(text) {
     }
 
     if (f.ops != null && !Array.isArray(f.ops)) {
-      err(`${fp}.ops`, L('"ops" bir dizi olmalıdır.', '"ops" must be an array.'));
+      err(`${fp}.ops`, L('"ops" bir dizi olmalıdır.', '"ops" must be an array.', 'يجب أن يكون "ops" مصفوفة.'));
     } else if (Array.isArray(f.ops)) {
       f.ops.forEach((op, oi) => {
         const opPath = `${fp}.ops[${oi}]`;
-        if (!op || typeof op !== 'object' || Array.isArray(op)) { err(opPath, L('Açıklık bir nesne olmalıdır.', 'Opening must be an object.')); return; }
+        if (!op || typeof op !== 'object' || Array.isArray(op)) { err(opPath, L('Açıklık bir nesne olmalıdır.', 'Opening must be an object.', 'يجب أن تكون الفتحة كائنًا.')); return; }
         checkId(op, opPath);
         if (typeof op.type !== 'string' || !OP_TYPES.has(op.type)) {
-          err(`${opPath}.type`, L(`Bilinmeyen açıklık türü "${op.type ?? ''}" (door|double|slide|arch|window olmalı).`, `Unknown opening type "${op.type ?? ''}" (expected door|double|slide|arch|window).`));
+          err(`${opPath}.type`, L(`Bilinmeyen açıklık türü "${op.type ?? ''}" (door|double|slide|arch|window olmalı).`, `Unknown opening type "${op.type ?? ''}" (expected door|double|slide|arch|window).`, `نوع فتحة غير معروف "${op.type ?? ''}" (المتوقع door|double|slide|arch|window).`));
         }
-        if (!isNum(op.w) || !(op.w > 0)) err(`${opPath}.w`, L('Açıklık genişliği (w) sıfırdan büyük bir sayı olmalıdır.', 'Opening width (w) must be a positive number.'));
-        if (op.h !== undefined && (!isNum(op.h) || !(op.h > 0))) err(`${opPath}.h`, L('Açıklık yüksekliği (h) sıfırdan büyük bir sayı olmalıdır.', 'Opening height (h) must be a positive number.'));
-        if (op.sill !== undefined && (!isNum(op.sill) || op.sill < 0)) err(`${opPath}.sill`, L('Parapet yüksekliği (sill) negatif olmayan bir sayı olmalıdır.', 'Sill height (sill) must be a non-negative number.'));
+        if (!isNum(op.w) || !(op.w > 0)) err(`${opPath}.w`, L('Açıklık genişliği (w) sıfırdan büyük bir sayı olmalıdır.', 'Opening width (w) must be a positive number.', 'يجب أن يكون عرض الفتحة (w) رقمًا موجبًا.'));
+        if (op.h !== undefined && (!isNum(op.h) || !(op.h > 0))) err(`${opPath}.h`, L('Açıklık yüksekliği (h) sıfırdan büyük bir sayı olmalıdır.', 'Opening height (h) must be a positive number.', 'يجب أن يكون ارتفاع الفتحة (h) رقمًا موجبًا.'));
+        if (op.sill !== undefined && (!isNum(op.sill) || op.sill < 0)) err(`${opPath}.sill`, L('Parapet yüksekliği (sill) negatif olmayan bir sayı olmalıdır.', 'Sill height (sill) must be a non-negative number.', 'يجب أن يكون ارتفاع الجلسة (sill) رقمًا غير سالب.'));
         const okD = isNum(op.d);
-        if (!okD) err(`${opPath}.d`, L('Açıklık konumu (d) sonlu bir sayı olmalıdır.', 'Opening offset (d) must be a finite number.'));
+        if (!okD) err(`${opPath}.d`, L('Açıklık konumu (d) sonlu bir sayı olmalıdır.', 'Opening offset (d) must be a finite number.', 'يجب أن تكون إزاحة الفتحة (d) رقمًا منتهيًا.'));
         const host = typeof op.wall === 'string' ? wallMap.get(op.wall) : null;
         if (!host) {
-          err(`${opPath}.wall`, L(`Açıklık aynı kattaki bir duvar kimliğine ("${op.wall ?? ''}") bağlanmalıdır.`, `Opening references unknown wall id "${op.wall ?? ''}" on this floor.`));
+          err(`${opPath}.wall`, L(`Açıklık aynı kattaki bir duvar kimliğine ("${op.wall ?? ''}") bağlanmalıdır.`, `Opening references unknown wall id "${op.wall ?? ''}" on this floor.`, `الفتحة تشير إلى معرّف جدار غير معروف "${op.wall ?? ''}" في هذا الطابق.`));
         } else {
           if (okD && (op.d < 0 || op.d > host.len)) {
-            err(`${opPath}.d`, L(`Açıklık konumu d (${op.d}) duvar uzunluğu (0..${Math.round(host.len * 10) / 10} cm) dışında.`, `Opening offset d (${op.d}) is outside wall length (0..${Math.round(host.len * 10) / 10} cm).`));
+            err(`${opPath}.d`, L(`Açıklık konumu d (${op.d}) duvar uzunluğu (0..${Math.round(host.len * 10) / 10} cm) dışında.`, `Opening offset d (${op.d}) is outside wall length (0..${Math.round(host.len * 10) / 10} cm).`, `إزاحة الفتحة d (${op.d}) خارج طول الجدار (0..${Math.round(host.len * 10) / 10} cm).`));
           }
           if (isNum(op.w) && op.w > host.len) {
-            warn(`${opPath}.w`, L(`Açıklık genişliği (${op.w} cm) duvar uzunluğundan (${Math.round(host.len * 10) / 10} cm) büyük.`, `Opening width (${op.w} cm) is wider than its wall (${Math.round(host.len * 10) / 10} cm).`));
+            warn(`${opPath}.w`, L(`Açıklık genişliği (${op.w} cm) duvar uzunluğundan (${Math.round(host.len * 10) / 10} cm) büyük.`, `Opening width (${op.w} cm) is wider than its wall (${Math.round(host.len * 10) / 10} cm).`, `عرض الفتحة (${op.w} cm) أعرض من جدارها (${Math.round(host.len * 10) / 10} cm).`));
           }
         }
       });
     }
 
     if (f.rooms != null && !Array.isArray(f.rooms)) {
-      err(`${fp}.rooms`, L('"rooms" bir dizi olmalıdır.', '"rooms" must be an array.'));
+      err(`${fp}.rooms`, L('"rooms" bir dizi olmalıdır.', '"rooms" must be an array.', 'يجب أن يكون "rooms" مصفوفة.'));
     } else if (Array.isArray(f.rooms)) {
       f.rooms.forEach((r, ri) => {
         const rp = `${fp}.rooms[${ri}]`;
-        if (!r || typeof r !== 'object' || Array.isArray(r)) { err(rp, L('Oda bir nesne olmalıdır.', 'Room must be an object.')); return; }
+        if (!r || typeof r !== 'object' || Array.isArray(r)) { err(rp, L('Oda bir nesne olmalıdır.', 'Room must be an object.', 'يجب أن تكون الغرفة كائنًا.')); return; }
         checkId(r, rp);
         if (!Array.isArray(r.pts) || r.pts.length < 3) {
-          err(`${rp}.pts`, L('Oda en az 3 köşe noktası (pts) içermelidir.', 'Room must have at least 3 points (pts).'));
+          err(`${rp}.pts`, L('Oda en az 3 köşe noktası (pts) içermelidir.', 'Room must have at least 3 points (pts).', 'يجب أن تحتوي الغرفة على 3 نقاط على الأقل (pts).'));
         } else {
           r.pts.forEach((pt, pi) => checkPt(pt, `${rp}.pts[${pi}]`));
         }
@@ -2888,29 +2894,29 @@ function checkPlanJson(text) {
     }
 
     if (f.furn != null && !Array.isArray(f.furn)) {
-      err(`${fp}.furn`, L('"furn" bir dizi olmalıdır.', '"furn" must be an array.'));
+      err(`${fp}.furn`, L('"furn" bir dizi olmalıdır.', '"furn" must be an array.', 'يجب أن يكون "furn" مصفوفة.'));
     } else if (Array.isArray(f.furn)) {
       f.furn.forEach((o, ki) => {
         const fup = `${fp}.furn[${ki}]`;
-        if (!o || typeof o !== 'object' || Array.isArray(o)) { err(fup, L('Mobilya bir nesne olmalıdır.', 'Furniture item must be an object.')); return; }
+        if (!o || typeof o !== 'object' || Array.isArray(o)) { err(fup, L('Mobilya bir nesne olmalıdır.', 'Furniture item must be an object.', 'يجب أن يكون عنصر الأثاث كائنًا.')); return; }
         checkId(o, fup);
         checkCoord(o.x, `${fup}.x`);
         checkCoord(o.y, `${fup}.y`);
-        if (o.rot !== undefined && !isNum(o.rot)) err(`${fup}.rot`, L('Döndürme açısı (rot) sonlu bir sayı olmalıdır.', 'Rotation (rot) must be a finite number.'));
+        if (o.rot !== undefined && !isNum(o.rot)) err(`${fup}.rot`, L('Döndürme açısı (rot) sonlu bir sayı olmalıdır.', 'Rotation (rot) must be a finite number.', 'يجب أن يكون الدوران (rot) رقمًا منتهيًا.'));
         if (o.w !== undefined) {
-          if (!isNum(o.w) || !(o.w > 0)) err(`${fup}.w`, L('Genişlik (w) sıfırdan büyük bir sayı olmalıdır.', 'Width (w) must be a positive number.'));
-          else if (o.w > 10000) err(`${fup}.w`, L(`Genişlik (${o.w}) 10000 cm sınırını aşıyor.`, `Width (${o.w}) exceeds 10000 cm.`));
+          if (!isNum(o.w) || !(o.w > 0)) err(`${fup}.w`, L('Genişlik (w) sıfırdan büyük bir sayı olmalıdır.', 'Width (w) must be a positive number.', 'يجب أن يكون العرض (w) رقمًا موجبًا.'));
+          else if (o.w > 10000) err(`${fup}.w`, L(`Genişlik (${o.w}) 10000 cm sınırını aşıyor.`, `Width (${o.w}) exceeds 10000 cm.`, `العرض (${o.w}) يتجاوز 10000 cm.`));
         }
         if (o.d !== undefined) {
-          if (!isNum(o.d) || !(o.d > 0)) err(`${fup}.d`, L('Derinlik (d) sıfırdan büyük bir sayı olmalıdır.', 'Depth (d) must be a positive number.'));
-          else if (o.d > 10000) err(`${fup}.d`, L(`Derinlik (${o.d}) 10000 cm sınırını aşıyor.`, `Depth (${o.d}) exceeds 10000 cm.`));
+          if (!isNum(o.d) || !(o.d > 0)) err(`${fup}.d`, L('Derinlik (d) sıfırdan büyük bir sayı olmalıdır.', 'Depth (d) must be a positive number.', 'يجب أن يكون العمق (d) رقمًا موجبًا.'));
+          else if (o.d > 10000) err(`${fup}.d`, L(`Derinlik (${o.d}) 10000 cm sınırını aşıyor.`, `Depth (${o.d}) exceeds 10000 cm.`, `العمق (${o.d}) يتجاوز 10000 cm.`));
         }
         if (o.h !== undefined) {
-          if (!isNum(o.h) || !(o.h > 0)) err(`${fup}.h`, L('Yükseklik (h) sıfırdan büyük bir sayı olmalıdır.', 'Height (h) must be a positive number.'));
-          else if (o.h > 10000) err(`${fup}.h`, L(`Yükseklik (${o.h}) 10000 cm sınırını aşıyor.`, `Height (${o.h}) exceeds 10000 cm.`));
+          if (!isNum(o.h) || !(o.h > 0)) err(`${fup}.h`, L('Yükseklik (h) sıfırdan büyük bir sayı olmalıdır.', 'Height (h) must be a positive number.', 'يجب أن يكون الارتفاع (h) رقمًا موجبًا.'));
+          else if (o.h > 10000) err(`${fup}.h`, L(`Yükseklik (${o.h}) 10000 cm sınırını aşıyor.`, `Height (${o.h}) exceeds 10000 cm.`, `الارتفاع (${o.h}) يتجاوز 10000 cm.`));
         }
         if (typeof o.type !== 'string' || !o.type || !(typeof BYID === 'object' && BYID && Object.prototype.hasOwnProperty.call(BYID, o.type))) {
-          warn(`${fup}.type`, L(`Bilinmeyen mobilya türü "${o.type ?? ''}" — genel kutu olarak yerleştirilecek.`, `Unknown furniture type "${o.type ?? ''}" — will become a generic box.`));
+          warn(`${fup}.type`, L(`Bilinmeyen mobilya türü "${o.type ?? ''}" — genel kutu olarak yerleştirilecek.`, `Unknown furniture type "${o.type ?? ''}" — will become a generic box.`, `نوع أثاث غير معروف "${o.type ?? ''}" — سيصبح صندوقًا عامًا.`));
         }
       });
     }
@@ -2958,7 +2964,7 @@ function setProjGroup(v) {
   commit(); renderTabs(); if (!sel.length) renderProps();
 }
 async function groupPrompt() {
-  const v = await askText(L('Proje grubu', 'Project group'), projGroup(P), { msg: L(`“${P.name}” hangi grupta olsun? (ör. Ahsen’in projeleri) — boş bırakın: grupsuz`, `Which group should “${P.name}” be in? (e.g. Ahsen’s projects) — leave empty for no group`), list: knownGroups() });
+  const v = await askText(L('Proje grubu', 'Project group', 'مجموعة المشروع'), projGroup(P), { msg: L(`“${P.name}” hangi grupta olsun? (ör. Ahsen’in projeleri) — boş bırakın: grupsuz`, `Which group should “${P.name}” be in? (e.g. Ahsen’s projects) — leave empty for no group`, `في أي مجموعة يجب وضع «${P.name}»؟ (مثلًا: مشاريع أحسن) — اتركه فارغًا لبلا مجموعة`), list: knownGroups() });
   if (v != null) setProjGroup(v);
 }
 const tabGrpOff = () => new Set(lsArr('fp_tabgrp_off'));
@@ -2999,7 +3005,7 @@ function switchTab(i) {
 function switchTabBusy(i) {
   if (i === tabIdx || !tabs[i]) return Promise.resolve();
   const id = tabs[i].id; // sırada beklerken sekme kapanırsa dizin kayar: kimlikle çöz
-  return withBusy(L('Proje açılıyor…', 'Opening the project…'), () => {
+  return withBusy(L('Proje açılıyor…', 'Opening the project…', 'جارٍ فتح المشروع…'), () => {
     const j = tabs.findIndex(t => t.id === id); if (j < 0) return;
     switchTab(j);
     if (ui.view3d && T3) { clearTimeout(b3t); build3D(true); } // 3B aynı perdede kurulur (ikinci perde / boşluk olmasın)
@@ -3013,7 +3019,7 @@ async function closeTab(i) {
   if (i === tabIdx) syncTab();
   const p = tabs[i].P;
   if (!isPristine(p) && !(await savedCopyMatches(p))
-    && (await askConfirm(L(`“${p.name}” kaydedilmemiş. Sekme kapatılırsa değişiklikler kaybolur. Kapatılsın mı?`, `“${p.name}” is not saved. Closing the tab discards its changes. Close it?`), { ok: L('Kapat', 'Close'), danger: true })) !== true) return;
+    && (await askConfirm(L(`“${p.name}” kaydedilmemiş. Sekme kapatılırsa değişiklikler kaybolur. Kapatılsın mı?`, `“${p.name}” is not saved. Closing the tab discards its changes. Close it?`, `«${p.name}» غير محفوظ. إغلاق التبويب يلغي تغييراته. هل تريد إغلاقه؟`), { ok: L('Kapat', 'Close', 'إغلاق'), danger: true })) !== true) return;
   if (tabs.length === 1) { tabs = []; tabIdx = 0; loadProject(newProject()); return; }
   tabs.splice(i, 1);
   if (i === tabIdx) activateTab(Math.min(i, tabs.length - 1));
@@ -3043,14 +3049,14 @@ function renderTabs() {
     const ids = by.get(g);
     if (!g) { h += ids.map(tab).join(''); continue; }
     const shut = off.has(g), shown = shut ? ids.filter(i => i === tabIdx) : ids;
-    h += `<button class="ptab-grp" data-tabgrp="${esc(g)}" style="--gc:${groupColor(g)}" title="${esc(g)} — ${shut ? L('göstermek için tıkla', 'click to show') : L('katlamak için tıkla', 'click to fold')}">${shut ? '▸' : '▾'} ${esc(g)} <span class="ptg-n">${ids.length}</span></button>`;
+    h += `<button class="ptab-grp" data-tabgrp="${esc(g)}" style="--gc:${groupColor(g)}" title="${esc(g)} — ${shut ? L('göstermek için tıkla', 'click to show', 'انقر للإظهار') : L('katlamak için tıkla', 'click to fold', 'انقر للطي')}">${shut ? '▸' : '▾'} ${esc(g)} <span class="ptg-n">${ids.length}</span></button>`;
     h += shown.map(tab).join('');
   }
-  el.innerHTML = h + `<button class="ptab-add" data-tabnew title="${L('Yeni proje sekmesi', 'New project tab')}">＋</button>`;
+  el.innerHTML = h + `<button class="ptab-add" data-tabnew title="${L('Yeni proje sekmesi', 'New project tab', 'تبويب مشروع جديد')}">＋</button>`;
 }
 function tabHtml(t, i, g) { // g = grubu (renk çizgisi)
-    const nm = (i === tabIdx ? P && P.name : t.P && t.P.name) || L('Yeni Proje', 'New Project');
-    return `<div class="ptab${i === tabIdx ? ' on' : ''}${g ? ' ingrp' : ''}" data-tab="${i}"${g ? ` style="--gc:${groupColor(g)}"` : ''} title="${esc(nm)} — ${L('çift tık: yeniden adlandır', 'double-click: rename')}"><span class="ptn">📐 ${esc(nm)}</span><button class="ptx" data-tabclose="${i}" title="${L('Projeyi kapat', 'Close project')}">×</button></div>`;
+    const nm = (i === tabIdx ? P && P.name : t.P && t.P.name) || L('Yeni Proje', 'New Project', 'مشروع جديد');
+    return `<div class="ptab${i === tabIdx ? ' on' : ''}${g ? ' ingrp' : ''}" data-tab="${i}"${g ? ` style="--gc:${groupColor(g)}"` : ''} title="${esc(nm)} — ${L('çift tık: yeniden adlandır', 'double-click: rename', 'نقر مزدوج: إعادة تسمية')}"><span class="ptn">📐 ${esc(nm)}</span><button class="ptx" data-tabclose="${i}" title="${L('Projeyi kapat', 'Close project', 'إغلاق المشروع')}">×</button></div>`;
 }
 $('#ptabs').addEventListener('click', e => {
   const gc = e.target.closest('[data-tabgrp]'); if (gc) { toggleTabGroup(gc.dataset.tabgrp); return; }
@@ -3064,7 +3070,7 @@ $('#ptabs').addEventListener('contextmenu', e => { // sağ tık: grubu değişti
 });
 $('#ptabs').addEventListener('dblclick', e => {
   const t = e.target.closest('[data-tab]'); if (!t || e.target.closest('[data-tabclose]')) return;
-  switchTabBusy(+t.dataset.tab).then(() => askText(L('Proje adı', 'Project name'), P.name).then(nm => { if (nm && nm.trim()) { P.name = nm.trim(); $('#pname').value = P.name; commit(); renderTabs(); } }));
+  switchTabBusy(+t.dataset.tab).then(() => askText(L('Proje adı', 'Project name', 'اسم المشروع'), P.name).then(nm => { if (nm && nm.trim()) { P.name = nm.trim(); $('#pname').value = P.name; commit(); renderTabs(); } }));
 });
 let toastT;
 // act = { label, fn }: isteğe bağlı tek düğme (tıklanabilir bildirim daha uzun kalır)
@@ -3110,6 +3116,6 @@ function skelHtml(kind, n = 4) {
     detail: () => `<div class="st-detail"><span class="skel st-big"></span><div>${ln(50)}${ln(70)}${ln(60)}${ln(85, ' skel-sm')}</div></div>`,
   }[kind];
   const wrap = { item: 'st-full skel-items', card: 'cards', row: 'gd-list', detail: '' }[kind];
-  return `<div class="skel-wrap ${wrap}" role="status" aria-label="${L('Yükleniyor…', 'Loading…')}">${Array.from({ length: n }, one).join('')}</div>`;
+  return `<div class="skel-wrap ${wrap}" role="status" aria-label="${L('Yükleniyor…', 'Loading…', 'جارٍ التحميل…')}">${Array.from({ length: n }, one).join('')}</div>`;
 }
 

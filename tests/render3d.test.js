@@ -135,7 +135,7 @@ test('the sky is an inline shader (no files, no add-ons) whose colours follow th
 
 test('toon style: banded MeshToonMaterial with inked edges, built from the objects\' own colours', () => {
   const hq = sliceFn('render3DHQ');
-  assert.match(js, /toon: \['🖍 Çizgi film \(toon\)', '🖍 Toon \/ cel'\]/);
+  assert.match(js, /toon: \['🖍 Çizgi film \(toon\)', '🖍 Toon \/ cel', '[^']*'\]/);
   assert.match(hq, /new THREE\.MeshToonMaterial\(\{ color: m\.color \? m\.color\.clone\(\)/);
   assert.match(hq, /gradientMap: grad/);
   assert.match(hq, /NearestFilter/, 'the gradient must be sampled with NearestFilter or the bands smear');

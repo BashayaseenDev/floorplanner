@@ -228,7 +228,7 @@ test('(7) elevation spec draws walls as faces, no cut prims, window as hole', ()
 
 test('(8) wiring asserts on app.js source and index.html', () => {
   // TOOLS has ['section', ..., 'Kesit', 'L', 'Section']
-  assert.match(src, /\['section',\s*'[^']+',\s*'Kesit',\s*'L',\s*'Section'\]/);
+  assert.match(src, /\['section',\s*'[^']+',\s*'Kesit',\s*'L',\s*'Section',\s*'[^']*'\]/);
 
   // KINDS has sections: 'section'
   assert.match(src, /KINDS\s*=\s*\{[\s\S]*?sections:\s*['"]section['"]/);

@@ -173,7 +173,7 @@ test('(B5) applyLive3D disposes the previous look one frame later, so shaders ca
   assert.match(fnSrcOf(src, 'applyLive3D'), /old\s*&&\s*old\.real[\s\S]*old\.real\.restore\(\s*\)[\s\S]*dispose3DLater\(\s*\[\s*\{\s*dispose:\s*\(\)\s*=>\s*r\.dispose\(\)/);
 });
 
-test('(B6) RENDER_STYLES includes maquette and RENDER_MOODS has day & evening with two labels each', () => {
+test('(B6) RENDER_STYLES includes maquette and RENDER_MOODS has day & evening with three labels each', () => {
   const { RENDER_STYLES, RENDER_MOODS } = new Function(`
     ${constLine('RENDER_STYLES')}
     ${constLine('RENDER_MOODS')}
@@ -181,11 +181,11 @@ test('(B6) RENDER_STYLES includes maquette and RENDER_MOODS has day & evening wi
   `)();
 
   assert.ok('maquette' in RENDER_STYLES, 'RENDER_STYLES should have maquette');
-  assert.strictEqual(RENDER_STYLES.maquette.length, 2);
+  assert.strictEqual(RENDER_STYLES.maquette.length, 3);
 
   for (const k of ['day', 'evening']) {
     assert.ok(k in RENDER_MOODS, `RENDER_MOODS should have ${k}`);
-    assert.ok(Array.isArray(RENDER_MOODS[k]) && RENDER_MOODS[k].length === 2, `${k} should have 2 labels`);
+    assert.ok(Array.isArray(RENDER_MOODS[k]) && RENDER_MOODS[k].length === 3, `${k} should have 3 labels`);
     assert.strictEqual(typeof RENDER_MOODS[k][0], 'string');
     assert.strictEqual(typeof RENDER_MOODS[k][1], 'string');
   }

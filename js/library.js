@@ -31,7 +31,7 @@ function presetDef(p) {
 // kütüphane kartı ölçüsü: metrikte cm, emperyalde inç (#194)
 function libSz(w, d) { const f = v => Math.round(isImp() ? v / 2.54 : v); return (d == null ? f(w) : f(w) + '×' + f(d)) + (isImp() ? ' in' : d == null ? ' cm' : ''); }
 function presetSize(p) {
-  if (p.kind === 'op') return libSz(p.w, p.h) + (p.sill > 0 ? ' · ' + L('denizlik', 'sill') + ' ' + (isImp() ? libSz(p.sill) : Math.round(p.sill)) : '');
+  if (p.kind === 'op') return libSz(p.w, p.h) + (p.sill > 0 ? ' · ' + L('denizlik', 'sill', 'جلسة') + ' ' + (isImp() ? libSz(p.sill) : Math.round(p.sill)) : '');
   return libSz(p.w, p.d);
 }
 async function savePresetSel() {
@@ -39,11 +39,11 @@ async function savePresetSel() {
   const { kind, o } = os[0];
   const def0 = kind === 'op' ? (OPENINGS.find(d => opType(d.id) === o.type) || OPDEF.door) : (BYID[o.type] || o);
   const sug = kind === 'op' ? itemName(def0) + ' ' + Math.round(o.w) + '×' + Math.round(o.h) : (o.label || o.name || itemName(def0));
-  const nm = ((await askText(L('Ön ayar adı', 'Preset name'), sug)) || '').trim(); if (!nm) return;
+  const nm = ((await askText(L('Ön ayar adı', 'Preset name', 'اسم الإعداد المسبق'), sug)) || '').trim(); if (!nm) return;
   const p = presetFromObj(kind, o, nm);
   P.lib.presets = P.lib.presets || []; P.lib.presets.push(p);
   commit(); ui.cat = LIBCATS.length - 1; ui.q = ''; $('#search').value = ''; buildLib(); refresh();
-  toast(L(`“${nm}” kütüphaneye eklendi (⬡ Kütüphanem)`, `“${nm}” added to the library (⬡ My Library)`));
+  toast(L(`“${nm}” kütüphaneye eklendi (⬡ Kütüphanem)`, `“${nm}” added to the library (⬡ My Library)`, `أُضيف «${nm}» إلى المكتبة (⬡ مكتبتي)`));
 }
 // Son kullanılan ölçü (oturumluk): bir kapıyı 85 cm yapınca sonraki kapı da 85 cm gelir.
 // Kaynak tanım, bu oturumda yerleştirilen açıklıklar için ui.opSrc'den; diğerlerinde tipten (pencerede üç
@@ -54,6 +54,7 @@ function rememberOpSize(o) { const s = opSrcOf(o); if (s) { ui.opLast[s] = { w: 
 const opDefLast = def => ui.opLast[def.id] ? { ...def, ...ui.opLast[def.id] } : def;
 const LIBCATS = ['Kapı & Pencere', ...CATS, '🌐 Topluluk', '⬡ Kütüphanem'];
 const LIBCATS_EN = ['Doors & Windows', ...CATS_EN, '🌐 Community', '⬡ My Library'];
+const LIBCATS_AR = ['أبواب وشبابيك', ...CATS_AR, '🌐 المجتمع', '⬡ مكتبتي'];
 const LIB_COMM = LIBCATS.length - 2; // topluluk mağazası sekmesi (⬡ Kütüphanem hep sonda kalır)
 /* Ölçüye göre süzme (#204): en fazla genişlik / derinlik / yükseklik (cm). Bir öğe iki yönde de sığabilir
    (döndürülüp konur), yüksekliği olmayan sınır yoktur. "Seçime sığanlar" sınırı seçili odadan (en küçük dikdörtgen,
@@ -99,9 +100,9 @@ function libSizeUI() {
       else if (a === 'clear') ui.libSize = { w: null, d: null, h: null };
       else if (a === 'fit') {
         const lim = libLimitsFrom(selObjs(), curFloorH());
-        if (!lim) { toast(L('Önce bir oda, bir duvar ya da karşılıklı iki duvar seçin', 'Select a room, a wall or two facing walls first')); return; }
+        if (!lim) { toast(L('Önce bir oda, bir duvar ya da karşılıklı iki duvar seçin', 'Select a room, a wall or two facing walls first', 'حدّد غرفة أو جدارًا أو جدارين متقابلين أولًا')); return; }
         ui.libSize = lim; ui.libSizeOpen = true;
-        toast(L('Seçime sığanlar: ', 'Fits the selection: ') + [lim.w, lim.d, lim.h].map(v => (v ? v : '–')).join(' × ') + ' cm');
+        toast(L('Seçime sığanlar: ', 'Fits the selection: ', 'يلائم التحديد: ') + [lim.w, lim.d, lim.h].map(v => (v ? v : '–')).join(' × ') + ' cm');
       }
       libSizePaint(true); buildLib();
     });
@@ -111,28 +112,28 @@ function libSizeUI() {
 function libSizePaint(full) {
   const box = $('#libSize'); if (!box) return;
   const s = ui.libSize, on = libSizeOn(s), open = !!ui.libSizeOpen || on, val = v => (v > 0 ? +(+v).toFixed(1) : '');
-  const sum = on ? [s.w, s.d, s.h].map(v => (v > 0 ? Math.round(v) : '–')).join(' × ') + ' cm' : L('Ölçüye göre süz', 'Filter by size');
+  const sum = on ? [s.w, s.d, s.h].map(v => (v > 0 ? Math.round(v) : '–')).join(' × ') + ' cm' : L('Ölçüye göre süz', 'Filter by size', 'تصفية حسب المقاس');
   const head = box.querySelector('[data-lsact="toggle"]');
   if (!full && head && !!box.querySelector('.ls-row') === open) { head.textContent = '📏 ' + sum; head.classList.toggle('on', on); box.querySelector('[data-lsact="clear"]').hidden = !on; return; }
-  const inp = (k, ph) => `<label>${ph} <input type="number" min="0" step="1" inputmode="decimal" data-ls="${k}" value="${val(s[k])}" placeholder="${L('en fazla', 'max')}"></label>`;
-  box.innerHTML = `<div class="ls-head"><button type="button" class="chip${on ? ' on' : ''}" data-lsact="toggle" aria-expanded="${open}">📏 ${esc(sum)}</button><button type="button" class="chip" data-lsact="clear" ${on ? '' : 'hidden'} aria-label="${L('Ölçü süzgecini temizle', 'Clear the size filter')}">✕</button></div>`
-    + (open ? `<div class="ls-row">${inp('w', L('G', 'W'))}${inp('d', L('D', 'D'))}${inp('h', L('Y', 'H'))}</div><button type="button" class="chip" data-lsact="fit" title="${L('Seçili odaya, duvara ya da iki duvarın arasına sığanlar', 'Items that fit the selected room, wall or the gap between two walls')}">⤢ ${L('Seçime sığanlar', 'Fits the selection')}</button>` : '');
+  const inp = (k, ph) => `<label>${ph} <input type="number" min="0" step="1" inputmode="decimal" data-ls="${k}" value="${val(s[k])}" placeholder="${L('en fazla', 'max', 'الأقصى')}"></label>`;
+  box.innerHTML = `<div class="ls-head"><button type="button" class="chip${on ? ' on' : ''}" data-lsact="toggle" aria-expanded="${open}">📏 ${esc(sum)}</button><button type="button" class="chip" data-lsact="clear" ${on ? '' : 'hidden'} aria-label="${L('Ölçü süzgecini temizle', 'Clear the size filter', 'مسح تصفية المقاس')}">✕</button></div>`
+    + (open ? `<div class="ls-row">${inp('w', L('G', 'W', 'ع'))}${inp('d', L('D', 'D', 'ق'))}${inp('h', L('Y', 'H', 'ر'))}</div><button type="button" class="chip" data-lsact="fit" title="${L('Seçili odaya, duvara ya da iki duvarın arasına sığanlar', 'Items that fit the selected room, wall or the gap between two walls', 'عناصر تلائم الغرفة أو الجدار المحدّد أو المسافة بين جدارين')}">⤢ ${L('Seçime sığanlar', 'Fits the selection', 'يلائم التحديد')}</button>` : '');
 }
 function buildLib() {
-  const cats = isEN() ? LIBCATS_EN : LIBCATS;
+  const cats = isAR() ? LIBCATS_AR : isEN() ? LIBCATS_EN : LIBCATS;
   libSizeUI();
   const fits = libFits, opFits = o => { const z = ui.libSize; if (!libSizeOn(z)) return true; return (+o.w || 0) <= (z.w > 0 ? z.w : Infinity) && (+o.h || 0) <= (z.h > 0 ? z.h : Infinity); } /* kapı / pencere dönmez: yalnız genişlik ve yükseklik */, preFits = p => (p.kind === 'op' ? opFits(p) : libFits(p));
   $('#cats').innerHTML = cats.map((c, i) => `<button class="chip ${i === ui.cat && (!ui.q || i === LIB_COMM) ? 'on' : ''}" data-cat="${i}">${c}</button>`).join('');
   const q = ui.q.toLowerCase(); let items = '';
   const card = (type, d, sz) => `<button class="item" data-type="${type}" data-id="${d.id}"><div class="ic">${d.icon || '▭'}</div><div>${itemName(d)}</div><div class="sz">${sz}</div></button>`;
-  const shapeCard = d => `<div class="item-c"><button class="item" data-type="def" data-id="${d.id}"><div class="ic">${d.icon || '⬡'}</div><div>${esc(itemName(d))}</div><div class="sz">${libSz(d.w, d.d)}</div></button><button type="button" class="delsh" data-delsh="${d.id}" title="${L('Kütüphaneden sil', 'Remove from library')}: ${esc(itemName(d))}">✕</button></div>`;
-  const presetCard = p => { const d = presetDef(p); return `<div class="item-c"><button class="item" data-type="pre" data-id="${p.id}" title="${esc(p.name)}"><div class="ic">${d.icon || '▭'}</div><div>${esc(p.name)}</div><div class="sz">${presetSize(p)}</div></button><button type="button" class="renpre" data-renpre="${p.id}" title="${L('Yeniden adlandır', 'Rename')}: ${esc(p.name)}">✎</button><button type="button" class="delsh" data-delpre="${p.id}" title="${L('Kütüphaneden sil', 'Remove from library')}: ${esc(p.name)}">✕</button></div>`; };
+  const shapeCard = d => `<div class="item-c"><button class="item" data-type="def" data-id="${d.id}"><div class="ic">${d.icon || '⬡'}</div><div>${esc(itemName(d))}</div><div class="sz">${libSz(d.w, d.d)}</div></button><button type="button" class="delsh" data-delsh="${d.id}" title="${L('Kütüphaneden sil', 'Remove from library', 'إزالة من المكتبة')}: ${esc(itemName(d))}">✕</button></div>`;
+  const presetCard = p => { const d = presetDef(p); return `<div class="item-c"><button class="item" data-type="pre" data-id="${p.id}" title="${esc(p.name)}"><div class="ic">${d.icon || '▭'}</div><div>${esc(p.name)}</div><div class="sz">${presetSize(p)}</div></button><button type="button" class="renpre" data-renpre="${p.id}" title="${L('Yeniden adlandır', 'Rename', 'إعادة تسمية')}: ${esc(p.name)}">✎</button><button type="button" class="delsh" data-delpre="${p.id}" title="${L('Kütüphaneden sil', 'Remove from library', 'إزالة من المكتبة')}: ${esc(p.name)}">✕</button></div>`; };
   const models = (P && P.lib && P.lib.models) || [];
-  const modelCard = m => `<div class="item-c"><button class="item" data-type="glb" data-id="${esc(m.id)}" title="${esc(m.name)}"><div class="ic">📦</div><div>${esc(m.name)}</div><div class="sz">${libSz(m.w, m.d)}</div></button><button type="button" class="delsh" data-delglb="${esc(m.id)}" title="${L('Kütüphaneden sil', 'Remove from library')}" aria-label="${L('Kütüphaneden sil', 'Remove from library')}">✕</button></div>`;
-  const matches = d => d.name.toLowerCase().includes(q) || (d.en && d.en.toLowerCase().includes(q));
+  const modelCard = m => `<div class="item-c"><button class="item" data-type="glb" data-id="${esc(m.id)}" title="${esc(m.name)}"><div class="ic">📦</div><div>${esc(m.name)}</div><div class="sz">${libSz(m.w, m.d)}</div></button><button type="button" class="delsh" data-delglb="${esc(m.id)}" title="${L('Kütüphaneden sil', 'Remove from library', 'إزالة من المكتبة')}" aria-label="${L('Kütüphaneden sil', 'Remove from library', 'إزالة من المكتبة')}">✕</button></div>`;
+  const matches = d => d.name.toLowerCase().includes(q) || (d.en && d.en.toLowerCase().includes(q)) || (d.ar && d.ar.includes(q));
   const shapes = P && P.lib && P.lib.shapes || [], presets = P && P.lib && P.lib.presets || [];
   const opCard = o => card('op', o, libSz(opDefLast(o).w)); // son kullanılan ölçü kartta da görünür
-  $('#search').placeholder = ui.cat === LIB_COMM ? L('🔍 Toplulukta ara…', '🔍 Search the community…') : L('🔍 Mobilya ara...', '🔍 Search furniture...');
+  $('#search').placeholder = ui.cat === LIB_COMM ? L('🔍 Toplulukta ara…', '🔍 Search the community…', '🔍 البحث في المجتمع…') : L('🔍 Mobilya ara...', '🔍 Search furniture...', '🔍 بحث عن أثاث...');
   if (ui.cat === LIB_COMM) items = storeLibHtml(); // arama kutusu topluluk sekmesinde mağazada arar
   else if (q) {
     items += presets.filter(p => p.name.toLowerCase().includes(q) && preFits(p)).map(presetCard).join('');
@@ -140,11 +141,11 @@ function buildLib() {
     items += CATALOG.filter(c => matches(c) && fits(c)).map(c => card('furn', c, libSz(c.w, c.d))).join('');
     items += shapes.filter(s => matches(s) && fits(s)).map(shapeCard).join('') + models.filter(m => matches(m) && fits(m)).map(modelCard).join('');
   } else if (ui.cat === 0) items = OPENINGS.filter(o => !isGateCard(o) && opFits(opDefLast(o))).map(opCard).join('') + presets.filter(p => p.kind === 'op' && preFits(p)).map(presetCard).join('');
-  else if (ui.cat === LIBCATS.length - 1) items = `<button class="item fs-new" data-fsnew="1" title="${L('Kendi mobilyanı parçalardan tasarla', 'Design your own furniture from parts')}"><div class="ic">🧩</div><div>${L('Mobilya oluştur', 'Create furniture')}</div><div class="sz">${L('stüdyo', 'studio')}</div></button><button class="item fs-new" data-glbopen="1" title="${L('Bilgisayarındaki GLB / glTF modelini eşya olarak ekle', 'Add a GLB / glTF model from your computer as furniture')}"><div class="ic">📦</div><div>${L('3B model ekle', 'Add 3D model')}</div><div class="sz">GLB</div></button>` + models.filter(fits).map(modelCard).join('') + presets.filter(preFits).map(presetCard).join('') + shapes.filter(fits).map(shapeCard).join('')
-    + (presets.length || shapes.length ? '' : `<p class="muted">${L('Bir kapı, pencere ya da mobilyayı seçip “💾 Kütüphaneye kaydet” ile buraya ekle.', 'Select a door, window or furniture item and use “💾 Save to library” to add it here.')}</p>`);
+  else if (ui.cat === LIBCATS.length - 1) items = `<button class="item fs-new" data-fsnew="1" title="${L('Kendi mobilyanı parçalardan tasarla', 'Design your own furniture from parts', 'صمّم أثاثك الخاص من الأجزاء')}"><div class="ic">🧩</div><div>${L('Mobilya oluştur', 'Create furniture', 'إنشاء أثاث')}</div><div class="sz">${L('stüdyo', 'studio', 'استوديو')}</div></button><button class="item fs-new" data-glbopen="1" title="${L('Bilgisayarındaki GLB / glTF modelini eşya olarak ekle', 'Add a GLB / glTF model from your computer as furniture', 'أضف نموذج GLB / glTF من جهازك كأثاث')}"><div class="ic">📦</div><div>${L('3B model ekle', 'Add 3D model', 'إضافة نموذج 3D')}</div><div class="sz">GLB</div></button>` + models.filter(fits).map(modelCard).join('') + presets.filter(preFits).map(presetCard).join('') + shapes.filter(fits).map(shapeCard).join('')
+    + (presets.length || shapes.length ? '' : `<p class="muted">${L('Bir kapı, pencere ya da mobilyayı seçip “💾 Kütüphaneye kaydet” ile buraya ekle.', 'Select a door, window or furniture item and use “💾 Save to library” to add it here.', 'حدّد بابًا أو شباكًا أو قطعة أثاث واستخدم «💾 حفظ في المكتبة» لإضافتها هنا.')}</p>`);
   else items = (ui.cat - 1 === CATS_EN.indexOf('Structure & Outdoor') ? OPENINGS.filter(o => isGateCard(o) && opFits(opDefLast(o))).map(opCard).join('') : '') // bahçe kapıları + çit boşluğu en başta
     + CATALOG.filter(c => c.cat === ui.cat - 1 && fits(c)).map(c => card('furn', c, libSz(c.w, c.d))).join('');
-  $('#items').innerHTML = items || `<p class="muted">${libSizeOn() && ui.cat !== LIB_COMM ? L('Bu ölçülere sığan öğe yok', 'Nothing here fits these sizes') : L('Sonuç yok', 'No results')}</p>`;
+  $('#items').innerHTML = items || `<p class="muted">${libSizeOn() && ui.cat !== LIB_COMM ? L('Bu ölçülere sığan öğe yok', 'Nothing here fits these sizes', 'لا يوجد هنا ما يلائم هذه المقاسات') : L('Sonuç yok', 'No results', 'لا توجد نتائج')}</p>`;
   updateTools();
 }
 $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { ui.cat = +b.dataset.cat; ui.q = ''; $('#search').value = ''; buildLib(); } });
@@ -157,22 +158,22 @@ $('#items').addEventListener('click', e => {
   const x = e.target.closest('[data-delsh]');
   if (x) {
     const i = (P.lib.shapes || []).findIndex(s => s.id === x.dataset.delsh);
-    if (i >= 0) { const sh = P.lib.shapes[i]; askConfirm(L(`“${itemName(sh)}” kütüphaneden silinsin mi?`, `Delete “${itemName(sh)}” from the library?`), { ok: L('Sil', 'Delete'), danger: true }).then(ok => { const j = P.lib.shapes.indexOf(sh); if (ok === true && j >= 0) { P.lib.shapes.splice(j, 1); commit(); buildLib(); toast(L('Şekil kütüphaneden silindi', 'Shape removed from library')); } }); }
+    if (i >= 0) { const sh = P.lib.shapes[i]; askConfirm(L(`“${itemName(sh)}” kütüphaneden silinsin mi?`, `Delete “${itemName(sh)}” from the library?`, `حذف «${itemName(sh)}» من المكتبة؟`), { ok: L('Sil', 'Delete', 'حذف'), danger: true }).then(ok => { const j = P.lib.shapes.indexOf(sh); if (ok === true && j >= 0) { P.lib.shapes.splice(j, 1); commit(); buildLib(); toast(L('Şekil kütüphaneden silindi', 'Shape removed from library', 'أُزيل الشكل من المكتبة')); } }); }
     return;
   }
   const dp = e.target.closest('[data-delpre]'), rp = e.target.closest('[data-renpre]');
   if (dp || rp) {
     const ps = P.lib.presets || [], i = ps.findIndex(p => p.id === (dp || rp).dataset[dp ? 'delpre' : 'renpre']); if (i < 0) return;
     const pr = ps[i];
-    if (dp) { askConfirm(L(`“${pr.name}” kütüphaneden silinsin mi?`, `Delete “${pr.name}” from the library?`), { ok: L('Sil', 'Delete'), danger: true }).then(ok => { const ps = P.lib.presets || [], i = ps.indexOf(pr); if (ok === true && i >= 0) { ps.splice(i, 1); if (placing && placing.def.preset === dp.dataset.delpre) setTool('select'); commit(); buildLib(); toast(L('Ön ayar silindi (Ctrl+Z ile geri al)', 'Preset removed (Ctrl+Z to undo)')); } }); }
-    else askText(L('Yeni ad', 'New name'), pr.name).then(nm => { nm = (nm || '').trim(); if (nm) { pr.name = nm.slice(0, 60); commit(); buildLib(); } });
+    if (dp) { askConfirm(L(`“${pr.name}” kütüphaneden silinsin mi?`, `Delete “${pr.name}” from the library?`, `حذف «${pr.name}» من المكتبة؟`), { ok: L('Sil', 'Delete', 'حذف'), danger: true }).then(ok => { const ps = P.lib.presets || [], i = ps.indexOf(pr); if (ok === true && i >= 0) { ps.splice(i, 1); if (placing && placing.def.preset === dp.dataset.delpre) setTool('select'); commit(); buildLib(); toast(L('Ön ayar silindi (Ctrl+Z ile geri al)', 'Preset removed (Ctrl+Z to undo)', 'أُزيل الإعداد المسبق (Ctrl+Z للتراجع)')); } }); }
+    else askText(L('Yeni ad', 'New name', 'اسم جديد'), pr.name).then(nm => { nm = (nm || '').trim(); if (nm) { pr.name = nm.slice(0, 60); commit(); buildLib(); } });
     return;
   }
   const b = e.target.closest('.item'); if (!b) return;
   if (b.dataset.type === 'glb') { const m = (P.lib.models || []).find(x => x.id === b.dataset.id); if (m) startPlace('furn', modelDef(m)); return; }
   if (b.dataset.type === 'pre') { const p = (P.lib.presets || []).find(x => x.id === b.dataset.id); if (p) startPlace(p.kind, presetDef(p)); return; }
   let type = b.dataset.type, def = type === 'op' ? opDefLast(OPDEF[b.dataset.id]) : type === 'def' ? (P.lib.shapes || []).find(s => s.id === b.dataset.id) : BYID[b.dataset.id];
-  if (type === 'def') { if (!def) return; type = 'furn'; def = { id: 'sh_' + def.id, name: def.name, en: def.en, k: def.k, pts: def.pts, w: def.w, d: def.d, h: def.h, color: def.color, icon: def.icon, extra: def.parts ? { parts: def.parts, pbase: def.pbase, partsV: def.partsV } : undefined }; }
+  if (type === 'def') { if (!def) return; type = 'furn'; def = { id: 'sh_' + def.id, name: def.name, en: def.en, ar: def.ar, k: def.k, pts: def.pts, w: def.w, d: def.d, h: def.h, color: def.color, icon: def.icon, extra: def.parts ? { parts: def.parts, pbase: def.pbase, partsV: def.partsV } : undefined }; }
   startPlace(type, def);
 });
 
@@ -328,40 +329,40 @@ function storeSignOut() {
 // Google'ın kendi düğmesini el içine çizer; giriş bitince then() çalışır
 function storeSignInButton(el, then) {
   if (!el) return;
-  if (!gdUsable()) { el.innerHTML = `<p class="muted">${L('Google ile giriş yalnız çevrimiçi uygulamada çalışır.', 'Google sign-in only works in the online app.')}</p>`; return; }
-  el.innerHTML = `<p class="muted">${L('Google yükleniyor…', 'Loading Google…')}</p>`;
+  if (!gdUsable()) { el.innerHTML = `<p class="muted">${L('Google ile giriş yalnız çevrimiçi uygulamada çalışır.', 'Google sign-in only works in the online app.', 'تسجيل الدخول بـ Google يعمل في التطبيق عبر الإنترنت فقط.')}</p>`; return; }
+  el.innerHTML = `<p class="muted">${L('Google yükleniyor…', 'Loading Google…', 'جارٍ تحميل Google…')}</p>`;
   const want = ui.modal;
-  store.signCb = r => { if (!(r && storeSetTok(r.credential))) toast(L('Giriş yapılamadı', 'Sign-in failed')); else if (ui.modal === want) then(); };
+  store.signCb = r => { if (!(r && storeSetTok(r.credential))) toast(L('Giriş yapılamadı', 'Sign-in failed', 'فشل تسجيل الدخول')); else if (ui.modal === want) then(); };
   gdLoadGis().then(() => {
     const cid = gdClientId();
     if (store.gisCid !== cid) { google.accounts.id.initialize({ client_id: cid, callback: r => store.signCb && store.signCb(r) }); store.gisCid = cid; }
     if (!el.isConnected) return;
     el.innerHTML = '';
-    google.accounts.id.renderButton(el, { theme: isLight() ? 'outline' : 'filled_black', text: 'signin_with', shape: 'pill', locale: isEN() ? 'en' : 'tr' });
+    google.accounts.id.renderButton(el, { theme: isLight() ? 'outline' : 'filled_black', text: 'signin_with', shape: 'pill', locale: lang });
   }, e => { el.innerHTML = `<p class="muted">⚠ ${esc(e.message)}</p>`; });
 }
 function storeNeedSignIn(why, then) {
   if (storeTok()) { then(); return; }
-  openModal(`<h2>${L('Google ile giriş', 'Sign in with Google')} <button class="btn sm" data-close>✕</button></h2><p>${why}</p><div id="stSignBtn" class="st-sign"></div>${storePrivacyNote()}`, 'storesign');
+  openModal(`<h2>${L('Google ile giriş', 'Sign in with Google', 'تسجيل الدخول بـ Google')} <button class="btn sm" data-close>✕</button></h2><p>${why}</p><div id="stSignBtn" class="st-sign"></div>${storePrivacyNote()}`, 'storesign');
   storeSignInButton($('#stSignBtn'), () => { closeModal(); then(); });
 }
-const storePrivacyNote = () => `<p class="muted">${L('Yalnızca Google hesap kimliğin ve seçtiğin görünen ad saklanır; e-postan saklanmaz ve gösterilmez.', 'Only your Google account id and the display name you pick are stored; your email is never stored or shown.')} <a href="privacy.html" target="_blank" rel="noopener">${L('Gizlilik', 'Privacy')}</a></p>`;
+const storePrivacyNote = () => `<p class="muted">${L('Yalnızca Google hesap kimliğin ve seçtiğin görünen ad saklanır; e-postan saklanmaz ve gösterilmez.', 'Only your Google account id and the display name you pick are stored; your email is never stored or shown.', 'يُحفظ فقط معرّف حساب Google واسم العرض الذي تختاره؛ ولا يُحفظ بريدك الإلكتروني أو يُعرض أبدًا.')} <a href="privacy.html" target="_blank" rel="noopener">${L('Gizlilik', 'Privacy', 'الخصوصية')}</a></p>`;
 
 // auth: true = sign-in required, 'opt' = send the token when signed in (own / admin flags), false = never send it
 async function storeApi(path, { method = 'GET', body, auth = false } = {}) {
-  if (!store.url) throw new Error(L('Topluluk mağazası kapalı', 'The community store is off'));
+  if (!store.url) throw new Error(L('Topluluk mağazası kapalı', 'The community store is off', 'متجر المجتمع متوقف'));
   const tok = storeTok(), headers = {};
-  if (auth === true && !tok) throw Object.assign(new Error(L('Önce Google ile giriş yapın', 'Sign in with Google first')), { auth: true });
+  if (auth === true && !tok) throw Object.assign(new Error(L('Önce Google ile giriş yapın', 'Sign in with Google first', 'سجّل الدخول بـ Google أولًا')), { auth: true });
   if (tok && (auth === true || auth === 'opt')) headers.Authorization = 'Bearer ' + tok;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
-  try { res = await fetch(store.url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); } catch (e) { throw new Error(L('Mağazaya ulaşılamadı (internet bağlantısı?)', 'Could not reach the store (internet connection?)')); }
+  try { res = await fetch(store.url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); } catch (e) { throw new Error(L('Mağazaya ulaşılamadı (internet bağlantısı?)', 'Could not reach the store (internet connection?)', 'تعذّر الوصول للمتجر (تحقّق من الإنترنت)')); }
   let j = null; try { j = await res.json(); } catch (e) { }
   if (res.status === 401 && headers.Authorization) storeSignOut();
   if (!res.ok) {
     const err = String((j && j.error) || 'HTTP ' + res.status);
-    const msg = err === 'daily publish limit reached' ? L('Bugünkü yayın sınırına ulaştınız; 24 saat içinde yeniden deneyin', 'You reached the daily publish limit; try again within 24 hours')
-      : err === 'item limit reached' ? L('Hesabınızın öge sınırına ulaştınız; yenisi için eski bir ögeyi silin', 'Your account reached its item limit; delete an old item to publish a new one')
+    const msg = err === 'daily publish limit reached' ? L('Bugünkü yayın sınırına ulaştınız; 24 saat içinde yeniden deneyin', 'You reached the daily publish limit; try again within 24 hours', 'وصلت للحد اليومي للنشر؛ جرّب مجددًا خلال 24 ساعة')
+      : err === 'item limit reached' ? L('Hesabınızın öge sınırına ulaştınız; yenisi için eski bir ögeyi silin', 'Your account reached its item limit; delete an old item to publish a new one', 'وصل حسابك لحد العناصر؛ احذف عنصرًا قديمًا لنشر جديد')
       : sanitizePlan(err).slice(0, 120);
     throw Object.assign(new Error(msg), { status: res.status });
   }
@@ -379,13 +380,13 @@ function storeLight(it) {
 // mağazadan gelen ön ayar → yerleştirilebilir ön ayar (temiz, parçalar yeniden doğrulanır)
 function storeItemPreset(it) {
   let p;
-  try { p = storeCleanPreset(sanitizePlan(it && it.preset || {})); } catch (e) { throw new Error(L('Bu mobilya okunamadı', 'This item could not be read')); }
+  try { p = storeCleanPreset(sanitizePlan(it && it.preset || {})); } catch (e) { throw new Error(L('Bu mobilya okunamadı', 'This item could not be read', 'تعذّرت قراءة هذا العنصر')); }
   if (p.extra) { const t = { type: p.type, ...p.extra }; cleanLight(t); for (const k of ['lon', 'lm', 'lk', 'lcol', 'beam']) if (k in t) p.extra[k] = t[k]; else delete p.extra[k]; }
   if (p.extra && 'parts' in p.extra) {
     const tmp = cleanParts({ w: +p.w, d: +p.d, h: +p.h, parts: p.extra.parts, pbase: p.extra.pbase });
     if (tmp.parts && tmp.parts.length) Object.assign(p.extra, { parts: tmp.parts, pbase: tmp.pbase, partsV: tmp.partsV }); else { delete p.extra.parts; delete p.extra.pbase; delete p.extra.partsV; }
   }
-  return Object.assign(p, { id: 'st_' + it.id, name: String(sanitizePlan(String(it.name || ''))).slice(0, 60) || L('Mobilya', 'Furniture') });
+  return Object.assign(p, { id: 'st_' + it.id, name: String(sanitizePlan(String(it.name || ''))).slice(0, 60) || L('Mobilya', 'Furniture', 'أثاث') });
 }
 async function storeGet(id) {
   if (store.full.has(id)) return store.full.get(id);
@@ -413,22 +414,22 @@ function storeLoad(more) {
 function storeReload() { store.key = null; store.full.clear(); if (ui.cat === LIB_COMM) buildLib(); }
 function storeCardHtml(it) {
   return `<button class="item st-item" data-type="store" data-id="st_${it.id}" title="${esc(it.name)}${it.desc ? ' — ' + esc(it.desc) : ''}"><div class="ic st-th">${it.thumb || '🧩'}</div><div>${esc(it.name)}</div><div class="sz">${Math.round(it.w)}×${Math.round(it.d)} · ${esc(it.author)}</div>`
-    + (it.hidden ? `<span class="st-flag" title="${L('Şikâyet nedeniyle gizli', 'Hidden after reports')}">⚑</span>` : '')
-    + `<span class="renpre" data-stinfo="${it.id}" title="${L('Ayrıntılar', 'Details')}">ⓘ</span></button>`;
+    + (it.hidden ? `<span class="st-flag" title="${L('Şikâyet nedeniyle gizli', 'Hidden after reports', 'مخفي بعد بلاغات')}">⚑</span>` : '')
+    + `<span class="renpre" data-stinfo="${it.id}" title="${L('Ayrıntılar', 'Details', 'التفاصيل')}">ⓘ</span></button>`;
 }
 function storeLibHtml() {
-  if (!store.url) return `<p class="muted st-full">${L('Topluluk mağazası çevrimiçi uygulamada açılır:', 'The community store works in the online app:')} <a href="https://mewego.github.io/floorplanner/" target="_blank" rel="noopener">mewego.github.io/floorplanner</a></p>`;
+  if (!store.url) return `<p class="muted st-full">${L('Topluluk mağazası çevrimiçi uygulamada açılır:', 'The community store works in the online app:', 'متجر المجتمع يعمل في التطبيق عبر الإنترنت:')} <a href="https://mewego.github.io/floorplanner/" target="_blank" rel="noopener">mewego.github.io/floorplanner</a></p>`;
   storeLoad();
   const chip = (on, attr, t) => `<button class="chip ${on ? 'on' : ''}" ${attr}>${t}</button>`;
-  let h = `<div class="st-bar st-full">${chip(!store.mine && store.sort === 'new', 'data-stsort="new"', L('Yeni', 'New'))}${chip(!store.mine && store.sort === 'popular', 'data-stsort="popular"', L('Popüler', 'Popular'))}`
-    + (storeTok() ? chip(store.mine, 'data-stmine="1"', L('Benimkiler', 'Mine')) : '')
-    + (storeTok() ? `<button class="chip" data-stsignout="1" title="${L('Çıkış yap', 'Sign out')}">👤 ${esc(store.given || L('Hesabım', 'Account'))}${store.admin ? ' · 🛡 ' + L('Yönetici', 'Admin') : ''} ✕</button>`
-      : `<button class="chip" data-stsign="1" title="${L('Kendi paylaşımlarını gör, yayınla, şikâyet et', 'See your items, publish and report')}">👤 ${L('Giriş yap', 'Sign in')}</button>`)
-    + `<button class="chip" data-stpub="1" title="${L('Seçili mobilyayı ya da stüdyoda tasarladığını paylaş', 'Share the selected item or one you designed in the studio')}">＋ ${L('Yayınla', 'Publish')}</button></div>`;
-  if (store.err) h += `<p class="muted st-full">⚠ ${esc(store.err)} <button class="btn sm" data-stretry="1">${L('Tekrar dene', 'Retry')}</button></p>`;
+  let h = `<div class="st-bar st-full">${chip(!store.mine && store.sort === 'new', 'data-stsort="new"', L('Yeni', 'New', 'جديد'))}${chip(!store.mine && store.sort === 'popular', 'data-stsort="popular"', L('Popüler', 'Popular', 'الشائع'))}`
+    + (storeTok() ? chip(store.mine, 'data-stmine="1"', L('Benimkiler', 'Mine', 'عناصري')) : '')
+    + (storeTok() ? `<button class="chip" data-stsignout="1" title="${L('Çıkış yap', 'Sign out', 'تسجيل الخروج')}">👤 ${esc(store.given || L('Hesabım', 'Account', 'الحساب'))}${store.admin ? ' · 🛡 ' + L('Yönetici', 'Admin', 'مسؤول') : ''} ✕</button>`
+      : `<button class="chip" data-stsign="1" title="${L('Kendi paylaşımlarını gör, yayınla, şikâyet et', 'See your items, publish and report', 'عرض عناصرك والنشر والإبلاغ')}">👤 ${L('Giriş yap', 'Sign in', 'تسجيل الدخول')}</button>`)
+    + `<button class="chip" data-stpub="1" title="${L('Seçili mobilyayı ya da stüdyoda tasarladığını paylaş', 'Share the selected item or one you designed in the studio', 'شارك العنصر المحدّد أو عنصرًا صمّمته في الاستوديو')}">＋ ${L('Yayınla', 'Publish', 'نشر')}</button></div>`;
+  if (store.err) h += `<p class="muted st-full">⚠ ${esc(store.err)} <button class="btn sm" data-stretry="1">${L('Tekrar dene', 'Retry', 'إعادة المحاولة')}</button></p>`;
   else if (!store.items) h += skelHtml('item', 6);
-  else if (!store.items.length) h += `<p class="muted st-full">${ui.q ? L('Sonuç yok', 'No results') : store.mine ? L('Henüz bir şey yayınlamadın.', 'You have not published anything yet.') : L('Henüz paylaşılan mobilya yok. İlk sen ol: bir mobilya seç ve “🌐 Toplulukta yayınla”.', 'No shared furniture yet. Be the first: select an item and use “🌐 Publish to community”.')}</p>`;
-  else h += store.items.map(storeCardHtml).join('') + (store.next != null ? (store.loading ? skelHtml('item', 2) : `<button class="btn sm st-full" data-stmore="1">${L('Daha fazla', 'Load more')}</button>`) : '');
+  else if (!store.items.length) h += `<p class="muted st-full">${ui.q ? L('Sonuç yok', 'No results', 'لا توجد نتائج') : store.mine ? L('Henüz bir şey yayınlamadın.', 'You have not published anything yet.', 'لم تنشر أي شيء بعد.') : L('Henüz paylaşılan mobilya yok. İlk sen ol: bir mobilya seç ve “🌐 Toplulukta yayınla”.', 'No shared furniture yet. Be the first: select an item and use “🌐 Publish to community”.', 'لا يوجد أثاث مشترك بعد. كن الأول: حدّد عنصرًا واستخدم «🌐 نشر للمجتمع».')}</p>`;
+  else h += store.items.map(storeCardHtml).join('') + (store.next != null ? (store.loading ? skelHtml('item', 2) : `<button class="btn sm st-full" data-stmore="1">${L('Daha fazla', 'Load more', 'تحميل المزيد')}</button>`) : '');
   return h;
 }
 // kütüphane listesindeki mağaza tıklamaları; işlendiyse true
@@ -436,7 +437,7 @@ function storeLibClick(e) {
   const t = e.target;
   const s = t.closest('[data-stsort]'); if (s) { store.sort = s.dataset.stsort; store.mine = false; buildLib(); return true; }
   if (t.closest('[data-stmine]')) { store.mine = !store.mine; buildLib(); return true; }
-  if (t.closest('[data-stsign]')) { storeNeedSignIn(L('Google ile giriş yap: kendi paylaşımlarını gör, yayınla ve şikâyet et.', 'Sign in with Google to see your items, publish and report.'), () => storeReload()); return true; }
+  if (t.closest('[data-stsign]')) { storeNeedSignIn(L('Google ile giriş yap: kendi paylaşımlarını gör, yayınla ve şikâyet et.', 'Sign in with Google to see your items, publish and report.', 'سجّل الدخول بـ Google لعرض عناصرك والنشر والإبلاغ.'), () => storeReload()); return true; }
   if (t.closest('#items [data-stsignout]')) { storeSignOut(); store.mine = false; store.admin = false; storeReload(); return true; }
   if (t.closest('[data-stretry]')) { storeReload(); return true; }
   if (t.closest('[data-stmore]')) { if (!store.loading) { storeLoad(true); buildLib(); } return true; }
@@ -458,19 +459,19 @@ function storeInfoModal(id) {
   const draw = (it, full) => {
     if (ui.modal !== 'store' || ui.stId !== id) return;
     const p = full && it.preset, sz = p ? `${Math.round(p.w)} × ${Math.round(p.d)} × ${Math.round(p.h)} cm` : `${Math.round(it.w)} × ${Math.round(it.d)} cm`;
-    const cats = isEN() ? CATS_EN : CATS, nParts = p && p.extra && Array.isArray(p.extra.parts) ? p.extra.parts.length : 0;
+    const cats = catsOf(), nParts = p && p.extra && Array.isArray(p.extra.parts) ? p.extra.parts.length : 0;
     const btn = (a, t, cls = '') => `<button class="btn sm ${cls}" data-sta="${a}">${t}</button>`;
     $('#modal').innerHTML = `<h2>${esc(it.name)} <button class="btn sm" data-close>✕</button></h2>
       <div class="st-detail"><div class="st-big">${it.thumb || '🧩'}</div><div>
-        <p><b>${L('Paylaşan', 'By')}:</b> ${esc(it.author)}</p>
-        <p><b>${L('Ölçü', 'Size')}:</b> ${sz}${nParts ? ` · 🧩 ${nParts} ${L('parça', 'parts')}` : ''}</p>
-        <p><b>${L('Kategori', 'Category')}:</b> ${esc(cats[it.cat] || cats[0])} · ${it.uses} ${L('kullanım', 'uses')}</p>
+        <p><b>${L('Paylaşan', 'By', 'بواسطة')}:</b> ${esc(it.author)}</p>
+        <p><b>${L('Ölçü', 'Size', 'المقاس')}:</b> ${sz}${nParts ? ` · 🧩 ${nParts} ${L('parça', 'parts', 'أجزاء')}` : ''}</p>
+        <p><b>${L('Kategori', 'Category', 'الفئة')}:</b> ${esc(cats[it.cat] || cats[0])} · ${it.uses} ${L('kullanım', 'uses', 'استخدامات')}</p>
         ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}${it.tags.length ? `<p class="muted">${it.tags.map(t => '#' + esc(t)).join(' ')}</p>` : ''}
-        ${it.hidden ? `<p class="st-warn">⚑ ${L('Şikâyetler nedeniyle gizli: yalnız sen görüyorsun.', 'Hidden after reports: only you can see it.')}</p>` : ''}
+        ${it.hidden ? `<p class="st-warn">⚑ ${L('Şikâyetler nedeniyle gizli: yalnız sen görüyorsun.', 'Hidden after reports: only you can see it.', 'مخفي بعد بلاغات: أنت فقط من يراه.')}</p>` : ''}
       </div></div>
-      <div class="row st-acts">${btn('place', '＋ ' + L('Plana yerleştir', 'Place in plan'), 'primary')}${btn('save', '⬡ ' + L('Kütüphaneme kaydet', 'Save to My Library'))}
-        ${it.own ? btn('edit', '✎ ' + L('Bilgileri düzenle', 'Edit details')) + btn('del', '🗑 ' + L('Mağazadan kaldır', 'Remove from store')) : btn('report', '⚑ ' + L('Şikâyet et', 'Report'))}
-        ${store.admin ? (it.hidden ? btn('unhide', '↺ ' + L('Yeniden göster', 'Show again')) : '') + (it.sub ? btn('ban', '⛔ ' + L('Paylaşanı engelle', 'Ban author')) : '') + (it.own ? '' : btn('del', '🗑 ' + L('Sil (yönetici)', 'Delete (admin)'))) : ''}</div>
+      <div class="row st-acts">${btn('place', '＋ ' + L('Plana yerleştir', 'Place in plan', 'وضع في المخطط'), 'primary')}${btn('save', '⬡ ' + L('Kütüphaneme kaydet', 'Save to My Library', 'حفظ في مكتبتي'))}
+        ${it.own ? btn('edit', '✎ ' + L('Bilgileri düzenle', 'Edit details', 'تعديل التفاصيل')) + btn('del', '🗑 ' + L('Mağazadan kaldır', 'Remove from store', 'إزالة من المتجر')) : btn('report', '⚑ ' + L('Şikâyet et', 'Report', 'إبلاغ'))}
+        ${store.admin ? (it.hidden ? btn('unhide', '↺ ' + L('Yeniden göster', 'Show again', 'إظهار مجددًا')) : '') + (it.sub ? btn('ban', '⛔ ' + L('Paylaşanı engelle', 'Ban author', 'حظر المؤلف')) : '') + (it.own ? '' : btn('del', '🗑 ' + L('Sil (yönetici)', 'Delete (admin)', 'حذف (مسؤول)'))) : ''}</div>
       ${full ? '' : skelHtml('row', 1)}`;
   };
   openModal(it0 ? '' : `<h2><span class="skel skel-ln skel-b" style="width:40%"></span> <button class="btn sm" data-close>✕</button></h2>${skelHtml('detail', 1)}`, 'store');
@@ -483,30 +484,30 @@ function storeAct(a) {
   if (a === 'save') {
     if (!it.preset) return;
     P.lib.presets = P.lib.presets || []; P.lib.presets.push({ ...clonePlain(it.preset), id: uid() });
-    commit(); buildLib(); toast(L(`“${it.name}” ⬡ Kütüphanem’e eklendi`, `“${it.name}” added to ⬡ My Library`)); return;
+    commit(); buildLib(); toast(L(`“${it.name}” ⬡ Kütüphanem’e eklendi`, `“${it.name}” added to ⬡ My Library`, `أُضيف «${it.name}» إلى ⬡ مكتبتي`)); return;
   }
   const done = (msg, drop) => { toast(msg); if (drop) { closeModal(); store.full.delete(id); } storeReload(); };
   const fail = e => toast('⚠ ' + e.message);
-  if (a === 'report') return storeNeedSignIn(L('Şikâyet etmek için giriş yapın (kötüye kullanımı önler).', 'Sign in to report (this prevents abuse).'), () => {
-    askConfirm(L(`“${it.name}” uygunsuz ya da bozuk olarak şikâyet edilsin mi? Birkaç şikâyetten sonra gizlenir.`, `Report “${it.name}” as inappropriate or broken? It is hidden after a few reports.`), { ok: L('Şikâyet et', 'Report') }).then(ok => { if (ok === true) storeApi(`/store/items/${id}/report`, { method: 'POST', auth: true }).then(() => done(L('Teşekkürler, şikâyet alındı', 'Thanks, reported'), true), fail); });
+  if (a === 'report') return storeNeedSignIn(L('Şikâyet etmek için giriş yapın (kötüye kullanımı önler).', 'Sign in to report (this prevents abuse).', 'سجّل الدخول للإبلاغ (لمنع إساءة الاستخدام).'), () => {
+    askConfirm(L(`“${it.name}” uygunsuz ya da bozuk olarak şikâyet edilsin mi? Birkaç şikâyetten sonra gizlenir.`, `Report “${it.name}” as inappropriate or broken? It is hidden after a few reports.`, `الإبلاغ عن «${it.name}» كمحتوى غير لائق أو معطوب؟ يُخفى بعد عدة بلاغات.`), { ok: L('Şikâyet et', 'Report', 'إبلاغ') }).then(ok => { if (ok === true) storeApi(`/store/items/${id}/report`, { method: 'POST', auth: true }).then(() => done(L('Teşekkürler, şikâyet alındı', 'Thanks, reported', 'شكرًا، تم الإبلاغ'), true), fail); });
   });
-  if (a === 'del') { askConfirm(L(`“${it.name}” mağazadan kaldırılsın mı? Planlara yerleştirilmiş kopyalar kalır.`, `Remove “${it.name}” from the store? Copies already placed in plans stay.`), { ok: L('Kaldır', 'Remove'), danger: true }).then(ok => ok === true && storeApi('/store/items/' + id, { method: 'DELETE', auth: true }).then(() => done(L('Mağazadan kaldırıldı', 'Removed from the store'), true), fail)); return; }
-  if (a === 'unhide') return void storeApi(`/store/items/${id}/unhide`, { method: 'POST', auth: true }).then(() => done(L('Yeniden gösteriliyor', 'Shown again'), true), fail);
-  if (a === 'ban') { if (it.sub) askConfirm(L('Bu kişi engellensin ve tüm mobilyaları gizlensin mi?', 'Ban this author and hide all their items?'), { ok: L('Engelle', 'Ban'), danger: true }).then(ok => ok === true && storeApi(`/store/users/${encodeURIComponent(it.sub)}/ban`, { method: 'POST', auth: true }).then(() => done(L('Engellendi', 'Banned'), true), fail)); return; }
+  if (a === 'del') { askConfirm(L(`“${it.name}” mağazadan kaldırılsın mı? Planlara yerleştirilmiş kopyalar kalır.`, `Remove “${it.name}” from the store? Copies already placed in plans stay.`, `إزالة «${it.name}» من المتجر؟ النسخ الموضوعة مسبقًا في المخططات تبقى.`), { ok: L('Kaldır', 'Remove', 'إزالة'), danger: true }).then(ok => ok === true && storeApi('/store/items/' + id, { method: 'DELETE', auth: true }).then(() => done(L('Mağazadan kaldırıldı', 'Removed from the store', 'تمت الإزالة من المتجر'), true), fail)); return; }
+  if (a === 'unhide') return void storeApi(`/store/items/${id}/unhide`, { method: 'POST', auth: true }).then(() => done(L('Yeniden gösteriliyor', 'Shown again', 'أُظهر مجددًا'), true), fail);
+  if (a === 'ban') { if (it.sub) askConfirm(L('Bu kişi engellensin ve tüm mobilyaları gizlensin mi?', 'Ban this author and hide all their items?', 'حظر هذا المؤلف وإخفاء جميع عناصره؟'), { ok: L('Engelle', 'Ban', 'حظر'), danger: true }).then(ok => ok === true && storeApi(`/store/users/${encodeURIComponent(it.sub)}/ban`, { method: 'POST', auth: true }).then(() => done(L('Engellendi', 'Banned', 'محظور'), true), fail)); return; }
   if (a === 'edit') return storePublishModal(null, it);
 }
 
 /* Yayınlama: o = plandaki mobilya (yeni) ya da edit = mağazadaki kendi öğen (yalnız bilgiler). */
 function storePublishSel() {
   const os = selObjs();
-  if (os.length !== 1 || os[0].kind !== 'furn') { toast(L('Önce paylaşılacak tek bir mobilya seçin (ya da 🧩 stüdyoda bir tane tasarlayıp 🌐 Yayınla)', 'Select one furniture item to share first (or design one in the 🧩 studio and use 🌐 Publish)')); return; }
+  if (os.length !== 1 || os[0].kind !== 'furn') { toast(L('Önce paylaşılacak tek bir mobilya seçin (ya da 🧩 stüdyoda bir tane tasarlayıp 🌐 Yayınla)', 'Select one furniture item to share first (or design one in the 🧩 studio and use 🌐 Publish)', 'حدّد قطعة أثاث واحدة للمشاركة أولًا (أو صمّم واحدة في 🧩 الاستوديو واستخدم 🌐 نشر)')); return; }
   storePublishModal(os[0].o);
 }
 function storePublishModal(o, edit = null) {
-  if (!store.url) { toast(L('Topluluk mağazası çevrimiçi uygulamada açılır', 'The community store works in the online app')); return; }
+  if (!store.url) { toast(L('Topluluk mağazası çevrimiçi uygulamada açılır', 'The community store works in the online app', 'متجر المجتمع يعمل في التطبيق عبر الإنترنت')); return; }
   if (o) {
-    if (o.k === 'roof' || o.k === 'stairs' || o.k === 'ramp') { toast(L('Çatı, merdiven ve rampalar paylaşılamaz; mobilya paylaşın', 'Roofs, stairs and ramps cannot be shared; share furniture')); return; }
-    if (Array.isArray(o.parts) && o.parts.length && !validateParts(o).ok) { toast(L('Önce parçalardaki ⚠ sorunları düzeltin', 'Fix the ⚠ problems in the parts first')); return; }
+    if (o.k === 'roof' || o.k === 'stairs' || o.k === 'ramp') { toast(L('Çatı, merdiven ve rampalar paylaşılamaz; mobilya paylaşın', 'Roofs, stairs and ramps cannot be shared; share furniture', 'لا يمكن مشاركة الأسقف والدرج والمنحدرات؛ شارك الأثاث')); return; }
+    if (Array.isArray(o.parts) && o.parts.length && !validateParts(o).ok) { toast(L('Önce parçalardaki ⚠ sorunları düzeltin', 'Fix the ⚠ problems in the parts first', 'أصلح مشاكل ⚠ في الأجزاء أولًا')); return; }
   }
   const prev = ui.stPub && ui.stPub.o === o && ui.stPub.edit === edit ? ui.stPub.vals : null;
   const cat0 = edit ? edit.cat : o && BYID[o.type] ? BYID[o.type].cat : 0;
@@ -514,19 +515,19 @@ function storePublishModal(o, edit = null) {
   const v = prev || { name: edit ? edit.name : String((o && (o.label || o.name)) || '').slice(0, 60), cat: cat0, desc: edit ? edit.desc : '', tags: edit ? edit.tags.join(', ') : '', author: author || store.given || '' };
   const thumb = edit ? edit.thumb : storeThumbOf(o);
   ui.stPub = { o, edit, thumb, vals: v };
-  const cats = isEN() ? CATS_EN : CATS, signed = !!storeTok();
+  const cats = catsOf(), signed = !!storeTok();
   const row = (lab, inp) => `<label class="st-f"><span>${lab}</span>${inp}</label>`;
-  openModal(`<h2>🌐 ${edit ? L('Paylaşımı düzenle', 'Edit shared item') : L('Toplulukta yayınla', 'Publish to community')} <button class="btn sm" data-close>✕</button></h2>
+  openModal(`<h2>🌐 ${edit ? L('Paylaşımı düzenle', 'Edit shared item', 'تعديل العنصر المشترك') : L('Toplulukta yayınla', 'Publish to community', 'نشر للمجتمع')} <button class="btn sm" data-close>✕</button></h2>
     <div class="st-detail"><div class="st-big">${thumb || '🧩'}</div><div class="st-form">
-      ${row(L('Ad', 'Name'), `<input id="stName" maxlength="60" value="${esc(v.name)}">`)}
-      ${row(L('Kategori', 'Category'), `<select id="stCat">${cats.map((c, i) => `<option value="${i}" ${i === +v.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`)}
-      ${row(L('Açıklama', 'Description'), `<textarea id="stDesc" maxlength="300" rows="3">${esc(v.desc)}</textarea>`)}
-      ${row(L('Etiketler (virgülle)', 'Tags (comma-separated)'), `<input id="stTags" maxlength="130" value="${esc(v.tags)}" placeholder="${L('masa, ahşap', 'desk, wood')}">`)}
-      ${row(L('Görünen adın', 'Your display name'), `<input id="stAuthor" maxlength="40" value="${esc(v.author)}">`)}
+      ${row(L('Ad', 'Name', 'الاسم'), `<input id="stName" maxlength="60" value="${esc(v.name)}">`)}
+      ${row(L('Kategori', 'Category', 'الفئة'), `<select id="stCat">${cats.map((c, i) => `<option value="${i}" ${i === +v.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`)}
+      ${row(L('Açıklama', 'Description', 'الوصف'), `<textarea id="stDesc" maxlength="300" rows="3">${esc(v.desc)}</textarea>`)}
+      ${row(L('Etiketler (virgülle)', 'Tags (comma-separated)', 'الوسوم (مفصولة بفاصلة)'), `<input id="stTags" maxlength="130" value="${esc(v.tags)}" placeholder="${L('masa, ahşap', 'desk, wood', 'مكتب، خشب')}">`)}
+      ${row(L('Görünen adın', 'Your display name', 'اسم العرض الخاص بك'), `<input id="stAuthor" maxlength="40" value="${esc(v.author)}">`)}
     </div></div>
-    <p class="muted">${L('Yayınlanan mobilyayı herkes görebilir ve kendi planlarında kullanabilir. Yalnız kendi tasarımını paylaş.', 'Anyone can see a published item and use it in their own plans. Only share your own designs.')}</p>
+    <p class="muted">${L('Yayınlanan mobilyayı herkes görebilir ve kendi planlarında kullanabilir. Yalnız kendi tasarımını paylaş.', 'Anyone can see a published item and use it in their own plans. Only share your own designs.', 'يمكن لأي شخص رؤية العنصر المنشور واستخدامه في مخططاته. شارك تصاميمك الخاصة فقط.')}</p>
     ${signed ? '' : `<div id="stSignBtn" class="st-sign"></div>`}${storePrivacyNote()}
-    <div class="row"><button class="btn sm primary" data-stsubmit="1" ${signed ? '' : 'disabled'}>🌐 ${edit ? L('Kaydet', 'Save') : L('Yayınla', 'Publish')}</button>${signed ? `<button class="btn sm" data-stsignout="1">${L('Çıkış yap', 'Sign out')}</button>` : ''}</div>`, 'storepub');
+    <div class="row"><button class="btn sm primary" data-stsubmit="1" ${signed ? '' : 'disabled'}>🌐 ${edit ? L('Kaydet', 'Save', 'حفظ') : L('Yayınla', 'Publish', 'نشر')}</button>${signed ? `<button class="btn sm" data-stsignout="1">${L('Çıkış yap', 'Sign out', 'تسجيل الخروج')}</button>` : ''}</div>`, 'storepub');
   if (!signed) storeSignInButton($('#stSignBtn'), () => { storePubVals(); storePublishModal(o, edit); });
 }
 function storePubVals() {
@@ -544,15 +545,15 @@ function storePubBody(o, vals, thumb, edit) {
 function storePublishSubmit() {
   const st = ui.stPub; if (!st) return;
   const vals = storePubVals(), b = storePubBody(st.o, vals, st.thumb, st.edit);
-  if (!b.name) { toast(L('Bir ad yazın', 'Enter a name')); return; }
-  if (!b.thumb) { toast(L('Bu mobilyanın küçük resmi çizilemedi', 'Could not draw a thumbnail for this item')); return; }
+  if (!b.name) { toast(L('Bir ad yazın', 'Enter a name', 'أدخل اسمًا')); return; }
+  if (!b.thumb) { toast(L('Bu mobilyanın küçük resmi çizilemedi', 'Could not draw a thumbnail for this item', 'تعذّر رسم مصغّرة لهذا العنصر')); return; }
   try { if (b.author) localStorage.setItem('fp_store_name', b.author); } catch (e) { }
-  const btn = $('[data-stsubmit]'); if (btn) { btn.disabled = true; btn.textContent = L('Gönderiliyor…', 'Sending…'); }
+  const btn = $('[data-stsubmit]'); if (btn) { btn.disabled = true; btn.textContent = L('Gönderiliyor…', 'Sending…', 'جارٍ الإرسال…'); }
   storeApi(st.edit ? '/store/items/' + st.edit.id : '/store/items', { method: st.edit ? 'PUT' : 'POST', body: b, auth: true }).then(() => {
     closeModal(); ui.stPub = null; store.sort = 'new'; store.mine = !!st.edit && store.mine;
     ui.cat = LIB_COMM; ui.q = ''; $('#search').value = ''; storeReload(); buildLib();
-    toast(st.edit ? L('Güncellendi', 'Updated') : L(`“${b.name}” toplulukta yayınlandı 🌐`, `“${b.name}” published to the community 🌐`));
-  }, e => { if (btn) { btn.disabled = false; btn.textContent = '🌐 ' + (st.edit ? L('Kaydet', 'Save') : L('Yayınla', 'Publish')); } if (e.auth || e.status === 401) { storePubVals(); storePublishModal(st.o, st.edit); } toast('⚠ ' + e.message); });
+    toast(st.edit ? L('Güncellendi', 'Updated', 'تم التحديث') : L(`“${b.name}” toplulukta yayınlandı 🌐`, `“${b.name}” published to the community 🌐`, `تم نشر «${b.name}» للمجتمع 🌐`));
+  }, e => { if (btn) { btn.disabled = false; btn.textContent = '🌐 ' + (st.edit ? L('Kaydet', 'Save', 'حفظ') : L('Yayınla', 'Publish', 'نشر')); } if (e.auth || e.status === 401) { storePubVals(); storePublishModal(st.o, st.edit); } toast('⚠ ' + e.message); });
 }
 $('#modal').addEventListener('click', e => {
   if (ui.modal === 'store') { const b = e.target.closest('[data-sta]'); if (b) storeAct(b.dataset.sta); return; }

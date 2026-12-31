@@ -126,6 +126,8 @@ function makeSandbox(initialP) {
     const KINDS = { walls:'wall', ops:'op', furn:'furn', rooms:'room', slabs:'slab', voids:'void', sections:'section', axes:'axis', dims:'dim', texts:'text', sketches:'sketch', drafts:'draft' };
     const KIND_TR = { wall:'🧱 Duvar', op:'🚪 Kapı', furn:'🛋️ Mobilya', room:'🏠 Oda', slab:'🔲 Döşeme' };
     const KIND_EN = { wall:'🧱 Wall', op:'🚪 Door', furn:'🛋️ Furniture', room:'🏠 Room', slab:'🔲 Slab' };
+    const KIND_AR = { wall:'🧱 جدار', op:'🚪 باب', furn:'🛋️ أثاث', room:'🏠 غرفة', slab:'🔲 بلاطة' };
+    const kindNames = () => KIND_EN;
     const BYID = {};
     const L = (tr, en) => en;
     const isEN = () => true;
@@ -317,7 +319,7 @@ test('(4) normalizeProject cleans o.hidden and UI wiring + MCP update_object rou
   assert.match(fnSrcOf(src, 'projectPanel'), /hiddenPanelHtml\(false\)/);
   assert.match(fnSrcOf(src, 'openCtxMenu'), /editActionsFor[\s\S]*canvasActionsFor|canvasActionsFor[\s\S]*editActionsFor/);
   assert.match(src, /id:\s*'hide'[\s\S]{0,120}cmed:\s*'hide'[\s\S]{0,320}cmd:/);
-  assert.match(src, /id:\s*'unhideall'[\s\S]{0,220}cmd:/);
+  assert.match(src, /id:\s*'unhideall'[\s\S]{0,320}cmd:/);
   assert.match(fnSrcOf(src, 'cmdList'), /OBJ_ACTIONS\.filter\(a => a\.cmd\)/);
 
   const c = mcpClient();
