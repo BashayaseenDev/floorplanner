@@ -59,7 +59,7 @@ test('snap points: every crossing and every end, nothing for parallel axes', () 
 
 test('wiring: kind, tool, drawing, snapping, panel, commands, floors, MCP', () => {
   assert.match(src, /sections: 'section', axes: 'axis', dims: 'dim'/);
-  assert.match(src, /const AB_KINDS = new Set\(\['wall', 'dim', 'section', 'axis'\]\)/);
+  assert.match(src, /const AB_KINDS = new Set\(\['wall', 'dim', 'section', 'axis', 'arrow'\]\)/);
   assert.match(src, /\['axis', '⊹', 'Aks', 'Z', 'Axis'\]/);
   assert.match(src, /z: 'axis'/);
   assert.match(fnSrcOf(src, 'layerStrings'), /\(f\.axes \|\| \[\]\)\.map\(x => axisSvg\(x, live\)\)/);

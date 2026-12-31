@@ -1292,6 +1292,53 @@ check('axes: the Z tool draws named axes, a wall snaps to their crossing, grid +
   if (info.copied !== 120 || info.undo !== 100 || !info.export) throw new Error('copy to floors / export / undo: ' + JSON.stringify(info));
 });
 
+check('arrow annotation: Shift+A drag draws tail to head, Arabic label, panel edit, move, export, undo/redo, delete', async page => {
+  const info = await page.evaluate(`(async () => {
+    loadProject(newProject()); addRectWalls(0, 0, 600, 400); commit(); view.z = 0.5; view.x = 100; view.y = 50; render();
+    const r = cv.getBoundingClientRect(), out = {};
+    const at = (p, type) => { const s = w2s(p); cv.dispatchEvent(new PointerEvent(type, { clientX: r.left + s.x, clientY: r.top + s.y, bubbles: true, pointerId: 1, button: 0 })); };
+    out.btn = !!document.querySelector('[data-tool="arrow"]');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', shiftKey: true, bubbles: true })); out.tool = tool;
+    at({ x: 100, y: 100 }, 'pointerdown'); at({ x: 300, y: 200 }, 'pointermove');
+    out.preview = document.querySelector('#gPv').innerHTML.includes('<polygon');
+    at({ x: 400, y: 250 }, 'pointerup');
+    const wait = async f => { for (let i = 0; i < 80; i++) { const v = f(); if (v) return v; await new Promise(r2 => setTimeout(r2, 25)); } return null; };
+    const inp = await wait(() => document.querySelector('#askI'));
+    out.asked = !!inp;
+    if (inp) { inp.value = 'هون المدخل'; document.querySelector('[data-ask="ok"]').click(); }
+    await wait(() => F().arrows.length && F().arrows[0].text);
+    const ar = F().arrows[0] || {};
+    out.arrows = F().arrows.length; out.text = ar.text; out.ends = ar.a && [ar.a.x, ar.a.y, ar.b.x, ar.b.y];
+    out.svg = document.querySelector('#gTexts').innerHTML;
+    out.rtl = out.svg.includes('direction="rtl"') && out.svg.includes('هون المدخل');
+    out.export = exportSvg().svg.includes('هون المدخل');
+    out.roundtrip = normalizeProject(JSON.parse(JSON.stringify(P))).floors[0].arrows[0].text;
+    // panel: relabel + recolour
+    sel = [ar.id]; refresh();
+    const lab = document.querySelector('#props [data-k="arrow"][data-p="text"]');
+    out.panel = !!lab;
+    if (lab) { lab.value = 'باب'; lab.dispatchEvent(new Event('input', { bubbles: true })); lab.dispatchEvent(new Event('change', { bubbles: true })); }
+    out.panelText = F().arrows[0].text;
+    // drag the arrow body to move it, then undo / redo / delete
+    setTool('select'); sel = [ar.id]; refresh();
+    at({ x: 250, y: 175 }, 'pointerdown'); at({ x: 290, y: 205 }, 'pointermove'); at({ x: 290, y: 205 }, 'pointerup');
+    out.moved = [F().arrows[0].a.x, F().arrows[0].a.y];
+    undo(); out.undone = [F().arrows[0].a.x, F().arrows[0].a.y];
+    redo(); out.redone = [F().arrows[0].a.x, F().arrows[0].a.y];
+    sel = [F().arrows[0].id]; deleteSel(); out.deleted = F().arrows.length;
+    undo(); out.restored = F().arrows.length;
+    sel = []; refresh();
+    return out;
+  })()`);
+  if (!info.btn || info.tool !== 'arrow') throw new Error('arrow button / Shift+A: ' + JSON.stringify(info));
+  if (!info.preview || !info.asked || info.arrows !== 1) throw new Error('drag / label prompt: ' + JSON.stringify(info));
+  if (info.text !== 'هون المدخل' || !info.rtl || !info.export || info.roundtrip !== 'هون المدخل') throw new Error('Arabic label / export / round-trip: ' + JSON.stringify(info));
+  if (!info.panel || info.panelText !== 'باب') throw new Error('panel edit: ' + JSON.stringify(info));
+  if (JSON.stringify(info.moved) === JSON.stringify(info.undone) || JSON.stringify(info.redone) !== JSON.stringify(info.moved)) throw new Error('move / undo / redo: ' + JSON.stringify(info));
+  if (info.deleted !== 0 || info.restored !== 1) throw new Error('delete / undo: ' + JSON.stringify(info));
+  return 'drag + Arabic label + panel + move + export + undo/redo + delete';
+});
+
 check('line weights: project panel weights scale furniture / CAD walls on screen and in the export, drafting toolbar weights, undo', async page => {
   const info = await page.evaluate(`(() => {
     loadProject(newProject()); addRectWalls(0, 0, 500, 400); F().furn.push(mkFurn(BYID.table || BYID.coffee, 250, 200)); commit();

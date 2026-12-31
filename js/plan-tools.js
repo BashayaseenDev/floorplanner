@@ -192,6 +192,26 @@ function textSvg(t, live) {
   const col = !C.lt && (t.color === '#1e293b' || t.color === '#0f172a' || t.color === '#000000') ? C.text : t.color;
   return `<text ${live ? `data-id="${t.id}" style="cursor:move"` : ''} transform="translate(${t.x} ${t.y}) rotate(${t.rot || 0})" font-size="${t.size}" fill="${col}" stroke="${C.halo}" stroke-width="${t.size * 0.14}" paint-order="stroke" font-family="Segoe UI,sans-serif" font-weight="600">${esc(t.text)}</text>`;
 }
+/* Ok işareti: a = kuyruk (etiket burada), b = uç (işaret edilen yer). Yalnızca 2B + çıktılar;
+   taşıma / döndürme / aynalama / ölçekleme AB_KINDS yolundan hazır gelir. Etiket Arapça ise
+   direction="rtl" ile doğru dizilir; yazı tipi listesi Arapça glifleri kapsar. */
+function arrowSvg(o, live) {
+  const L = dist(o.a, o.b); if (L < 1) return '';
+  const C = pal(), ux = (o.b.x - o.a.x) / L, uy = (o.b.y - o.a.y) / L, nx = -uy, ny = ux;
+  const col = o.color || '#dc2626', fs = clamp(+o.size || 24, 6, 200);
+  const hl = clamp(L * 0.28, 14, 34), hw = hl * 0.42; // ok başı boyu / yarı genişliği (cm)
+  const bx = o.b.x - ux * hl, by = o.b.y - uy * hl; // başın taban merkezi; gövde buraya kadar
+  let s = `<g ${live ? `data-id="${o.id}" style="cursor:move"` : ''}>`
+    + `<line x1="${o.a.x}" y1="${o.a.y}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`
+    + `<polygon points="${o.b.x},${o.b.y} ${bx + nx * hw},${by + ny * hw} ${bx - nx * hw},${by - ny * hw}" fill="${col}" stroke="${col}" stroke-linejoin="round"/>`;
+  if (o.text) {
+    const lx = o.a.x - ux * 6 + nx * (fs * 0.75), ly = o.a.y - uy * 6 + ny * (fs * 0.75);
+    const rtl = /[\u0590-\u08FF]/.test(o.text) ? ' direction="rtl"' : '';
+    s += `<text x="${lx}" y="${ly}"${rtl} text-anchor="middle" dominant-baseline="central" font-size="${fs}" fill="${col}" stroke="${C.halo}" stroke-width="${fs * 0.14}" paint-order="stroke" font-family="Segoe UI,'Noto Sans Arabic',sans-serif" font-weight="700" pointer-events="none">${esc(o.text)}</text>`;
+  }
+  if (live) s += `<path d="M${o.a.x} ${o.a.y}L${o.b.x} ${o.b.y}" stroke="transparent" stroke-width="${Math.max(14, 14 / view.z)}" fill="none"/>`;
+  return s + '</g>';
+}
 /* ---------- 2B teknik çizim (#83): çizgi / çoklu çizgi / dikdörtgen / daire / yay ----------
    Yalnızca 2B: 3B'de duvar, döşeme ya da mobilya üretmez. Hepsi pts ile saklanır; taşıma, döndürme,
    aynalama ve ölçekleme PTS_KINDS yolundan hazır gelir:
@@ -571,7 +591,7 @@ function layerStrings(f, live) {
     ops: lwScale(f.ops.map(o => opSvg(o, live, f)).join(''), lwK('op')),
     ...furnLayer(live && !ui.exporting && layersVis.lightArea ? lightAreaSvg(f) : '', f.furn.map(x => furnItemSvg(x, live)), lwScale((f.voids || []).filter(v => v.type === 'roof').map(v => voidSvg(v, live)).join(''), lwK('furn')), f.furn),
     dims: lwScale(f.dims.map(d => dimSvg(d, live)).join('') + (f.sections || []).map(x => sectionSvg(x, live)).join('') + (f.axes || []).map(x => axisSvg(x, live)).join(''), lwK('anno')),
-    texts: f.texts.map(t => textSvg(t, live)).join(''),
+    texts: (f.arrows || []).map(o => arrowSvg(o, live)).join('') + f.texts.map(t => textSvg(t, live)).join(''),
     sketches: (f.drafts || []).map(d => draftSvg(d, live)).join('') + (f.sketches || []).map(s => sketchSvg(s, live)).join(''),
   };
 }
@@ -588,11 +608,11 @@ function cadLayerStrings(f, live) {
     ops: f.ops.map(o => cadInk(opSvg(o, live, f), 'op', 2)).join(''),
     ...furnLayer(live && !ui.exporting && layersVis.lightArea ? lightAreaSvg(f) : '', f.furn.map(x => furnItemSvg(x, live)), cadInk((f.voids || []).filter(v => v.type === 'roof').map(v => voidSvg(v, live)).join(''), 'slab', sb), f.furn),
     dims: cadInk(f.dims.map(d => dimSvg(d, live)).join(''), 'anno', 1.3) + lwScale((f.sections || []).map(x => sectionSvg(x, live)).join(''), lwK('anno')) + cadInk((f.axes || []).map(x => axisSvg(x, live)).join(''), 'anno', 1.3 / az),
-    texts: f.texts.map(t => textSvg(t, live)).join(''),
+    texts: (f.arrows || []).map(o => arrowSvg(o, live)).join('') + f.texts.map(t => textSvg(t, live)).join(''),
     sketches: (f.drafts || []).map(d => draftSvg(d, live)).join('') + (f.sketches || []).map(s => sketchSvg(s, live)).join(''),
   };
 }
-const GRESIZE = { wall: 1, dim: 1, room: 1, slab: 1, void: 1, furn: 1, text: 1, sketch: 1, draft: 1, bg: 1 };
+const GRESIZE = { wall: 1, dim: 1, room: 1, slab: 1, void: 1, furn: 1, text: 1, arrow: 1, sketch: 1, draft: 1, bg: 1 };
 function handleSvg() {
   const C = pal(), z = view.z, hs = 6 / z, os = selObjs(); let s = '';
   // dokunmatikte tutamağın etrafında parmak boyunda (≈ 44 px) görünmez bir tutma alanı
@@ -609,7 +629,7 @@ function handleSvg() {
     }
     if (POLY_KINDS.has(kind)) s += `<polygon points="${o.pts.map(p => p.x + ',' + p.y).join(' ')}" fill="#f59e0b" fill-opacity=".12" stroke="#f59e0b" stroke-width="${2 / z}" stroke-dasharray="${6 / z} ${4 / z}" pointer-events="none"/>`;
     if (kind === 'op') { const p = opPos(o); if (p) s += `<g transform="translate(${p.x} ${p.y}) rotate(${p.ang})" pointer-events="none"><rect x="${-o.w / 2 - 3}" y="${-p.t / 2 - 5}" width="${o.w + 6}" height="${p.t + 10}" fill="#f59e0b" fill-opacity=".2" stroke="#f59e0b" stroke-width="${1.6 / z}"/></g>`; }
-    if (kind === 'dim' || kind === 'section' || kind === 'axis') s += `<circle cx="${o.a.x}" cy="${o.a.y}" r="${hs}" fill="#f59e0b"/><circle cx="${o.b.x}" cy="${o.b.y}" r="${hs}" fill="#f59e0b"/>`;
+    if (kind === 'dim' || kind === 'section' || kind === 'axis' || kind === 'arrow') s += `<circle cx="${o.a.x}" cy="${o.a.y}" r="${hs}" fill="#f59e0b"/><circle cx="${o.b.x}" cy="${o.b.y}" r="${hs}" fill="#f59e0b"/>`;
     if (kind === 'text') s += `<circle cx="${o.x}" cy="${o.y}" r="${hs}" fill="#f59e0b"/>`;
     if (kind === 'sketch' && o.pts && o.pts.length > 1) s += `<polyline points="${o.pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="${(o.w || 4) + 4 / z}" stroke-linecap="round" stroke-linejoin="round" opacity=".45" pointer-events="none"/>`;
     if (kind === 'draft') s += `<path d="${draftPathD(o)}" fill="none" stroke="#f59e0b" stroke-width="${(+o.w || 2) + 4 / z}" stroke-linecap="round" stroke-linejoin="round" opacity=".45" pointer-events="none"/>`;
@@ -637,7 +657,7 @@ function handleSvg() {
       (o.hp || []).forEach((q, i) => { if (!o.pts.some(p => Math.hypot(p.x - q.x, p.y - q.y) < 1)) s += hnd(q.x, q.y, 'zp' + i, 'move', 'circle'); }); // eğim noktası (köşedekiler köşeyle taşınır)
     }
     if (kind === 'draft') o.pts.forEach((p, i) => s += hnd(p.x, p.y, 'v' + i, 'move', o.shape === 'circle' && i === 0 ? 'circle' : 'rect')); // köşe / yarıçap / yay noktaları
-    if (kind === 'section' || kind === 'axis') s += hnd(o.a.x, o.a.y, 'da', 'move') + hnd(o.b.x, o.b.y, 'db', 'move');
+    if (kind === 'section' || kind === 'axis' || kind === 'arrow') s += hnd(o.a.x, o.a.y, 'da', 'move') + hnd(o.b.x, o.b.y, 'db', 'move');
     if (kind === 'dim') {
       const L = dist(o.a, o.b) || 1, nx = -(o.b.y - o.a.y) / L, ny = (o.b.x - o.a.x) / L, off = o.off ?? 40;
       s += hnd(o.a.x, o.a.y, 'da', 'move') + hnd(o.b.x, o.b.y, 'db', 'move') + hnd((o.a.x + o.b.x) / 2 + nx * off, (o.a.y + o.b.y) / 2 + ny * off, 'doff', 'move', 'circle');
@@ -665,7 +685,7 @@ function handleSvg() {
     if (bb && bb.x1 - bb.x0 > 5 && bb.y1 - bb.y0 > 5) {
       s += `<rect x="${bb.x0}" y="${bb.y0}" width="${bb.x1 - bb.x0}" height="${bb.y1 - bb.y0}" fill="none" stroke="#f59e0b" stroke-width="${1.6 / z}" stroke-dasharray="${6 / z} ${4 / z}" pointer-events="none"/>`;
       [[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]].forEach(([x, y], i) => s += hnd(x, y, 'g' + i, i % 2 ? 'nesw-resize' : 'nwse-resize'));
-      if (os.some(x => ['wall', 'dim', 'room', 'sketch', 'draft', 'furn', 'text'].includes(x.kind))) {
+      if (os.some(x => ['wall', 'dim', 'room', 'sketch', 'draft', 'furn', 'text', 'arrow'].includes(x.kind))) {
         const cx = (bb.x0 + bb.x1) / 2, ty = bb.y0, ry = ty - 30 / z;
         s += `<line x1="${cx}" y1="${ty}" x2="${cx}" y2="${ry}" stroke="#f59e0b" stroke-width="${1.5 / z}" pointer-events="none"/>` + hnd(cx, ry, 'grot', 'grab', 'circle');
       }
@@ -1640,7 +1660,7 @@ function deleteIds(ids) {
     f.walls = f.walls.filter(w => !s.has(w.id));
     const wl = new Set(f.walls.map(w => w.id));
     f.ops = f.ops.filter(o => !s.has(o.id) && wl.has(o.wall));
-    for (const k of ['furn', 'rooms', 'slabs', 'voids', 'sections', 'axes', 'dims', 'texts', 'sketches', 'drafts']) f[k] = (f[k] || []).filter(o => !s.has(o.id));
+    for (const k of ['furn', 'rooms', 'slabs', 'voids', 'sections', 'axes', 'dims', 'texts', 'arrows', 'sketches', 'drafts']) f[k] = (f[k] || []).filter(o => !s.has(o.id));
     dropPoseOrphans(ids, true, f); // silinen nesnelerin (grup + oda) düzen kayıtlarındaki eski pozları temizlensin
     pruneGroups(f);
   }
@@ -2198,7 +2218,7 @@ const TOOLS = [
   ['select', '↖', 'Seç', 'V', 'Select'], ['pan', '✋', 'Kaydır', 'H', 'Pan'], null,
   ['wall', '🧱', 'Duvar', 'W', 'Wall'], ['railing', '🛡', 'Korkuluk', 'Q', 'Railing'], ['rect', '⬜', 'Oda duvar', 'R', 'Rect Room'], ['room', '🏠', 'Oda algıla', 'O', 'Auto Room'], ['poly', '⬠', 'Oda çiz', 'P', 'Draw Room'], ['slab', '🔲', 'Döşeme', 'K', 'Slab'], ['void', '🕳️', 'Boşluk', 'Y', 'Void'], ['roofd', '🛖', 'Çatı çiz', '', 'Draw roof'], ['shape', '⬡', 'Şekil', 'S', 'Shapes'], null,
   ['door', '🚪', 'Kapı', 'D', 'Door'], ['window', '🪟', 'Pencere', 'N', 'Window'], ['furn', '🛋️', 'Mobilya', 'F', 'Furniture'], null,
-  ['pen', '✏️', 'Kalem', 'B', 'Pen'], ['draft', '📐', 'Çizim', 'U', 'Draft'], ['dim', '📏', 'Ölçü', 'M', 'Dimension'], ['text', '🔤', 'Metin', 'T', 'Text'], ['note', '💬', 'Yorum', '', 'Comment'], ['eraser', '🧽', 'Sil', 'E', 'Eraser'], ['trim', '✂️', 'Kırp', 'X', 'Trim'], ['mirror', '🪞', 'Aynala', 'I', 'Mirror'], ['section', '🔪', 'Kesit', 'L', 'Section'], ['axis', '⊹', 'Aks', 'Z', 'Axis'], ['attach', '⌂', 'Yüzeye bağla', 'A', 'Attach to surface'], ['zone', '🌳', 'Dış zemin', '', 'Site zone'], ['terrain', '⛰', 'Arazi', '', 'Terrain'], ['calib', '⚖️', 'Ölçek', 'C', 'Calibrate'],
+  ['pen', '✏️', 'Kalem', 'B', 'Pen'], ['draft', '📐', 'Çizim', 'U', 'Draft'], ['dim', '📏', 'Ölçü', 'M', 'Dimension'], ['text', '🔤', 'Metin', 'T', 'Text'], ['arrow', '➡️', 'Ok', '⇧A', 'Arrow'], ['note', '💬', 'Yorum', '', 'Comment'], ['eraser', '🧽', 'Sil', 'E', 'Eraser'], ['trim', '✂️', 'Kırp', 'X', 'Trim'], ['mirror', '🪞', 'Aynala', 'I', 'Mirror'], ['section', '🔪', 'Kesit', 'L', 'Section'], ['axis', '⊹', 'Aks', 'Z', 'Axis'], ['attach', '⌂', 'Yüzeye bağla', 'A', 'Attach to surface'], ['zone', '🌳', 'Dış zemin', '', 'Site zone'], ['terrain', '⛰', 'Arazi', '', 'Terrain'], ['calib', '⚖️', 'Ölçek', 'C', 'Calibrate'],
 ];
 const HINTS = {
   select: 'Seç: duvar seçiliyken rakam yaz + Enter: yeni uzunluk • ölçü yazısına tıkla: uzunluğu düzenle • tıkla / kutu çiz • Shift: çoklu seçim • Ctrl+tık: alttaki nesne • sağ tık: buradaki nesneler & katman • sürükle: taşı • Del: sil',
@@ -2216,6 +2236,7 @@ const HINTS = {
   pen: 'Kalem: serbest çiz (basılı tutup sürükle) • bırak → çizim tamamlanır • Shift: yakalamayı kapat',
   dim: 'Ölçü: iki noktaya tıkla',
   text: 'Metin eklemek için tıkla',
+  arrow: 'Ok: kuyruktan işaretlenecek yere sürükle • bırakınca etiket sorulur (boş bırakılabilir) • çift tık / panel: etiketi düzenle',
   note: 'Yorum: notu bırakmak istediğin yere tıkla • canlı odadaki herkes görür ve yanıtlar • çıktılara girmez',
   eraser: 'Silmek istediğin nesneye tıkla',
   trim: 'Kırp: kesişen duvarın taşan ucuna tıkla → kesişime kadar kırpılır (iki kesişim arasındaki parça da çıkarılabilir) • kırmızı = silinecek kısım',
@@ -2245,6 +2266,7 @@ const HINTS_EN = {
   pen: 'Pen: freehand draw (hold & drag) • release to finish the stroke • Shift: disable snap',
   dim: 'Dimension: click two points',
   text: 'Click to place a text label',
+  arrow: 'Arrow: drag from the tail to the place you are pointing at • a label is asked on release (can stay empty) • double-click / panel: edit the label',
   note: 'Comment: click where the note belongs • everyone in a live room sees it and can reply • never printed',
   eraser: 'Click any object to delete it',
   trim: 'Trim: click the overhanging part of a crossing wall → it is cut back to the intersection (a piece between two crossings can be removed too) • red = part to remove',
@@ -2299,7 +2321,7 @@ function updateTools() {
   if (showShape) tool === 'draft' ? buildDraftBar() : buildShapeBar();
   syncTouchBar();
 }
-const FP3D_2D_ONLY = new Set(['calib', 'plotwin', 'terrain', 'note']); // 3B'de anlamı olmayan araçlar (altlık görseli / kağıt penceresi)
+const FP3D_2D_ONLY = new Set(['calib', 'plotwin', 'terrain', 'note', 'arrow']); // 3B'de anlamı olmayan araçlar (altlık görseli / kağıt penceresi)
 let fp3DPick = null; // 3B'den iletilen olay sırasında ışının kestiği nesne kimlikleri (idsAt / pickDataId bunları döndürür)
 function setTool(t) {
   ui.draw = null; ui.typed = ''; ui.dimStart = null; ui.polyPts = null; ui.calib = null; ui.drag = null; ui.pen = null; ui.mAxis = null; ui.secStart = null; ui.dr = null; ui.attRef = null;
@@ -2429,6 +2451,7 @@ function drawPreview() {
     ui.polyPts.forEach(p => s += `<circle cx="${p.x}" cy="${p.y}" r="${4 / z}" fill="${ac}"/>`);
     if (pts.length > 2) s += lbl(cur.x, cur.y - 14 / z, fmtArea(polyArea(pts)));
   }
+  if (tool === 'arrow' && d && d.type === 'arrow' && cur && dist(d.start, cur) > 1) s += arrowSvg({ id: 'pv', a: d.start, b: { x: cur.x, y: cur.y }, text: '', size: 24, color: '#dc2626' }, false);
   if (tool === 'dim' && ui.dimStart && cur) s += `<line x1="${ui.dimStart.x}" y1="${ui.dimStart.y}" x2="${cur.x}" y2="${cur.y}" stroke="#0f766e" stroke-width="${2 / z}" stroke-dasharray="${5 / z}"/>` + lbl((ui.dimStart.x + cur.x) / 2, (ui.dimStart.y + cur.y) / 2 - 8 / z, fmtLen(dist(ui.dimStart, cur)));
   if (tool === 'axis' && ui.secStart && cur && dist(ui.secStart, cur) > 1) s += axisSvg({ id: 'pv', name: nextAxisName(ui.secStart, cur), a: ui.secStart, b: cur }, false);
   if (tool === 'section' && ui.secStart && cur && dist(ui.secStart, cur) > 1) s += sectionSvg({ id: 'pv', name: nextSectionName(), a: ui.secStart, b: cur, dir: 1 }, false);

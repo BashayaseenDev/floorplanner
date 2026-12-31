@@ -68,6 +68,7 @@ After that, the agent's changes show up live, and it can read your edits too. Wh
 | `W` | Walls | `V` / `H` | Select / Pan |
 | `R` | Room from rectangle | `M` | Dimension |
 | `O` | Detect room | `T` | Text |
+| `Shift+A` | Arrow annotation (drag tail → head, optional label) | | |
 | `D` / `N` | Door / Window | `E` | Eraser |
 | `F` | Furniture | `G` | Snap on / off |
 | `K` / `Y` | Slab / Floor void | `J` | CAD outline view |

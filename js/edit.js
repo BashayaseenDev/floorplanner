@@ -252,7 +252,7 @@ function dropPoseOrphans(ids, alsoRooms = false, f = F()) {
 }
 function pruneGroups(f = F()) {
   if (!f || !f.groups) return;
-  const alive = gid => { for (const k in KINDS) if (f[k].some(o => o.grp === gid)) return true; return false; };
+  const alive = gid => { for (const k in KINDS) if ((f[k] || []).some(o => o.grp === gid)) return true; return false; };
   f.groups = f.groups.filter(g => alive(g.id));
 }
 
@@ -382,7 +382,7 @@ function clonePoses(poses) { return JSON.parse(JSON.stringify(poses || {})); }
 function posesEqual(a, b) { return JSON.stringify(a || {}) === JSON.stringify(b || {}); }
 function groupMemberIds(grp) {
   const f = F(), ids = [];
-  for (const k in KINDS) for (const o of f[k]) if (o.grp === grp) ids.push(o.id);
+  for (const k in KINDS) for (const o of f[k] || []) if (o.grp === grp) ids.push(o.id);
   return ids;
 }
 function poseOwners() {
@@ -730,6 +730,7 @@ function paste(fromSel, at = null) {
     else if (kind === 'zone') { n.pts = n.pts.map(mv); if (Array.isArray(n.sb)) n.sb = n.sb.slice(); (f.zones = f.zones || []).push(n); } // arsa / dış zemin (#150)
     else if (kind === 'furn') { n.x += dx; n.y += dy; f.furn.push(n); }
     else if (kind === 'text') { n.x += dx; n.y += dy; f.texts.push(n); }
+    else if (kind === 'arrow') { n.a = mv(n.a); n.b = mv(n.b); (f.arrows = f.arrows || []).push(n); }
   }
   for (const { kind, o } of items) if (kind === 'op' && idm[o.wall]) { const n = JSON.parse(JSON.stringify(o)); n.id = uid(); n.wall = idm[o.wall]; f.ops.push(n); ids.push(n.id); }
   sel = ids; if (typeof at === 'number') return; // yerinde kopya (aynalama): çağıran commit eder
@@ -1126,6 +1127,7 @@ window.addEventListener('keydown', e => {
   }
   const map = { v: 'select', h: 'pan', w: 'wall', q: 'railing', r: 'rect', o: 'room', p: 'poly', s: 'shape', d: 'door', n: 'window', f: 'furn', m: 'dim', t: 'text', e: 'eraser', x: 'trim', c: 'calib', b: 'pen', u: 'draft', k: 'slab', y: 'void', i: 'mirror', l: 'section', z: 'axis', a: 'attach' };
   if (e.shiftKey && (k === 'h' || k === 'v') && sel.length) { flipSel(k); return; } // Shift+H / Shift+V: aynala (#28)
+  if (e.shiftKey && k === 'a') { setTool('arrow'); return; } // Shift+A: ok işareti (tüm harfler dolu)
   if (map[k]) { setTool(map[k]); return; }
   if (k === 'g') { $('#cSnap').click(); return; }
   if (k === 'j') { setOutline(!ui.outline); return; }

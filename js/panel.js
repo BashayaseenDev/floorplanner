@@ -20,8 +20,8 @@ const fld = (lbl, k, p, v, o = {}) => {
   const val = type === 'number' ? Math.round(v * 100) / 100 : v;
   return `<label class="f"><span>${lbl}</span><input type="${type}" data-k="${k}" data-p="${p}" value="${esc(val)}" ${o.step ? `step="${o.step}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} ${o.max != null ? `max="${o.max}"` : ''}></label>`;
 };
-const KIND_TR = { wall: '🧱 Duvar', op: '🚪 Kapı / Pencere', furn: '🛋️ Mobilya', room: '🏠 Oda', slab: '🔲 Döşeme', void: '🕳️ Döşeme Boşluğu', dim: '📏 Ölçü', section: '🔪 Kesit', axis: '⊹ Aks', text: '🔤 Metin', sketch: '✏️ Serbest Çizim', draft: '📐 2B Çizim', bg: '🖼 Arka Plan Görseli' };
-const KIND_EN = { wall: '🧱 Wall', op: '🚪 Door / Window', furn: '🛋️ Furniture', room: '🏠 Room', slab: '🔲 Slab', void: '🕳️ Floor Void', dim: '📏 Dimension', section: '🔪 Section', axis: '⊹ Axis', text: '🔤 Text', sketch: '✏️ Freehand Sketch', draft: '📐 2D Drafting', bg: '🖼 Background Image' };
+const KIND_TR = { wall: '🧱 Duvar', op: '🚪 Kapı / Pencere', furn: '🛋️ Mobilya', room: '🏠 Oda', slab: '🔲 Döşeme', void: '🕳️ Döşeme Boşluğu', dim: '📏 Ölçü', section: '🔪 Kesit', axis: '⊹ Aks', text: '🔤 Metin', arrow: '➡️ Ok', sketch: '✏️ Serbest Çizim', draft: '📐 2B Çizim', bg: '🖼 Arka Plan Görseli' };
+const KIND_EN = { wall: '🧱 Wall', op: '🚪 Door / Window', furn: '🛋️ Furniture', room: '🏠 Room', slab: '🔲 Slab', void: '🕳️ Floor Void', dim: '📏 Dimension', section: '🔪 Section', axis: '⊹ Axis', text: '🔤 Text', arrow: '➡️ Arrow', sketch: '✏️ Freehand Sketch', draft: '📐 2D Drafting', bg: '🖼 Background Image' };
 function bgFields(inProps = false) {
   if (!P.bg) return '';
   return fld(L('Konum X (cm)', 'Position X (cm)'), 'bg', 'x', P.bg.x, { step: 10 })
@@ -332,6 +332,10 @@ function renderProps() {
     h += notePanelHtml(o) + acts();
   } else if (k === 'text') {
     h += fld(L('Metin', 'Text'), 'text', 'text', o.text, { type: 'text' }) + fld(L('Boyut', 'Size'), 'text', 'size', o.size, { min: 6, max: 200 }) + fld(L('Açı (°)', 'Angle (°)'), 'text', 'rot', o.rot || 0) + fld(L('Renk', 'Color'), 'text', 'color', o.color, { type: 'color' }) + acts();
+  } else if (k === 'arrow') {
+    h += fld(L('Etiket', 'Label'), 'arrow', 'text', o.text || '', { type: 'text' }) + fld(L('Yazı boyutu', 'Label size'), 'arrow', 'size', o.size || 24, { min: 6, max: 200 }) + fld(L('Renk', 'Color'), 'arrow', 'color', o.color || '#dc2626', { type: 'color' });
+    if (n === 1) h += `<div class="stat"><span>${L('Uzunluk', 'Length')}</span><b>${fmtLen(dist(o.a, o.b))}</b></div><p class="muted" style="margin:6px 0">${L('Uçları sürükleyerek yönü değiştirin; ok yalnızca 2B planda ve çıktılarda görünür.', 'Drag either end to re-aim it; arrows show in the 2D plan and its exports only.')}</p>`;
+    h += acts();
   } else if (k === 'sketch') {
     h += fld(L('Kalem kalınlığı (cm)', 'Stroke width (cm)'), 'sketch', 'w', o.w || 4, { min: 0.5, max: 60, step: 0.5 }) + fld(L('Renk', 'Color'), 'sketch', 'color', o.color || '#1e293b', { type: 'color' });
     if (n === 1) h += `<div class="stat"><span>${L('Nokta sayısı', 'Points')}</span><b>${(o.pts || []).length}</b></div>`;
@@ -376,6 +380,7 @@ const PROPS_BASIC = {
   room: ['name', 'floor', 'color'],
   slab: ['floor', 'st', 't', 'topT', 'ribH', 'ribW', 'ribS', 'ribS2', 'ribAng', 'off'],
   text: ['text', 'size', 'color', 'rot'],
+  arrow: ['text', 'size', 'color'],
 };
 /* "Diğer ayarlar" bölümündeki alanları sırasını bozmadan alt başlıklarla gruplar: yalnız ilk geçişte
    değişen grup başına bir <h4 class="psub"> eklenir, tek grup varsa başlık konmaz. */

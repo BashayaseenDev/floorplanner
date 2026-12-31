@@ -11,7 +11,7 @@ function setCursor(e) {
   else if (tool === 'mirror' && ui.mAxis) from = ui.mAxis;
   else if ((tool === 'section' || tool === 'axis') && ui.secStart) from = ui.secStart;
   else if (tool === 'draft' && ui.dr && ui.dr.pts.length && draftUi().mode !== 'rect' && draftUi().mode !== 'arc') from = ui.dr.pts[ui.dr.pts.length - 1]; // dikdörtgen ve yay açı kilidi kullanmaz
-  ui.cur = ['wall', 'rect', 'poly', 'slab', 'void', 'zone', 'roofd', 'dim', 'calib', 'shape', 'mirror', 'section', 'axis', 'draft'].includes(tool) ? snapPt(raw, from, e) : null;
+  ui.cur = ['wall', 'rect', 'poly', 'slab', 'void', 'zone', 'roofd', 'dim', 'calib', 'shape', 'mirror', 'section', 'axis', 'draft', 'arrow'].includes(tool) ? snapPt(raw, from, e) : null;
   if (tool === 'draft' && ui.dr && ui.dr.pts.length && ui.typed) ui.cur = draftTypedPt(ui.dr.pts[ui.dr.pts.length - 1], ui.cur, ui.typed, draftUi().mode);
   if (tool === 'wall' && ui.draw && ui.typed) {
     const a = ui.draw.start, l = typedCm(ui.typed) || 0, dx = ui.cur.x - a.x, dy = ui.cur.y - a.y, m = Math.hypot(dx, dy) || 1;
@@ -34,7 +34,7 @@ function rightPickSel(e) {
   if (e.shiftKey || ui.multiSel) return;
   const t = pickDataId(e), id = t && t.dataset && t.dataset.id, fd = id && find(id);
   if (!fd || sel.includes(id)) return;
-  if (fd.o.grp && !e.altKey && !grpEditing(fd.o)) { const f = F(); sel = []; for (const arr in KINDS) for (const o of f[arr]) if (o.grp === fd.o.grp) sel.push(o.id); }
+  if (fd.o.grp && !e.altKey && !grpEditing(fd.o)) { const f = F(); sel = []; for (const arr in KINDS) for (const o of f[arr] || []) if (o.grp === fd.o.grp) sel.push(o.id); }
   else sel = [id];
   refresh();
 }
@@ -50,6 +50,7 @@ function cvDbl(e) {
     if (o && o.kind === 'room') askText(L('Oda adı', 'Room name'), o.o.name).then(n => { if (n) { o.o.name = n; commit(); refresh(); } });
     else if (o && (o.kind === 'slab' || o.kind === 'void' || o.kind === 'zone')) askText(L('Ad', 'Name'), o.o.name || '').then(n => { if (n != null) { o.o.name = n; commit(); refresh(); } });
     else if (o && o.kind === 'text') askText(o.o.note ? L('Yorum', 'Comment') : L('Metin', 'Text'), o.o.text).then(n => { if (n) { o.o.text = n; commit(); refresh(); } });
+    else if (o && o.kind === 'arrow') askText(L('Ok etiketi', 'Arrow label'), o.o.text || '').then(n => { if (n != null) { o.o.text = n.trim().slice(0, 200); commit(); refresh(); } });
   }
 }
 cv.addEventListener('dblclick', cvDbl);
@@ -85,7 +86,7 @@ function pickDataId(e) {
    2B bu sırayla çizer; 3B aynı sırayı stackLevels() ile küçük yükseklik
    farklarına çevirir, böylece çakışan yüzeyler titremez (z-fighting) ve
    3B'de de üstteki nesne üstte görünür. */
-const LAYER_ARR = { furn: 'furn', room: 'rooms', slab: 'slabs', void: 'voids', zone: 'zones', text: 'texts', sketch: 'sketches', draft: 'drafts', dim: 'dims' };
+const LAYER_ARR = { furn: 'furn', room: 'rooms', slab: 'slabs', void: 'voids', zone: 'zones', text: 'texts', arrow: 'arrows', sketch: 'sketches', draft: 'drafts', dim: 'dims' };
 // İmlecin altındaki tüm nesneler, en üstteki önce (rozetler hariç)
 function idsAt(clientX, clientY) {
   if (fp3DPick) return fp3DPick.slice(); // 3B'den iletilen olay: ışının kestiği nesneler (en yakın önce)
@@ -102,7 +103,7 @@ function objLabel(id) {
   const fd = find(id) || findAnyFloor(id); if (!fd) return id;
   const o = fd.o, k = (isEN() ? KIND_EN : KIND_TR)[fd.kind] || fd.kind;
   const nm = fd.kind === 'furn' ? (o.label || (BYID[o.type] ? itemName(BYID[o.type]) : o.name))
-    : fd.kind === 'room' || fd.kind === 'slab' || fd.kind === 'void' || fd.kind === 'section' || fd.kind === 'axis' ? o.name : fd.kind === 'text' ? o.text
+    : fd.kind === 'room' || fd.kind === 'slab' || fd.kind === 'void' || fd.kind === 'section' || fd.kind === 'axis' ? o.name : fd.kind === 'text' || fd.kind === 'arrow' ? o.text
     : fd.kind === 'wall' ? fmtLen(wLen(o)) : fd.kind === 'op' ? o.type : '';
   return nm ? `${k} · ${nm}` : k;
 }
@@ -1114,7 +1115,7 @@ function cvDown(e) {
           // gruplu nesneye tıklayınca tüm grup seçilir (duvar + mobilya karışık dahil)
           if (fd && fd.o.grp) {
             const f = F(); sel = [];
-            for (const arr in KINDS) for (const o of f[arr]) if (o.grp === fd.o.grp) sel.push(o.id);
+            for (const arr in KINDS) for (const o of f[arr] || []) if (o.grp === fd.o.grp) sel.push(o.id);
           } else sel = [id];
         }
         renderProps(); startMove(raw, e);
@@ -1163,6 +1164,7 @@ function cvDown(e) {
       render(); return;
     }
     case 'text': { const sp = ui.snap ? snapToGrid(raw) : raw; const t = { id: uid(), x: sp.x, y: sp.y, text: L('Metin', 'Text'), size: 24, color: '#1e293b', rot: 0 }; f.texts.push(t); sel = [t.id]; commit(); setTool('select'); refresh(); return; }
+    case 'arrow': ui.drag = { type: 'arrow', start: { x: cur.x, y: cur.y }, cur: { x: cur.x, y: cur.y } }; return;
     case 'note': noteAdd(raw); return;
     case 'trim': {
       const hit = wallNear(raw, Math.max(10 / view.z, 4));
@@ -1398,6 +1400,7 @@ function cvMove(e) {
     if (d.type === 'box') { d.cur = ui.raw; d.moved = true; drawPreview(); return; }
     if (d.type === 'plotbox') { d.cur = ui.raw; drawPreview(); return; }
     if (d.type === 'shape') { d.cur = ui.cur || ui.raw; drawPreview(); return; }
+    if (d.type === 'arrow') { d.cur = ui.cur || ui.raw; drawPreview(); return; }
     if (d.type === 'move') { doMove(ui.raw, e); return; }
     if (d.type === 'handle') { doHandle(ui.raw, e); return; }
     if (d.type === 'tp') { const q = P.ground && P.ground.tp && P.ground.tp[d.i], c = ui.cur || ui.raw; if (q && c) { q.x = Math.round(c.x * 10) / 10; q.y = Math.round(c.y * 10) / 10; d.moved = true; scheduleRender(); } return; }
@@ -1420,7 +1423,7 @@ function cvUp(e) {
     if (d.moved && dist(d.start, d.cur) > 4 / view.z) {
       const x0 = Math.min(d.start.x, d.cur.x), x1 = Math.max(d.start.x, d.cur.x), y0 = Math.min(d.start.y, d.cur.y), y1 = Math.max(d.start.y, d.cur.y);
       const f = F(), ids = new Set(sel), scope = ui.boxSel || 'all';
-      for (const arr in KINDS) for (const o of f[arr]) {
+      for (const arr in KINDS) for (const o of f[arr] || []) {
         const kd = KINDS[arr];
         if (scope === 'wall' && kd !== 'wall') continue;
         if (scope === 'furn' && kd !== 'furn') continue;
@@ -1428,7 +1431,7 @@ function cvUp(e) {
         const bb = bboxOf(kd, o); if (!bb) continue;
         const inside = bb.x0 >= x0 && bb.x1 <= x1 && bb.y0 >= y0 && bb.y1 <= y1;
         const inter = bb.x1 >= x0 && bb.x0 <= x1 && bb.y1 >= y0 && bb.y0 <= y1;
-        const rm = POLY_KINDS.has(kd) || kd === 'dim';
+        const rm = POLY_KINDS.has(kd) || kd === 'dim' || kd === 'arrow';
         if (rm ? inside : (kd === 'wall' ? inside : inter)) ids.add(o.id);
       }
       sel = [...ids];
@@ -1442,6 +1445,15 @@ function cvUp(e) {
     refresh(); return;
   }
   if (d.type === 'shape') { if ((d.cur || ui.cur) && dist(d.start, d.cur || ui.cur) > 20 / view.z) finishShapeDrag(d, e); refresh(); return; }
+  if (d.type === 'arrow') {
+    const end = ui.cur || d.cur;
+    if (end && dist(d.start, end) > Math.max(10, 8 / view.z)) {
+      const ar = { id: uid(), a: { x: d.start.x, y: d.start.y }, b: { x: end.x, y: end.y }, text: '', size: 24, color: '#dc2626' };
+      const f = F(); (f.arrows = f.arrows || []).push(ar); sel = [ar.id]; commit(); setTool('select'); refresh();
+      askText(L('Ok etiketi', 'Arrow label'), '', { msg: L('Boş bırakırsanız ok etiketsiz kalır.', 'Leave empty for an arrow with no label.') }).then(n => { if (n != null && n.trim()) { ar.text = n.trim().slice(0, 200); commit(); refresh(); } });
+    } else render();
+    return;
+  }
   if (d.type === 'rect') {
     const c = ui.cur;
     if (Math.abs(c.x - d.start.x) > 30 && Math.abs(c.y - d.start.y) > 30) {

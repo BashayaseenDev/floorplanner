@@ -627,20 +627,20 @@ const FLOOR_LVL_MAX = 50000, VOID_DEP_MAX = 1000; // kat kotu ±500 m; döşeme 
 const FLOOR_H_MIN = 100, FLOOR_H_MAX = 3000, SLAB_OFF_MAX = 3000; // kat yüksekliği (en çok 30 m) ve döşeme kot farkı (±30 m)
 // { key: [tr, en] } → <select> seçenekleri (merdiven / rampa / cam alanları)
 const biOpts = m => Object.fromEntries(Object.entries(m).map(([kk, v]) => [kk, L(...v)]));
-const newFloor = name => ({ id: uid(), name, walls: [], ops: [], furn: [], rooms: [], slabs: [], voids: [], zones: [], sections: [], axes: [], dims: [], texts: [], sketches: [], drafts: [], groups: [], slabFloor: 'none', slabColor: null });
+const newFloor = name => ({ id: uid(), name, walls: [], ops: [], furn: [], rooms: [], slabs: [], voids: [], zones: [], sections: [], axes: [], dims: [], texts: [], arrows: [], sketches: [], drafts: [], groups: [], slabFloor: 'none', slabColor: null });
 const newProject = () => ({ v: 2, id: pid(), name: L('Yeni Proje', 'New Project'), grid: 10, gridType: 'square', wallT: 20, wallH: 270, bg: null, lib: { shapes: [] }, textures: [], floors: [newFloor(L('Zemin Kat', 'Ground Floor'))] });
 const F = () => P.floors[fi];
-const KINDS = { walls: 'wall', ops: 'op', furn: 'furn', rooms: 'room', slabs: 'slab', voids: 'void', zones: 'zone', sections: 'section', axes: 'axis', dims: 'dim', texts: 'text', sketches: 'sketch', drafts: 'draft' };
+const KINDS = { walls: 'wall', ops: 'op', furn: 'furn', rooms: 'room', slabs: 'slab', voids: 'void', zones: 'zone', sections: 'section', axes: 'axis', dims: 'dim', texts: 'text', arrows: 'arrow', sketches: 'sketch', drafts: 'draft' };
 // Köşe listesiyle (pts) tanımlanan türler; POLY_KINDS kapalı poligonlar (köşe/kenar tutamaçları)
 // a/b uçlu çizgi türleri: duvar, ölçü, kesit çizgisi (#30) — taşı/döndür/aynala/ölçekle bunları birlikte işler
-const AB_KINDS = new Set(['wall', 'dim', 'section', 'axis']);
+const AB_KINDS = new Set(['wall', 'dim', 'section', 'axis', 'arrow']);
 const PTS_KINDS = new Set(['room', 'sketch', 'slab', 'void', 'draft', 'zone']), POLY_KINDS = new Set(['room', 'slab', 'void', 'zone']);
 // Döşeme boşluğu türleri (issue #23)
 const VOID_TYPES = { stair: ['Merdiven boşluğu', 'Stairwell'], shaft: ['Şaft', 'Shaft'], atrium: ['Galeri boşluğu', 'Atrium / void'], roof: ['Çatı açıklığı', 'Roof opening'] };
 function find(id, f = F()) {
   if (typeof id === 'string' && id.includes('~')) id = id.split('~')[0]; // eğri duvar parçası (#202) → asıl duvar
   if (id === 'bg' && P && P.bg) { P.bg.id = 'bg'; return { kind: 'bg', arr: null, o: P.bg }; }
-  for (const arr in KINDS) { const o = f[arr].find(x => x.id === id); if (o) return { kind: KINDS[arr], arr, o }; }
+  for (const arr in KINDS) { const o = (f[arr] || []).find(x => x.id === id); if (o) return { kind: KINDS[arr], arr, o }; }
   return null;
 }
 const selObjs = () => sel.map(id => find(id) || (ui.view3d ? findAnyFloor(id) : null)).filter(Boolean);
@@ -655,7 +655,7 @@ function findAnyFloor(id) {
   if (id === 'bg' && P && P.bg) { P.bg.id = 'bg'; return { kind: 'bg', arr: null, o: P.bg, floor: F(), floorIdx: fi }; }
   for (let i = 0; i < P.floors.length; i++) {
     const fl = P.floors[i];
-    for (const arr in KINDS) { const o = fl[arr].find(x => x.id === id); if (o) return { kind: KINDS[arr], arr, o, floor: fl, floorIdx: i }; }
+    for (const arr in KINDS) { const o = (fl[arr] || []).find(x => x.id === id); if (o) return { kind: KINDS[arr], arr, o, floor: fl, floorIdx: i }; }
   }
   return null;
 }
@@ -674,7 +674,7 @@ function floorBadgeHtml() {
 }
 function groupMemberIdsAny(grp) {
   const ids = [];
-  for (const fl of P.floors) for (const k in KINDS) for (const o of fl[k]) if (o.grp === grp) ids.push(o.id);
+  for (const fl of P.floors) for (const k in KINDS) for (const o of fl[k] || []) if (o.grp === grp) ids.push(o.id);
   return ids;
 }
 
@@ -1584,7 +1584,7 @@ function scaleSelection(sc, scaleT = false, os = unlocked(selObjs())) {
   scaleObjs(os, id => snap.get(id), tx, ty, sc, sc, scaleT);
   return true;
 }
-const XFORM_KINDS = new Set(['wall', 'dim', 'furn', 'text', 'room', 'slab', 'void', 'sketch', 'draft', 'axis', 'zone']);
+const XFORM_KINDS = new Set(['wall', 'dim', 'furn', 'text', 'arrow', 'room', 'slab', 'void', 'sketch', 'draft', 'axis', 'zone']);
 function afterXform() { commit(); refresh(); if (ui.view3d && T3) schedBuild3D(); }
 function flipSel(dir) {
   const all = selObjs().filter(x => XFORM_KINDS.has(x.kind)), os = unlocked(all), bb = selectionBounds(os);
@@ -1617,7 +1617,7 @@ async function scaleSelPrompt() {
 }
 function contentBounds(f = F()) {
   let b = null;
-  for (const arr in KINDS) for (const o of f[arr]) {
+  for (const arr in KINDS) for (const o of f[arr] || []) {
     if (o.note) continue; // yorum iğnesi çizimin sınırını büyütmez (çıktıya girmez)
     const bb = bboxOf(KINDS[arr], o); if (!bb) continue;
     b = b ? { x0: Math.min(b.x0, bb.x0), y0: Math.min(b.y0, bb.y0), x1: Math.max(b.x1, bb.x1), y1: Math.max(b.y1, bb.y1) } : bb;
@@ -1708,7 +1708,7 @@ async function migrateLegacyStorage() {
 /* COLLAB-DIFF:BEGIN — nesne düzeyinde fark, uygulama ve kişi bazlı geri alma */
 const COLLAB_META_KEYS = ['name', 'grid', 'gridType', 'wallT', 'wallH', 'activeLayer', 'layers', 'lw', 'lib', 'textures', 'qty', 'site', 'ground'];
 const COLLAB_FLOOR_META = ['name', 'slabFloor', 'slabColor', 'wallH', 'lvl', 'glass', 'noSlab', 'groups'];
-const COLLAB_ARR_KEYS = ['walls', 'ops', 'furn', 'rooms', 'slabs', 'voids', 'zones', 'sections', 'axes', 'dims', 'texts', 'sketches', 'drafts'];
+const COLLAB_ARR_KEYS = ['walls', 'ops', 'furn', 'rooms', 'slabs', 'voids', 'zones', 'sections', 'axes', 'dims', 'texts', 'arrows', 'sketches', 'drafts'];
 const collabClone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const collabEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const collabVal = v => (v && typeof v === 'object' && v.__del ? undefined : v);
@@ -1797,7 +1797,7 @@ function collabDiff(prev, next) {
 function collabBlankFloor(id) {
   return {
     id, name: '', walls: [], ops: [], furn: [], rooms: [], slabs: [], voids: [], zones: [],
-    sections: [], axes: [], dims: [], texts: [], sketches: [], drafts: [], groups: [],
+    sections: [], axes: [], dims: [], texts: [], arrows: [], sketches: [], drafts: [], groups: [],
     slabFloor: 'none', slabColor: null,
   };
 }
@@ -2048,7 +2048,7 @@ function histPrune() {
 const HIST_KIND = {
   wall: ['duvar', 'wall', 'walls'], op: ['kapı / pencere', 'opening', 'openings'], furn: ['eşya', 'item', 'items'], room: ['oda', 'room', 'rooms'],
   slab: ['döşeme', 'slab', 'slabs'], void: ['boşluk', 'void', 'voids'], zone: ['alan', 'zone', 'zones'], section: ['kesit', 'section', 'sections'],
-  axis: ['aks', 'axis', 'axes'], dim: ['ölçü', 'dimension', 'dimensions'], text: ['yazı', 'text', 'texts'], sketch: ['kalem çizimi', 'sketch', 'sketches'], draft: ['çizgi', 'drafting line', 'drafting lines'],
+  axis: ['aks', 'axis', 'axes'], dim: ['ölçü', 'dimension', 'dimensions'], text: ['yazı', 'text', 'texts'], arrow: ['ok', 'arrow', 'arrows'], sketch: ['kalem çizimi', 'sketch', 'sketches'], draft: ['çizgi', 'drafting line', 'drafting lines'],
 };
 const HIST_POS = new Set(['x', 'y', 'a', 'b', 'pts', 'rot', 'd', 'hp', 'bel']);
 const histCap = s => s.charAt(0).toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en') + s.slice(1);
@@ -2681,6 +2681,8 @@ function normalizeProject(P) {
   cleanSite(P); // konum + plan kuzeyi (#205)
   cleanQty(P); // metraj birim fiyatları (#199)
   P.floors.forEach(f => { for (const t of f.texts || []) cleanNote(t); }); // plan yorumları (js/notes.js)
+  // ok işaretleri: a = kuyruk, b = uç (işaret edilen yer); eski projelerde alan yoksa aşağıdaki KINDS döngüsü boş dizi ekler
+  P.floors.forEach(f => { if (!Array.isArray(f.arrows)) { delete f.arrows; return; } f.arrows = f.arrows.filter(o => o && o.a && o.b && isFinite(o.a.x) && isFinite(o.a.y) && isFinite(o.b.x) && isFinite(o.b.y)).map(o => ({ ...o, a: { x: +o.a.x, y: +o.a.y }, b: { x: +o.b.x, y: +o.b.y }, text: typeof o.text === 'string' ? o.text.slice(0, 200) : '', size: clamp(+o.size || 24, 6, 200), color: /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : '#dc2626' })); });
   P.floors.forEach(f => { for (const k in KINDS) f[k] = f[k] || []; for (const k in KINDS) for (const o of f[k]) if (o) { if (o.hidden) o.hidden = true; else delete o.hidden; } f.groups = f.groups || []; f.slabFloor = f.slabFloor || 'none'; if (f.slabColor === undefined) f.slabColor = null; for (const o of f.ops) if (o.open == null) o.open = 0; for (const w of f.walls) { if (!w.wt) w.wt = 'solid'; if (typeof cleanCurtain === 'function') cleanCurtain(w); cleanFence(w); cleanAcc(w); cleanBel(w); cleanWallFaces(w); if (typeof cleanComp === 'function') cleanComp(w, 'wall'); if (typeof cleanVf === 'function') cleanVf(w); cleanBulge(w); if (w.top != null) { const tp = cleanWallTop(w.top); if (tp) { w.top = tp; w.h = Math.max(...tp.flatMap(p => p.length >= 3 ? [p[1], p[2]] : [p[1]])); } else delete w.top; } }
     for (const s of f.slabs) { if (!(s.t > 0)) s.t = 20; s.floor = s.floor || 'concrete'; s.off = +s.off || 0; cleanSurfHp(s); cleanSlabStruct(s); cleanTx(s); if (typeof cleanComp === 'function') cleanComp(s, 'slab'); }
     for (const r of f.rooms) { cleanSurfHp(r); cleanTx(r); if (typeof cleanComp === 'function') cleanComp(r, 'room'); }
@@ -2968,7 +2970,7 @@ function syncTab() {
   renderTabs();
 }
 function isPristine(p) {
-  return !p || (!p.bg && (p.floors || []).every(f => ['walls', 'furn', 'rooms', 'dims', 'texts', 'sketches', 'drafts'].every(k => !(f[k] || []).length)));
+  return !p || (!p.bg && (p.floors || []).every(f => ['walls', 'furn', 'rooms', 'dims', 'texts', 'arrows', 'sketches', 'drafts'].every(k => !(f[k] || []).length)));
 }
 // Bir proje açılmadan önce çağrılır: mevcut sekmede iş varsa yanına yeni boş sekme açar
 function newTabSlot() {

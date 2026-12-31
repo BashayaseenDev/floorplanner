@@ -101,6 +101,7 @@ Floor = {
   "axes":     [ { id, name:"1"|"A", a:{x,y}, b:{x,y}, bub?:"a"|"b"|"none" } ],                // structural axes (aks), 2D only                            // section lines (issue #30); view direction = normal of a→b × dir
   "dims":   [ { id, a:{x,y}, b:{x,y}, off, auto?:1 } ],   // auto = made by 📐 Auto-dimension (#200), replaced on the next run
   "texts":  [ { id, x, y, text, size, color, rot, note?:{ by?, at?, done?, re?:[{ by?, at?, text }] } } ],   // note = a plan comment (pin), never exported
+  "arrows": [ { id, a:{x,y}, b:{x,y}, text, size, color } ],   // arrow annotation: a = tail (label), b = head (pointed place); 2D + exports only
   "sketches": [ { id, pts:[{x,y},…], w, color } ],  // pen tool: freehand strokes (already simplified)
   "drafts": [ { id, shape:"pline|circle|arc", pts:[{x,y},…], closed?, w, dash?:"dashed|dotted|center", color?, fill?:"solid|hatch", fillCol? } ]   // 2D-only drafting (#83): never built in 3D
 }
@@ -146,7 +147,7 @@ Key semantics:
 | `tabs[]`, `tabIdx` | Open project tabs (issue #17): `{ id, P, hist, hi, fi, view, sel }` per tab; the **active** tab's live state is the globals above |
 | `T3` | Three.js context `{r, scene, cam, ctl, run}` (lazy-created) |
 
-`tool` values: `select pan wall rect room poly slab void roofd place dim text note pen draft eraser trim mirror section calib` (`door`/`window`/`furn` toolbar buttons map to `tool='place'` with `placing`).
+`tool` values: `select pan wall rect room poly slab void roofd place dim text arrow note pen draft eraser trim mirror section calib` (`door`/`window`/`furn` toolbar buttons map to `tool='place'` with `placing`).
 
 ---
 
