@@ -142,7 +142,7 @@ Key semantics:
 | `view {x,y,z}` | Pan (px) and zoom (px per cm). World→screen: `s = w*z + view` |
 | `tool`, `sel[]`, `placing` | Active tool, selected ids, item currently being placed |
 | `ui` | Transient UI state: `snap, angle, dims, cur, raw, draw, typed, drag, space, cat, q, view3d, v3dFloor, dimStart, polyPts, calib, clip, ghost, exporting, btn, lastE, pen, shot` |
-| `layersVis` | Layer visibility (`bg, rooms, walls, furn, furnLabel, furnIcon, dims, sketch, underlay, north, notes`) — view-only, not persisted. `furnLabel` / `furnIcon` (#84) hide only the label text / emoji in `furnSvg` (canvas and every 2D export); the furniture data is untouched |
+| `layersVis` | Layer visibility (`bg, rooms, walls, furn, furnLabel, furnIcon, dims, levels, sketch, underlay, north, notes`) — view-only, not persisted. `furnLabel` / `furnIcon` (#84) hide only the label text / emoji in `furnSvg` (canvas and every 2D export); the furniture data is untouched. `levels` hides the ▲/▼ base-offset tags on wall dimensions (`wallTag`) and furniture (`furnSvg`) |
 | `underlay` | Floor underlay view settings `{ floor: 'prev' or a floor id, op }` (issue #26) — view-only, not persisted |
 | `tabs[]`, `tabIdx` | Open project tabs (issue #17): `{ id, P, hist, hi, fi, view, sel }` per tab; the **active** tab's live state is the globals above |
 | `T3` | Three.js context `{r, scene, cam, ctl, run}` (lazy-created) |
